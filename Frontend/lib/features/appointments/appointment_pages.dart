@@ -1,0 +1,372 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/api/api_exception.dart';
+import '../../core/formatting.dart';
+import '../../core/l10n/l10n.dart';
+import '../../core/layout/breakpoints.dart';
+import '../../core/router/app_routes.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/info_banner.dart';
+import '../../core/widgets/page_header.dart';
+import '../../core/widgets/status_views.dart';
+import '../../models/appointment.dart';
+import '../../models/service_request.dart';
+import '../../services/customer_api.dart';
+import '../../services/requests_api.dart';
+import '../request_form/engine/date_field.dart';
+import '../request_form/steps/step_widgets.dart';
+import '../shared/async_view.dart';
+import '../shared/billing_widgets.dart';
+
+StatusPill appointmentStatusPill(AppLocalizations l10n, AppointmentStatus status) => switch (status) {
+      AppointmentStatus.angefragt => StatusPill(label: l10n.appointmentStatusAngefragt, background: BrovialColors.yellowLight, foreground: BrovialColors.black),
+      AppointmentStatus.bestaetigt => StatusPill(label: l10n.appointmentStatusBestaetigt, background: BrovialColors.yellow, foreground: BrovialColors.black),
+      AppointmentStatus.erledigt => StatusPill(label: l10n.appointmentStatusErledigt, background: BrovialColors.black, foreground: BrovialColors.white),
+      _ => StatusPill(label: l10n.appointmentStatusAbgesagt, background: BrovialColors.grey200, foreground: BrovialColors.grey700),
+    };
+
+String appointmentTimeLabel(AppLocalizations l10n, Appointment a) =>
+    l10n.appointmentTime(formatWeekdayDate(a.startsAt), formatTime(a.startsAt), formatTime(a.endsAt));
+
+/// "Termine": upcoming first, then past / cancelled.
+class AppointmentsPage extends StatelessWidget {
+  const AppointmentsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final api = context.read<AppointmentsApi>();
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PageHeader(title: l10n.navAppointments),
+          ContentWidth(
+            verticalPadding: 32,
+            maxWidth: 900,
+            child: AsyncView<List<Appointment>>(
+              load: api.list,
+              builder: (context, all, reload) {
+                if (all.isEmpty) return ErrorView(title: l10n.appointmentsEmpty, icon: Icons.event_outlined);
+                final now = DateTime.now();
+                final upcoming = all.where((a) => a.isOpen && a.endsAt.isAfter(now)).toList()
+                  ..sort((a, b) => a.startsAt.compareTo(b.startsAt));
+                final other = all.where((a) => !upcoming.contains(a)).toList();
+                final text = Theme.of(context).textTheme;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (upcoming.isNotEmpty) ...[
+                      Text(l10n.appointmentsUpcoming, style: text.titleLarge),
+                      const SizedBox(height: 12),
+                      for (final a in upcoming) _AppointmentCard(appointment: a, onChanged: reload),
+                    ],
+                    if (other.isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      Text(l10n.appointmentsPast, style: text.titleLarge),
+                      const SizedBox(height: 12),
+                      for (final a in other) _AppointmentCard(appointment: a, onChanged: reload),
+                    ],
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AppointmentCard extends StatelessWidget {
+  const _AppointmentCard({required this.appointment, required this.onChanged});
+
+  final Appointment appointment;
+  final VoidCallback onChanged;
+
+  Future<void> _cancel(BuildContext context) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final api = context.read<AppointmentsApi>();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.appointmentCancelTitle),
+        content: Text(l10n.appointmentCancelText(appointmentTimeLabel(l10n, appointment))),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.appointmentCancel)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await api.cancel(appointment.id);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.appointmentCancelled)));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(describeError(l10n, e))));
+    }
+    onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = Theme.of(context).textTheme;
+    final muted = text.bodySmall?.copyWith(color: BrovialColors.grey700);
+    final a = appointment;
+    final cancellable = a.canCancelAt(DateTime.now());
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        key: ValueKey('appointment-${a.id}'),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.event_outlined),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(appointmentTimeLabel(l10n, a), style: text.titleMedium)),
+                  appointmentStatusPill(l10n, a.status),
+                ],
+              ),
+              const SizedBox(height: 6),
+              if (a.requestTitle != null) Text('${a.requestTitle} · ${a.requestNumber}', style: muted),
+              if (a.employeeName != null) Text(l10n.appointmentEmployee(a.employeeName!), style: muted),
+              if (a.notes != null) Text(a.notes!, style: muted),
+              if (a.isOpen) ...[
+                const SizedBox(height: 8),
+                if (cancellable)
+                  TextButton.icon(
+                    onPressed: () => _cancel(context),
+                    icon: const Icon(Icons.event_busy_outlined),
+                    label: Text(l10n.appointmentCancel),
+                  )
+                else if (a.startsAt.isAfter(DateTime.now()))
+                  Text(l10n.appointmentCancelTooLate, style: muted),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Time windows a customer can ask for (server: Mon–Sat, 07–19 h, ≥ 1 h).
+enum BookingWindow {
+  morning(8, 12),
+  midday(11, 15),
+  afternoon(15, 19);
+
+  const BookingWindow(this.fromHour, this.toHour);
+  final int fromHour;
+  final int toHour;
+}
+
+/// "Termin anfragen" for one request (`/termine/neu?anfrage=ID`).
+class BookAppointmentPage extends StatelessWidget {
+  const BookAppointmentPage({super.key, required this.requestId});
+
+  final int requestId;
+
+  @override
+  Widget build(BuildContext context) {
+    final api = context.read<RequestsApi>();
+    return AsyncView<ServiceRequestDetail>(
+      load: () => api.detail(requestId),
+      builder: (context, request, _) => _BookingForm(request: request),
+    );
+  }
+}
+
+class _BookingForm extends StatefulWidget {
+  const _BookingForm({required this.request});
+
+  final ServiceRequestDetail request;
+
+  @override
+  State<_BookingForm> createState() => _BookingFormState();
+}
+
+class _BookingFormState extends State<_BookingForm> {
+  DateTime? _day;
+  BookingWindow? _window;
+  final _notes = TextEditingController();
+  Map<String, String> _errors = const {};
+  String? _banner;
+  bool _busy = false;
+
+  static const _bookable = {RequestStatus.angenommen, RequestStatus.geplant, RequestStatus.inArbeit};
+
+  @override
+  void dispose() {
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final l10n = context.l10n;
+    final errors = <String, String>{
+      if (_day == null) 'starts_at': l10n.validationRequired,
+      if (_window == null) 'window': l10n.bookChooseWindow,
+    };
+    setState(() {
+      _errors = errors;
+      _banner = null;
+    });
+    if (errors.isNotEmpty) return;
+
+    final day = _day!;
+    final start = DateTime(day.year, day.month, day.day, _window!.fromHour);
+    final end = DateTime(day.year, day.month, day.day, _window!.toHour);
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    setState(() => _busy = true);
+    try {
+      await context.read<AppointmentsApi>().request(
+            requestId: widget.request.id,
+            start: start,
+            end: end,
+            notes: _notes.text,
+          );
+      messenger.showSnackBar(SnackBar(content: Text(l10n.bookSent)));
+      router.go(AppRoutes.appointments);
+    } on ApiException catch (e) {
+      if (mounted) {
+        setState(() {
+          _errors = e.fieldErrors;
+          _banner = describeError(l10n, e);
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final r = widget.request;
+    final first = today().add(const Duration(days: 1));
+    final windows = {
+      BookingWindow.morning: l10n.bookMorning,
+      BookingWindow.midday: l10n.bookMidday,
+      BookingWindow.afternoon: l10n.bookAfternoon,
+    };
+    final bookable = _bookable.contains(r.summary.status);
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PageHeader(title: l10n.bookTitle, subtitle: l10n.bookFor(r.number)),
+          ContentWidth(
+            verticalPadding: 32,
+            maxWidth: 720,
+            child: !bookable
+                ? InfoBanner(message: l10n.bookNotAvailable)
+                : FormSection(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(l10n.bookHint, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: BrovialColors.grey700)),
+                        if (_banner != null) ...[
+                          const SizedBox(height: 12),
+                          InfoBanner(message: _banner!, icon: Icons.error_outline, isError: true),
+                        ],
+                        const SizedBox(height: 16),
+                        _SelectableDay(
+                          label: l10n.bookDate,
+                          value: _day,
+                          first: first,
+                          errorText: _errors['starts_at'],
+                          onChanged: (d) => setState(() {
+                            _day = d;
+                            _errors = Map.of(_errors)..remove('starts_at');
+                          }),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(l10n.bookWindow, style: Theme.of(context).textTheme.titleSmall),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            for (final MapEntry(key: w, value: label) in windows.entries)
+                              ChoiceChip(
+                                label: Text(label),
+                                selected: _window == w,
+                                onSelected: (_) => setState(() {
+                                  _window = w;
+                                  _errors = Map.of(_errors)..remove('window')..remove('ends_at');
+                                }),
+                              ),
+                          ],
+                        ),
+                        for (final key in ['window', 'ends_at'])
+                          if (_errors[key] != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text(_errors[key]!, style: const TextStyle(color: BrovialColors.error)),
+                            ),
+                        const SizedBox(height: 20),
+                        TextField(
+                          controller: _notes,
+                          maxLength: 1000,
+                          minLines: 2,
+                          maxLines: 5,
+                          decoration: InputDecoration(
+                            labelText: l10n.bookNotes,
+                            hintText: l10n.bookNotesHint,
+                            errorText: _errors['notes'],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Align(
+                          alignment: Breakpoints.isCompact(context) ? Alignment.center : Alignment.centerRight,
+                          child: FilledButton(
+                            key: const ValueKey('book-submit'),
+                            onPressed: _busy ? null : _submit,
+                            child: Text(l10n.bookSubmit),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Date field whose calendar offers Mon–Sat only.
+class _SelectableDay extends StatelessWidget {
+  const _SelectableDay({required this.label, required this.value, required this.first, required this.onChanged, this.errorText});
+
+  final String label;
+  final DateTime? value;
+  final DateTime first;
+  final ValueChanged<DateTime?> onChanged;
+  final String? errorText;
+
+  @override
+  Widget build(BuildContext context) {
+    return DateField(
+      key: const ValueKey('book-day'),
+      label: label,
+      value: value,
+      errorText: errorText,
+      firstDate: first,
+      lastDate: today().add(const Duration(days: 365)),
+      selectableDay: (d) => d.weekday != DateTime.sunday,
+      onChanged: onChanged,
+    );
+  }
+}

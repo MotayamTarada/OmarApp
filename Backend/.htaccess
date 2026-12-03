@@ -1,0 +1,33 @@
+# Backend/ lives inside htdocs, so Apache would serve these folders directly.
+# Block config, source code, tests and SQL dumps (the seed file contains password hashes),
+# and route /api/... to the API entry point.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # storage/: uploads and invoice PDFs on hosts that allow no files outside htdocs.
+    RewriteRule ^(config|src|DDL|DML|tests|vendor|uploads|storage)(/|$) - [F,L]
+
+    # Pass the Authorization header (JWT) through to PHP.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteRule ^api(/.*)?$ public/index.php [QSA,L]
+</IfModule>
+
+<FilesMatch "\.(sql|env|md|lock|json)$">
+    Require all denied
+</FilesMatch>
+
+# PHP settings for the API (mod_php reads them per directory, no Apache restart needed).
+# Upload limits: largest file is a 100 MB video (config.php uploads.max_video_bytes);
+# post_max_size must be larger than upload_max_filesize because of multipart overhead.
+# The same values are in C:\xampp\php\php.ini for `php -S` (see README).
+<IfModule mod_php.c>
+    php_value upload_max_filesize 100M
+    php_value post_max_size 110M
+    php_value max_input_time 300
+    php_value max_file_uploads 1
+    # Never print PHP warnings into JSON responses (e.g. "POST Content-Length exceeds").
+    php_flag display_errors off
+    php_flag display_startup_errors off
+</IfModule>

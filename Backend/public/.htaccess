@@ -1,0 +1,26 @@
+# Used when this folder (Backend/public) is the web root of the API domain,
+# e.g. https://api.example.de/api/... -> index.php. (In the XAMPP layout,
+# Backend/.htaccess already rewrites /api to public/index.php; this file then
+# changes nothing because index.php exists.)
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Pass the Authorization header (JWT) through to PHP.
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Upload limits (largest file: 100 MB video) and no PHP warnings in JSON.
+<IfModule mod_php.c>
+    php_value upload_max_filesize 100M
+    php_value post_max_size 110M
+    php_value max_input_time 300
+    php_value max_file_uploads 1
+    php_flag display_errors off
+    php_flag display_startup_errors off
+</IfModule>

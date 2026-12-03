@@ -1,0 +1,7 @@
+# German UI texts. Template: lib/core/l10n/app_de.arb.
+# The generated AppLocalizations class is written next to the ARB file.
+arb-dir: lib/core/l10n
+template-arb-file: app_de.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false

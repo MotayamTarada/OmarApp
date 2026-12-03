@@ -1,0 +1,313 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/l10n/l10n.dart';
+import '../../core/layout/breakpoints.dart';
+import '../../core/router/app_routes.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/brovial_logo.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/locale_provider.dart';
+import '../../providers/notifications_provider.dart';
+import '../request_form/pending_request.dart';
+
+/// App frame: black app bar with inline navigation on wide screens and a
+/// navigation drawer on narrow ones. [child] is the current page.
+class AppShell extends StatelessWidget {
+  const AppShell({super.key, required this.location, required this.child});
+
+  /// Current path, used to highlight the active navigation entry.
+  final String location;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // Full link bar only where all links, buttons and the logo fit (guest,
+    // customer and admin, German and English); narrower screens get the menu.
+    final auth = context.watch<AuthProvider>();
+    final wide = MediaQuery.sizeOf(context).width >= fullNavBarWidth(auth);
+    final l10n = context.l10n;
+
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 68,
+        titleSpacing: wide ? 32 : 16,
+        title: Semantics(
+          button: true,
+          label: l10n.navHome,
+          child: InkWell(
+            onTap: () => context.go(AppRoutes.home),
+            borderRadius: BorderRadius.circular(8),
+            child: const Padding(padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4), child: BrovialLogo()),
+          ),
+        ),
+        actions: [
+          const LanguageSwitch(),
+          if (auth.isAuthenticated) const _NotificationBell(),
+          if (wide) ..._wideActions(context, auth),
+          if (!wide)
+            Builder(
+              builder: (context) =>
+                  IconButton(tooltip: l10n.navMenu, icon: const Icon(Icons.menu_rounded), onPressed: () => Scaffold.of(context).openEndDrawer()),
+            ),
+          SizedBox(width: wide ? 24 : 8),
+        ],
+      ),
+      endDrawer: wide ? null : _NavDrawer(location: location),
+      body: child,
+    );
+  }
+
+  List<Widget> _wideActions(BuildContext context, AuthProvider auth) {
+    final l10n = context.l10n;
+    return [
+      _BarLink(label: l10n.navServices, path: AppRoutes.services, location: location),
+      _BarLink(label: l10n.navReferences, path: AppRoutes.references, location: location),
+      _BarLink(label: l10n.navContact, path: AppRoutes.contact, location: location),
+      if (auth.isCustomer) _BarLink(label: l10n.navRequests, path: AppRoutes.requests, location: location),
+      if (auth.isAdmin) _BarLink(label: l10n.navAdmin, path: AppRoutes.admin, location: location),
+      const SizedBox(width: 12),
+      if (auth.isAuthenticated) ...[
+        if (auth.isCustomer) ...[
+          FilledButton(onPressed: () => context.go(AppRoutes.newRequest), child: Text(l10n.homeCtaStartRequest)),
+          const SizedBox(width: 8),
+        ],
+        _AccountMenu(name: auth.user?.firstName ?? ''),
+      ] else ...[
+        _BarLink(label: l10n.navLogin, path: AppRoutes.login, location: location),
+        const SizedBox(width: 8),
+        FilledButton(onPressed: () => context.go(AppRoutes.register), child: Text(l10n.navRegister)),
+      ],
+    ];
+  }
+}
+
+/// Logs out, returns to the start page and confirms with a snackbar.
+Future<void> logoutAndGoHome(BuildContext context) async {
+  final router = GoRouter.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final auth = context.read<AuthProvider>();
+  final message = context.l10n.loggedOut;
+  context.read<PendingRequestStore>().clear();
+
+  router.go(AppRoutes.home);
+  await auth.logout();
+  messenger.showSnackBar(SnackBar(content: Text(message)));
+}
+
+/// From this width the app bar shows its links instead of the menu button.
+/// Customers have more entries ("Meine Anfragen", "Anfrage starten").
+double fullNavBarWidth(AuthProvider auth) => auth.isCustomer ? 1360 : 1200;
+
+bool _isActive(String location, String path) => path == AppRoutes.home ? location == AppRoutes.home : location == path || location.startsWith('$path/');
+
+class _BarLink extends StatelessWidget {
+  const _BarLink({required this.label, required this.path, required this.location});
+
+  final String label;
+  final String path;
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = _isActive(location, path);
+    return TextButton(
+      onPressed: () => context.go(path),
+      style: TextButton.styleFrom(foregroundColor: active ? BrovialColors.yellow : BrovialColors.white, padding: const EdgeInsets.symmetric(horizontal: 14)),
+      child: Text(label),
+    );
+  }
+}
+
+class _AccountMenu extends StatelessWidget {
+  const _AccountMenu({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final customer = context.watch<AuthProvider>().isCustomer;
+    final entries = <(String, IconData, String)>[
+      (AppRoutes.account, Icons.person_outline, l10n.navAccount),
+      if (customer) ...[
+        (AppRoutes.offers, Icons.request_quote_outlined, l10n.navOffers),
+        (AppRoutes.appointments, Icons.event_outlined, l10n.navAppointments),
+        (AppRoutes.messages, Icons.chat_bubble_outline, l10n.navMessages),
+        (AppRoutes.invoices, Icons.receipt_long_outlined, l10n.navInvoices),
+      ],
+    ];
+    return PopupMenuButton<String>(
+      tooltip: l10n.navAccount,
+      position: PopupMenuPosition.under,
+      onSelected: (value) {
+        if (value == 'logout') {
+          logoutAndGoHome(context);
+        } else {
+          context.go(value);
+        }
+      },
+      itemBuilder: (_) => [
+        for (final (path, icon, label) in entries)
+          PopupMenuItem(
+            value: path,
+            child: ListTile(leading: Icon(icon), title: Text(label), contentPadding: EdgeInsets.zero),
+          ),
+        const PopupMenuDivider(),
+        PopupMenuItem(
+          value: 'logout',
+          child: ListTile(leading: const Icon(Icons.logout_rounded), title: Text(l10n.navLogout), contentPadding: EdgeInsets.zero),
+        ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        child: CircleAvatar(
+          radius: 20,
+          backgroundColor: BrovialColors.yellow,
+          foregroundColor: BrovialColors.black,
+          child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavDrawer extends StatelessWidget {
+  const _NavDrawer({required this.location});
+
+  final String location;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final auth = context.watch<AuthProvider>();
+
+    Widget item(IconData icon, String label, String path) {
+      final active = _isActive(location, path);
+      return ListTile(
+        leading: Icon(icon, color: BrovialColors.black),
+        title: Text(label, style: TextStyle(fontWeight: active ? FontWeight.w800 : FontWeight.w500)),
+        selected: active,
+        selectedTileColor: BrovialColors.yellowLight,
+        selectedColor: BrovialColors.black,
+        minTileHeight: 52,
+        onTap: () {
+          Navigator.of(context).pop();
+          context.go(path);
+        },
+      );
+    }
+
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          Container(
+            color: BrovialColors.black,
+            padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 24, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const BrovialLogo(),
+                const SizedBox(height: 8),
+                Text(auth.user?.fullName ?? l10n.appTagline, style: const TextStyle(color: BrovialColors.onDarkMuted)),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          item(Icons.home_outlined, l10n.navHome, AppRoutes.home),
+          item(Icons.handyman_outlined, l10n.navServices, AppRoutes.services),
+          item(Icons.photo_library_outlined, l10n.navReferences, AppRoutes.references),
+          item(Icons.contact_phone_outlined, l10n.navContact, AppRoutes.contact),
+          if (auth.isAuthenticated) ...[
+            if (auth.isCustomer) ...[
+              item(Icons.add_circle_outline, l10n.homeCtaStartRequest, AppRoutes.newRequest),
+              item(Icons.assignment_outlined, l10n.navRequests, AppRoutes.requests),
+              item(Icons.request_quote_outlined, l10n.navOffers, AppRoutes.offers),
+              item(Icons.event_outlined, l10n.navAppointments, AppRoutes.appointments),
+              item(Icons.chat_bubble_outline, l10n.navMessages, AppRoutes.messages),
+              item(Icons.receipt_long_outlined, l10n.navInvoices, AppRoutes.invoices),
+            ],
+            item(Icons.notifications_none, l10n.navNotifications, AppRoutes.notifications),
+            item(Icons.person_outline, l10n.navAccount, AppRoutes.account),
+            if (auth.isAdmin) item(Icons.dashboard_outlined, l10n.navAdmin, AppRoutes.admin),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.logout_rounded, color: BrovialColors.black),
+              title: Text(l10n.navLogout),
+              minTileHeight: 52,
+              onTap: () {
+                Navigator.of(context).pop();
+                logoutAndGoHome(context);
+              },
+            ),
+          ] else ...[
+            const Divider(),
+            item(Icons.login_rounded, l10n.navLogin, AppRoutes.login),
+            item(Icons.person_add_alt_1_outlined, l10n.navRegister, AppRoutes.register),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Bell with the unread count; opens the notifications page.
+class _NotificationBell extends StatelessWidget {
+  const _NotificationBell();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final unread = context.watch<NotificationsProvider>().unread;
+    return IconButton(
+      key: const ValueKey('notification-bell'),
+      tooltip: l10n.navNotifications,
+      onPressed: () => context.go(AppRoutes.notifications),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text(unread > 99 ? '99+' : '$unread'),
+        backgroundColor: BrovialColors.yellow,
+        textColor: BrovialColors.black,
+        child: const Icon(Icons.notifications_none_rounded),
+      ),
+    );
+  }
+}
+
+/// DE / EN switch in the app bar. Language names are shown in their own language.
+class LanguageSwitch extends StatelessWidget {
+  const LanguageSwitch({super.key});
+
+  static const _names = {'de': 'Deutsch', 'en': 'English'};
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final locale = context.watch<LocaleProvider>();
+    final code = locale.languageCode;
+    final compact = Breakpoints.isCompact(context);
+    return PopupMenuButton<String>(
+      key: const ValueKey('language-switch'),
+      tooltip: l10n.languageCurrent(_names[code]!),
+      position: PopupMenuPosition.under,
+      onSelected: locale.setLanguage,
+      itemBuilder: (_) => [
+        for (final c in LocaleProvider.supported)
+          CheckedPopupMenuItem<String>(key: ValueKey('language-$c'), value: c, checked: c == code, child: Text(_names[c]!)),
+      ],
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 8, vertical: 12),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Phones: no globe, so bell, switch and menu fit next to the logo.
+            if (!compact) ...[const Icon(Icons.language, size: 20), const SizedBox(width: 4)],
+            Text(code.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w700)),
+          ],
+        ),
+      ),
+    );
+  }
+}

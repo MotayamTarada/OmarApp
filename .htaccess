@@ -1,0 +1,16 @@
+# OmarApp lives inside htdocs, so Apache would serve every file in this tree.
+# Only the API (Backend/api/..., see Backend/.htaccess) is meant for the browser.
+
+# No directory listings (http://localhost:8080/OmarApp/ would otherwise list all files).
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Build prompt / notes, and the Flutter source tree (Flutter web runs on its own dev server).
+    RewriteRule ^(Claude|Frontend)(/|$) - [F,L]
+</IfModule>
+
+# Docs, notes, dumps and config-like files anywhere below this folder.
+<FilesMatch "(?i)\.(md|txt|sql|env|log|ini|ya?ml|lock|bak|dart)$">
+    Require all denied
+</FilesMatch>

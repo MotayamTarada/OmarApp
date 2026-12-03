@@ -1,0 +1,1557 @@
+{
+    "@@locale": "de",
+    "appTitle": "BROVIAL",
+    "appTagline": "Alle Gewerke. Eine App.",
+    "navHome": "Startseite",
+    "navServices": "Leistungen",
+    "navRequests": "Meine Anfragen",
+    "navOffers": "Angebote",
+    "navAppointments": "Termine",
+    "navMessages": "Nachrichten",
+    "navInvoices": "Rechnungen",
+    "navAccount": "Mein Konto",
+    "navAdmin": "Admin-Dashboard",
+    "navLogin": "Anmelden",
+    "navRegister": "Registrieren",
+    "navLogout": "Abmelden",
+    "navMenu": "Menü öffnen",
+    "homeHeroEyebrow": "Handwerk aus einer Hand",
+    "homeHeroTitle": "Alle Gewerke.\nEine App.",
+    "homeHeroSubtitle": "Von Elektro bis Komplettsanierung: Beschreiben Sie Ihr Projekt, erhalten Sie ein individuelles Angebot und buchen Sie Ihren Termin. Alles an einem Ort.",
+    "homeHeroBullet1": "Individuelle Angebote",
+    "homeHeroBullet2": "Mehrere Gewerke in einer Anfrage",
+    "homeHeroBullet3": "Fester Ansprechpartner",
+    "homeCtaStartRequest": "Anfrage starten",
+    "homeCtaBrowseServices": "Leistungen ansehen",
+    "homeStepsTitle": "So funktioniert's",
+    "homeStep1Title": "Anfrage stellen",
+    "homeStep1Text": "Wählen Sie ein oder mehrere Gewerke und beantworten Sie ein paar kurze Fragen, gern mit Fotos.",
+    "homeStep2Title": "Angebot erhalten",
+    "homeStep2Text": "Wir kalkulieren Ihr Projekt individuell und senden Ihnen ein transparentes Angebot.",
+    "homeStep3Title": "Termin buchen",
+    "homeStep3Text": "Nehmen Sie das Angebot an, wählen Sie einen Termin und behalten Sie alles im Blick.",
+    "homeServicesTitle": "Unsere Leistungen",
+    "homeServicesSubtitle": "Alle Gewerke, ein Ansprechpartner.",
+    "homeBannerTitle": "Mehrere Gewerke? Eine Anfrage.",
+    "homeBannerText": "Kombinieren Sie zum Beispiel Trockenbau, Spachtelarbeiten und Bodenarbeiten in einer einzigen Anfrage.",
+    "footerText": "© {year} Brovial GmbH · Alle Gewerke. Eine App.",
+    "@footerText": {
+        "placeholders": {
+            "year": {
+                "type": "String"
+            }
+        }
+    },
+    "servicesTitle": "Leistungen",
+    "servicesSubtitle": "Wählen Sie ein Gewerk, um zu sehen, was wir für Ihre Anfrage wissen müssen.",
+    "servicesLoadError": "Die Leistungen konnten nicht geladen werden.",
+    "servicesEmpty": "Derzeit sind keine Leistungen verfügbar.",
+    "serviceQuestionCount": "{count, plural, =1{1 Frage im Anfrageformular} other{{count} Fragen im Anfrageformular}}",
+    "@serviceQuestionCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "serviceDetailQuestionsTitle": "Das fragen wir in der Anfrage ab",
+    "serviceDetailStartRequest": "Anfrage für dieses Gewerk starten",
+    "serviceDetailLoadError": "Die Leistung konnte nicht geladen werden.",
+    "questionRequired": "Pflichtangabe",
+    "questionOptionsCount": "{count, plural, =1{1 Auswahlmöglichkeit} other{{count} Auswahlmöglichkeiten}}",
+    "@questionOptionsCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "questionUnit": "Angabe in {unit}",
+    "@questionUnit": {
+        "placeholders": {
+            "unit": {
+                "type": "String"
+            }
+        }
+    },
+    "fieldTypeSingleChoice": "Einfachauswahl",
+    "fieldTypeMultiChoice": "Mehrfachauswahl",
+    "fieldTypeNumber": "Zahl",
+    "fieldTypeText": "Text",
+    "fieldTypeTextarea": "Freitext",
+    "fieldTypeBoolean": "Ja / Nein",
+    "fieldTypeDate": "Datum",
+    "unitSquareMeters": "m²",
+    "unitMeters": "m",
+    "unitPieces": "Stück",
+    "retry": "Erneut versuchen",
+    "backToHome": "Zur Startseite",
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFoundText": "Die aufgerufene Seite existiert nicht oder wurde verschoben.",
+    "loginTitle": "Anmelden",
+    "loginSubtitle": "Willkommen zurück bei BROVIAL.",
+    "loginRequiredInfo": "Bitte melden Sie sich an, um fortzufahren.",
+    "loginButton": "Anmelden",
+    "loginNoAccount": "Noch kein Konto?",
+    "loginRegisterLink": "Jetzt registrieren",
+    "registerTitle": "Konto erstellen",
+    "registerSubtitle": "In einer Minute registriert, danach direkt Anfragen stellen.",
+    "registerButton": "Konto erstellen",
+    "registerHasAccount": "Bereits registriert?",
+    "registerLoginLink": "Zur Anmeldung",
+    "fieldEmail": "E-Mail-Adresse",
+    "fieldPassword": "Passwort",
+    "fieldFirstName": "Vorname",
+    "fieldLastName": "Nachname",
+    "fieldPhone": "Telefon (optional)",
+    "fieldCompany": "Firma (optional)",
+    "fieldStreet": "Straße und Hausnummer (optional)",
+    "fieldZip": "PLZ (optional)",
+    "fieldCity": "Ort (optional)",
+    "passwordHint": "Mindestens 8 Zeichen, mit Buchstaben und Ziffer.",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen",
+    "welcomeUser": "Willkommen, {name}!",
+    "@welcomeUser": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "loggedOut": "Sie wurden abgemeldet.",
+    "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+    "validationRequired": "Dieses Feld ist ein Pflichtfeld.",
+    "validationEmail": "Bitte eine gültige E-Mail-Adresse eingeben.",
+    "validationPasswordLength": "Das Passwort muss mindestens 8 Zeichen lang sein.",
+    "validationPasswordTooLong": "Das Passwort ist zu lang.",
+    "validationPasswordRule": "Das Passwort muss mindestens einen Buchstaben und eine Ziffer enthalten.",
+    "validationZip": "Die Postleitzahl muss aus 5 Ziffern bestehen.",
+    "errorNetwork": "Keine Verbindung zum Server. Bitte prüfen Sie Ihre Internetverbindung.",
+    "errorTimeout": "Der Server antwortet nicht. Bitte versuchen Sie es später erneut.",
+    "errorUnknown": "Ein unerwarteter Fehler ist aufgetreten.",
+    "accountTitle": "Mein Konto",
+    "accountEmail": "E-Mail",
+    "accountPhone": "Telefon",
+    "accountCompany": "Firma",
+    "accountAddress": "Adresse",
+    "accountRole": "Rolle",
+    "accountNotProvided": "Nicht angegeben",
+    "roleCustomer": "Kunde",
+    "roleAdmin": "Administrator",
+    "roleEmployee": "Mitarbeiter",
+    "notConnectedBadge": "Noch nicht angebunden",
+    "notConnectedText": "Diese Funktion ist in Entwicklung. Die Verbindung zum Server folgt in einem der nächsten Schritte.",
+    "requestFormTitle": "Neue Anfrage",
+    "formStepServices": "Leistungen",
+    "formStepQuestions": "Angaben",
+    "formStepDetails": "Details & Fotos",
+    "formStepOf": "Schritt {current} von {total}",
+    "@formStepOf": {
+        "placeholders": {
+            "current": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "formServicesTitle": "Welche Leistungen benötigen Sie?",
+    "formServicesHint": "Sie können mehrere Gewerke auswählen. Zu jedem Gewerk stellen wir Ihnen ein paar kurze Fragen.",
+    "formServicesSelected": "{count, plural, =0{Keine Leistung ausgewählt} =1{1 Leistung ausgewählt} other{{count} Leistungen ausgewählt}}",
+    "@formServicesSelected": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "formQuestionsTitle": "Angaben zu Ihren Leistungen",
+    "formQuestionsHint": "Pflichtangaben sind mit * markiert.",
+    "formCategoryGeneral": "Allgemein",
+    "formCategoryQuantity": "Mengen",
+    "formCategoryMaterial": "Material",
+    "formServiceNote": "Hinweis zu dieser Leistung (optional)",
+    "formQuestionsLoadError": "Die Fragen zu „{service}“ konnten nicht geladen werden.",
+    "@formQuestionsLoadError": {
+        "placeholders": {
+            "service": {
+                "type": "String"
+            }
+        }
+    },
+    "formQuestionsStillLoading": "Die Fragen werden noch geladen. Bitte einen Moment Geduld.",
+    "formDetailsTitle": "Ort, Termin und Beschreibung",
+    "formFieldStreet": "Straße und Hausnummer",
+    "formFieldZip": "PLZ",
+    "formFieldCity": "Ort",
+    "formFieldPreferredDate": "Wunschtermin (optional)",
+    "formFieldDescription": "Beschreibung Ihres Projekts (optional)",
+    "formDescriptionHint": "Was soll gemacht werden? Gibt es Besonderheiten vor Ort?",
+    "formChooseDate": "Datum wählen",
+    "formClearDate": "Datum entfernen",
+    "formYes": "Ja",
+    "formNo": "Nein",
+    "formBack": "Zurück",
+    "formNext": "Weiter",
+    "formSubmit": "Anfrage senden",
+    "formSubmitGuest": "Anmelden & senden",
+    "formGuestInfo": "Fast geschafft: Zum Senden melden Sie sich im nächsten Schritt an oder erstellen ein kostenloses Konto. Ihre Angaben bleiben dabei erhalten.",
+    "authPendingRequest": "Ihre Anfrage ist fertig ausgefüllt. Melden Sie sich an oder erstellen Sie ein Konto, danach wird sie automatisch gesendet.",
+    "formErrorRequired": "Bitte beantworten Sie diese Frage.",
+    "formErrorNumber": "Bitte eine gültige Zahl eingeben, z. B. 12,5.",
+    "formErrorDecimals": "Bitte höchstens 2 Nachkommastellen angeben.",
+    "formErrorMin": "Der Wert muss mindestens {min} betragen.",
+    "@formErrorMin": {
+        "placeholders": {
+            "min": {
+                "type": "String"
+            }
+        }
+    },
+    "formErrorMax": "Der Wert darf höchstens {max} betragen.",
+    "@formErrorMax": {
+        "placeholders": {
+            "max": {
+                "type": "String"
+            }
+        }
+    },
+    "formErrorTooLong": "Höchstens {max} Zeichen.",
+    "@formErrorTooLong": {
+        "placeholders": {
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "formErrorDatePast": "Das Datum darf nicht in der Vergangenheit liegen.",
+    "formErrorNoService": "Bitte wählen Sie mindestens eine Leistung aus.",
+    "formErrorSummary": "Bitte prüfen Sie die markierten Angaben.",
+    "formSuccessTitle": "Vielen Dank! Ihre Anfrage ist eingegangen.",
+    "formSuccessText": "Wir prüfen Ihre Angaben und senden Ihnen ein individuelles Angebot. Ihre Anfragenummer:",
+    "formToMyRequests": "Zu meinen Anfragen",
+    "formNewRequest": "Weitere Anfrage starten",
+    "mediaTitle": "Fotos und Videos (optional)",
+    "mediaHint": "Bis zu {max} Dateien. Fotos (JPG, PNG, WebP) bis {imageMb} MB, Videos (MP4, MOV) bis {videoMb} MB. Die Dateien werden nach dem Absenden der Anfrage hochgeladen.",
+    "@mediaHint": {
+        "placeholders": {
+            "max": {
+                "type": "int"
+            },
+            "imageMb": {
+                "type": "int"
+            },
+            "videoMb": {
+                "type": "int"
+            }
+        }
+    },
+    "mediaAdd": "Fotos oder Videos wählen",
+    "mediaCamera": "Foto aufnehmen",
+    "mediaRemove": "„{name}“ entfernen",
+    "@mediaRemove": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "mediaCount": "{count} von {max} Dateien",
+    "@mediaCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            },
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "mediaErrorType": "„{name}“ ist kein unterstütztes Foto- oder Videoformat.",
+    "@mediaErrorType": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "mediaErrorSize": "„{name}“ ist zu groß (maximal {max} MB).",
+    "@mediaErrorSize": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "mediaErrorCount": "Es sind maximal {max} Dateien möglich.",
+    "@mediaErrorCount": {
+        "placeholders": {
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "mediaPickError": "Die Dateien konnten nicht geöffnet werden.",
+    "mediaImage": "Foto",
+    "mediaVideo": "Video",
+    "requestsEmpty": "Sie haben noch keine Anfragen gestellt.",
+    "requestsLoadError": "Ihre Anfragen konnten nicht geladen werden.",
+    "requestsLoadMore": "Weitere laden",
+    "requestCreatedOn": "Erstellt am {date}",
+    "@requestCreatedOn": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "requestPreferredDate": "Wunschtermin: {date}",
+    "@requestPreferredDate": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "requestDetailLoadError": "Die Anfrage konnte nicht geladen werden.",
+    "requestAddress": "Adresse",
+    "requestDescription": "Beschreibung",
+    "requestMediaTitle": "Fotos und Videos",
+    "requestNoAnswers": "Keine Angaben",
+    "requestNote": "Hinweis: {note}",
+    "@requestNote": {
+        "placeholders": {
+            "note": {
+                "type": "String"
+            }
+        }
+    },
+    "statusNeu": "Neu",
+    "statusAngebotErstellt": "Angebot erstellt",
+    "statusAngenommen": "Angenommen",
+    "statusGeplant": "Geplant",
+    "statusInArbeit": "In Arbeit",
+    "statusAbgeschlossen": "Abgeschlossen",
+    "statusStorniert": "Storniert",
+    "statusUnknown": "Unbekannt",
+    "uploadTitle": "Fotos und Videos",
+    "uploadInProgress": "Dateien werden hochgeladen … ({done} von {total})",
+    "@uploadInProgress": {
+        "placeholders": {
+            "done": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "uploadAllDone": "Alle Dateien wurden hochgeladen.",
+    "uploadSomeFailed": "{count, plural, =1{1 Datei konnte nicht hochgeladen werden.} other{{count} Dateien konnten nicht hochgeladen werden.}}",
+    "@uploadSomeFailed": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "uploadKeepOpen": "Bitte lassen Sie diese Seite geöffnet, bis alle Dateien hochgeladen sind.",
+    "uploadDone": "Hochgeladen",
+    "uploadWaiting": "Wartet …",
+    "mediaPreviewError": "Vorschau nicht verfügbar",
+    "mediaOpenImage": "Foto „{name}“ vergrößern",
+    "@mediaOpenImage": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "mediaClose": "Schließen",
+    "navNotifications": "Benachrichtigungen",
+    "notificationsEmpty": "Keine Benachrichtigungen.",
+    "notificationsMarkAll": "Alle als gelesen markieren",
+    "notificationsUnread": "{count, plural, =0{Keine ungelesenen Benachrichtigungen} =1{1 ungelesene Benachrichtigung} other{{count} ungelesene Benachrichtigungen}}",
+    "@notificationsUnread": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "loadError": "Die Daten konnten nicht geladen werden.",
+    "offersEmpty": "Sie haben noch keine Angebote erhalten.",
+    "offerValidUntil": "Gültig bis {date}",
+    "@offerValidUntil": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "offerForRequest": "Zu Anfrage {number}",
+    "@offerForRequest": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "offerItems": "Positionen",
+    "offerColPos": "Pos.",
+    "offerColDescription": "Beschreibung",
+    "offerColQuantity": "Menge",
+    "offerColUnitPrice": "Einzelpreis",
+    "offerColTotal": "Gesamt",
+    "offerItemLine": "{quantity} {unit} × {price}",
+    "@offerItemLine": {
+        "placeholders": {
+            "quantity": {
+                "type": "String"
+            },
+            "unit": {
+                "type": "String"
+            },
+            "price": {
+                "type": "String"
+            }
+        }
+    },
+    "totalsSubtotal": "Zwischensumme (netto)",
+    "totalsDiscount": "Rabatt {percent} %",
+    "@totalsDiscount": {
+        "placeholders": {
+            "percent": {
+                "type": "String"
+            }
+        }
+    },
+    "totalsNet": "Nettobetrag",
+    "totalsVat": "Umsatzsteuer {percent} %",
+    "@totalsVat": {
+        "placeholders": {
+            "percent": {
+                "type": "String"
+            }
+        }
+    },
+    "totalsGross": "Gesamtbetrag",
+    "offerNotes": "Hinweise",
+    "offerAccept": "Angebot annehmen",
+    "offerDecline": "Ablehnen",
+    "offerAcceptTitle": "Angebot verbindlich annehmen?",
+    "offerAcceptText": "Sie beauftragen BROVIAL mit den Leistungen aus Angebot {number} zum Gesamtbetrag von {amount}.",
+    "@offerAcceptText": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            },
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "offerDeclineTitle": "Angebot ablehnen?",
+    "offerDeclineReason": "Grund (optional)",
+    "offerDeclineHint": "Ihr Grund erscheint im Chat zu dieser Anfrage, damit wir darauf eingehen können.",
+    "offerAccepted": "Angebot angenommen. Vielen Dank!",
+    "offerDeclined": "Angebot abgelehnt.",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "offerStatusGesendet": "Offen",
+    "offerStatusAngenommen": "Angenommen",
+    "offerStatusAbgelehnt": "Abgelehnt",
+    "offerStatusAbgelaufen": "Abgelaufen",
+    "unitHours": "Std.",
+    "unitFlat": "pauschal",
+    "appointmentsUpcoming": "Anstehende Termine",
+    "appointmentsPast": "Vergangene und abgesagte Termine",
+    "appointmentsEmpty": "Noch keine Termine. Nach Annahme eines Angebots können Sie einen Termin anfragen.",
+    "appointmentRequest": "Termin anfragen",
+    "appointmentCancel": "Termin absagen",
+    "appointmentCancelTitle": "Termin absagen?",
+    "appointmentCancelText": "Der Termin am {date} wird abgesagt.",
+    "@appointmentCancelText": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "appointmentCancelled": "Termin abgesagt.",
+    "appointmentCancelTooLate": "Absagen sind bis 24 Stunden vorher möglich. Bitte schreiben Sie uns kurzfristig im Chat.",
+    "appointmentEmployee": "Ihr Ansprechpartner: {name}",
+    "@appointmentEmployee": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "appointmentTime": "{day}, {from}–{to} Uhr",
+    "@appointmentTime": {
+        "placeholders": {
+            "day": {
+                "type": "String"
+            },
+            "from": {
+                "type": "String"
+            },
+            "to": {
+                "type": "String"
+            }
+        }
+    },
+    "appointmentStatusAngefragt": "Angefragt",
+    "appointmentStatusBestaetigt": "Bestätigt",
+    "appointmentStatusAbgesagt": "Abgesagt",
+    "appointmentStatusErledigt": "Erledigt",
+    "bookTitle": "Termin anfragen",
+    "bookFor": "Für Anfrage {number}",
+    "@bookFor": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "bookDate": "Wunschtag",
+    "bookWindow": "Zeitfenster",
+    "bookMorning": "Vormittag (08–12 Uhr)",
+    "bookMidday": "Mittag (11–15 Uhr)",
+    "bookAfternoon": "Nachmittag (15–19 Uhr)",
+    "bookNotes": "Hinweise (optional)",
+    "bookNotesHint": "z. B. Klingel, Parkmöglichkeit, Zugang",
+    "bookHint": "Termine sind Montag bis Samstag ab morgen möglich. Wir bestätigen Ihren Wunsch oder schlagen eine Alternative vor.",
+    "bookSubmit": "Terminwunsch senden",
+    "bookSent": "Terminwunsch gesendet. Wir bestätigen ihn so schnell wie möglich.",
+    "bookChooseWindow": "Bitte ein Zeitfenster wählen.",
+    "bookNotAvailable": "Ein Termin kann erst nach Annahme eines Angebots angefragt werden.",
+    "chatTitle": "Chat zu {number}",
+    "@chatTitle": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "chatEmpty": "Noch keine Nachrichten. Schreiben Sie uns, wir antworten so schnell wie möglich.",
+    "chatInputHint": "Nachricht schreiben …",
+    "chatSend": "Senden",
+    "chatOpen": "Nachrichten",
+    "chatUnread": "{count, plural, =1{1 neue Nachricht} other{{count} neue Nachrichten}}",
+    "@chatUnread": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "messagesHint": "Wählen Sie eine Anfrage, um mit BROVIAL zu schreiben.",
+    "invoicesEmpty": "Sie haben noch keine Rechnungen.",
+    "invoiceIssued": "Rechnungsdatum: {date}",
+    "@invoiceIssued": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "invoiceDue": "Fällig am {date}",
+    "@invoiceDue": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "invoiceServiceDate": "Leistungsdatum: {date}",
+    "@invoiceServiceDate": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "invoicePaidOn": "Bezahlt am {date}",
+    "@invoicePaidOn": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "invoiceDownload": "PDF herunterladen",
+    "invoiceDownloadFailed": "Das PDF konnte nicht geöffnet werden.",
+    "invoicePaymentHint": "Die Bankverbindung finden Sie auf der Rechnung (PDF). Bitte geben Sie bei der Überweisung die Rechnungsnummer an.",
+    "invoiceStatusOffen": "Offen",
+    "invoiceStatusBezahlt": "Bezahlt",
+    "invoiceStatusUeberfaellig": "Überfällig",
+    "invoiceStatusStorniert": "Storniert",
+    "adminNavOverview": "Übersicht",
+    "adminNavRequests": "Anfragen",
+    "adminNavCustomers": "Kunden",
+    "adminNavCalendar": "Kalender",
+    "adminNavEmployees": "Mitarbeiter",
+    "adminNavServices": "Leistungen",
+    "adminNavInvoices": "Rechnungen",
+    "kpiNewRequests": "Neue Anfragen",
+    "kpiInProgress": "In Bearbeitung",
+    "kpiOffersAwaiting": "Angebote ohne Antwort",
+    "kpiOfferDrafts": "{count, plural, =0{Keine Entwürfe} =1{1 Entwurf} other{{count} Entwürfe}}",
+    "@kpiOfferDrafts": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "kpiRevenueMonth": "Umsatz diesen Monat (netto)",
+    "kpiRevenueYear": "Dieses Jahr: {amount}",
+    "@kpiRevenueYear": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "kpiOpenInvoices": "Offene Rechnungen",
+    "kpiOverdueInvoices": "Überfällige Rechnungen",
+    "kpiAppointments": "Termine (7 Tage)",
+    "kpiAppointmentsRequested": "{count, plural, =0{Keine Terminwünsche offen} =1{1 Terminwunsch offen} other{{count} Terminwünsche offen}}",
+    "@kpiAppointmentsRequested": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "kpiUnreadMessages": "Ungelesene Nachrichten",
+    "kpiSum": "Summe {amount}",
+    "@kpiSum": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "adminStatusOverview": "Anfragen nach Status",
+    "adminUpcoming": "Nächste Termine",
+    "adminRecentRequests": "Neueste Anfragen",
+    "adminNoUpcoming": "Keine anstehenden Termine.",
+    "adminAll": "Alle",
+    "adminCustomer": "Kunde",
+    "adminContact": "Kontakt",
+    "adminOffersTitle": "Angebote",
+    "adminNewOffer": "Neues Angebot",
+    "adminNoOffers": "Noch kein Angebot erstellt.",
+    "adminStatusTitle": "Status",
+    "adminStatusConfirmTitle": "Status ändern?",
+    "adminStatusConfirmText": "Die Anfrage {number} wird auf „{status}“ gesetzt. Der Kunde wird benachrichtigt.",
+    "@adminStatusConfirmText": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            },
+            "status": {
+                "type": "String"
+            }
+        }
+    },
+    "adminCancelWarning": "Offene Angebote verfallen und offene Termine werden abgesagt.",
+    "adminStatusChanged": "Status geändert.",
+    "adminStatusFinal": "Diese Anfrage ist abgeschlossen oder storniert.",
+    "adminStatusAuto": "Versand und Annahme von Angeboten sowie die Terminbestätigung ändern den Status automatisch.",
+    "adminSetStatus": "Auf „{status}“ setzen",
+    "@adminSetStatus": {
+        "placeholders": {
+            "status": {
+                "type": "String"
+            }
+        }
+    },
+    "adminSearchCustomers": "Name, E-Mail, Ort oder Firma",
+    "adminSearch": "Suchen",
+    "adminNoCustomers": "Keine Kunden gefunden.",
+    "adminNoRequests": "Keine Anfragen in diesem Status.",
+    "adminRequestsCount": "{count, plural, =0{Keine Anfragen} =1{1 Anfrage} other{{count} Anfragen}}",
+    "@adminRequestsCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "adminOffersCount": "{count, plural, =0{Kein Angebot} =1{1 Angebot} other{{count} Angebote}}",
+    "@adminOffersCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "adminCustomerSince": "Kunde seit {date}",
+    "@adminCustomerSince": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "adminPaid": "Bezahlt",
+    "adminOutstanding": "Offen",
+    "adminInactive": "Deaktiviert",
+    "builderTitleNew": "Neues Angebot",
+    "builderTitleEdit": "Angebot {number}",
+    "@builderTitleEdit": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "builderFor": "Anfrage {number} · {customer}",
+    "@builderFor": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            },
+            "customer": {
+                "type": "String"
+            }
+        }
+    },
+    "builderItem": "Position {n}",
+    "@builderItem": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "builderDescription": "Beschreibung",
+    "builderQuantity": "Menge",
+    "builderUnit": "Einheit",
+    "builderUnitPrice": "Einzelpreis (€)",
+    "builderType": "Art",
+    "builderService": "Leistung",
+    "builderNoService": "Keine Zuordnung",
+    "builderTypeService": "Leistung",
+    "builderTypeMaterial": "Material",
+    "builderTypeOther": "Sonstiges",
+    "builderAddItem": "Position hinzufügen",
+    "builderRemoveItem": "Position {n} entfernen",
+    "@builderRemoveItem": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            }
+        }
+    },
+    "builderLineTotal": "Summe: {amount}",
+    "@builderLineTotal": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "builderDiscount": "Rabatt (%)",
+    "builderValidUntil": "Gültig bis",
+    "builderNotes": "Hinweise für den Kunden (optional)",
+    "builderSaveDraft": "Als Entwurf speichern",
+    "builderSaveSend": "Speichern & senden",
+    "builderSendTitle": "Angebot senden?",
+    "builderSendText": "Das Angebot über {amount} wird an {customer} gesendet. Danach kann es nicht mehr bearbeitet werden.",
+    "@builderSendText": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            },
+            "customer": {
+                "type": "String"
+            }
+        }
+    },
+    "builderSaved": "Entwurf gespeichert.",
+    "builderSent": "Angebot gesendet.",
+    "builderInvalidNumber": "Bitte eine Zahl mit höchstens 2 Nachkommastellen eingeben.",
+    "builderPositive": "Bitte eine Menge größer 0 eingeben.",
+    "builderDiscountRange": "Der Rabatt muss zwischen 0 und 100 % liegen.",
+    "builderNeedItem": "Bitte mindestens eine Position angeben.",
+    "builderReadOnly": "Dieses Angebot wurde bereits gesendet und kann nicht mehr bearbeitet werden.",
+    "builderPreviewHint": "Die Summen werden beim Speichern vom Server berechnet; die Vorschau rechnet genauso.",
+    "offerStatusEntwurf": "Entwurf",
+    "adminCustomersCount": "{count, plural, =1{1 Kunde} other{{count} Kunden}}",
+    "@adminCustomersCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "calendarViewMonth": "Monat",
+    "calendarViewWeek": "Woche",
+    "calendarViewList": "Liste",
+    "calendarToday": "Heute",
+    "calendarPrevious": "Zurück",
+    "calendarNext": "Weiter",
+    "calendarWeekLabel": "KW {week} · {range}",
+    "@calendarWeekLabel": {
+        "placeholders": {
+            "week": {
+                "type": "int"
+            },
+            "range": {
+                "type": "String"
+            }
+        }
+    },
+    "calendarAllEmployees": "Alle Mitarbeiter",
+    "calendarUnassigned": "Nicht zugewiesen",
+    "calendarShowCancelled": "Abgesagte anzeigen",
+    "calendarEmpty": "Keine Termine in diesem Zeitraum.",
+    "calendarMore": "+{count} weitere",
+    "@calendarMore": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "calendarLegend": "Farbe = Mitarbeiter · gefüllt = bestätigt · umrandet = angefragt · grau = erledigt oder abgesagt",
+    "calendarOpenDay": "{date} in der Wochenansicht öffnen",
+    "@calendarOpenDay": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "adminAppointmentWhen": "Zeit",
+    "adminAppointmentAddress": "Einsatzort",
+    "adminAppointmentRequest": "Anfrage",
+    "adminAppointmentEmployee": "Mitarbeiter",
+    "adminAppointmentNotes": "Hinweise (für den Kunden sichtbar)",
+    "adminPlanning": "Planung",
+    "adminFieldDate": "Datum",
+    "adminFieldStart": "Beginn",
+    "adminFieldEnd": "Ende",
+    "adminSaveChanges": "Änderungen speichern",
+    "adminRescheduleHint": "Wird die Zeit geändert, erhält der Kunde eine Benachrichtigung „Termin verschoben“.",
+    "adminConfirmAppointment": "Termin bestätigen",
+    "adminConfirmAppointmentText": "Der Termin {when} wird bestätigt. Der Kunde wird benachrichtigt.",
+    "@adminConfirmAppointmentText": {
+        "placeholders": {
+            "when": {
+                "type": "String"
+            }
+        }
+    },
+    "adminNoEmployeeWarning": "Es ist noch kein Mitarbeiter zugewiesen.",
+    "adminCompleteAppointment": "Als erledigt markieren",
+    "adminCompleteAppointmentText": "Der Termin {when} wird als erledigt eingetragen. Der Kunde wird benachrichtigt.",
+    "@adminCompleteAppointmentText": {
+        "placeholders": {
+            "when": {
+                "type": "String"
+            }
+        }
+    },
+    "adminCompleteNotYet": "Als erledigt markieren ist erst ab Terminbeginn möglich.",
+    "adminCancelAppointment": "Termin absagen",
+    "adminCancelAppointmentText": "Der Termin {when} wird abgesagt. Der Kunde wird benachrichtigt.",
+    "@adminCancelAppointmentText": {
+        "placeholders": {
+            "when": {
+                "type": "String"
+            }
+        }
+    },
+    "adminAppointmentSaved": "Termin gespeichert.",
+    "adminAppointmentConfirmed": "Termin bestätigt.",
+    "adminAppointmentCompleted": "Termin als erledigt eingetragen.",
+    "adminAppointmentCancelled": "Termin abgesagt.",
+    "adminAppointmentClosed": "Dieser Termin ist abgeschlossen. Nur die Hinweise können noch geändert werden.",
+    "adminEndBeforeStart": "Das Ende muss nach dem Beginn liegen.",
+    "adminSaveNotes": "Hinweise speichern",
+    "adminNewAppointment": "Termin anlegen",
+    "adminNewAppointmentFor": "Für Anfrage {number} · {customer}",
+    "@adminNewAppointmentFor": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            },
+            "customer": {
+                "type": "String"
+            }
+        }
+    },
+    "adminAppointmentTitleField": "Titel",
+    "adminAppointmentAsConfirmed": "Bestätigt (der Kunde wird benachrichtigt)",
+    "adminAppointmentAsProposal": "Als Vorschlag (angefragt)",
+    "adminAppointmentCreated": "Termin angelegt.",
+    "adminAppointmentsTitle": "Termine",
+    "adminNoAppointments": "Noch keine Termine.",
+    "adminCallCustomer": "{name} anrufen",
+    "@adminCallCustomer": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "employeesNew": "Neuer Mitarbeiter",
+    "employeesFilterActive": "Aktiv",
+    "employeesFilterInactive": "Deaktiviert",
+    "employeesFilterAll": "Alle",
+    "employeesEmpty": "Keine Mitarbeiter in dieser Ansicht.",
+    "employeesUpcoming": "{count, plural, =0{Keine anstehenden Termine} =1{1 anstehender Termin} other{{count} anstehende Termine}}",
+    "@employeesUpcoming": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "employeeHasLogin": "Eigener Login",
+    "employeeFirstName": "Vorname",
+    "employeeLastName": "Nachname",
+    "employeePosition": "Tätigkeit (optional)",
+    "employeeEmail": "E-Mail (optional)",
+    "employeePhone": "Telefon (optional)",
+    "employeeHourlyRate": "Stundensatz in € (optional)",
+    "employeeColor": "Farbe im Kalender",
+    "employeeColorOption": "Farbe {hex}",
+    "@employeeColorOption": {
+        "placeholders": {
+            "hex": {
+                "type": "String"
+            }
+        }
+    },
+    "employeeSave": "Speichern",
+    "employeeSaved": "Mitarbeiter gespeichert.",
+    "employeeCreated": "Mitarbeiter angelegt.",
+    "employeeDeactivate": "Deaktivieren",
+    "employeeActivate": "Aktivieren",
+    "employeeDeactivateTitle": "Mitarbeiter deaktivieren?",
+    "employeeDeactivateText": "{name} kann danach keinen Terminen mehr zugewiesen werden. Die Terminhistorie bleibt erhalten.",
+    "@employeeDeactivateText": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "employeeDeactivateLogin": "Der eigene Login wird ebenfalls gesperrt.",
+    "employeeDeactivated": "Mitarbeiter deaktiviert.",
+    "employeeActivated": "Mitarbeiter aktiviert.",
+    "employeeDelete": "Löschen",
+    "employeeDeleteTitle": "Mitarbeiter löschen?",
+    "employeeDeleteText": "{name} wird endgültig gelöscht.",
+    "@employeeDeleteText": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "employeeDeleted": "Mitarbeiter gelöscht.",
+    "employeeCannotDelete": "Mitarbeiter mit Terminen oder eigenem Login können nicht gelöscht werden, nur deaktiviert. So bleibt die Terminhistorie erhalten.",
+    "employeeStatusTitle": "Status",
+    "employeeUpcomingTitle": "Anstehende Termine",
+    "employeeActiveInfo": "Aktiv: kann Terminen zugewiesen werden.",
+    "employeeInactiveInfo": "Deaktiviert: kann keinen Terminen zugewiesen werden.",
+    "employeeRateInvalid": "Bitte einen Betrag wie 45,50 eingeben.",
+    "employeeEmailInvalid": "Bitte eine gültige E-Mail-Adresse eingeben.",
+    "employeePerHour": "{amount} / Std.",
+    "@employeePerHour": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "chatRead": "gelesen",
+    "inboxAll": "Alle",
+    "inboxUnread": "Ungelesen",
+    "inboxEmpty": "Noch keine Unterhaltungen.",
+    "inboxEmptyUnread": "Keine ungelesenen Nachrichten.",
+    "inboxUnreadTotal": "{count, plural, =0{Alle Nachrichten gelesen} =1{1 ungelesene Nachricht} other{{count} ungelesene Nachrichten}}",
+    "@inboxUnreadTotal": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "inboxFromBrovial": "BROVIAL: {text}",
+    "@inboxFromBrovial": {
+        "placeholders": {
+            "text": {
+                "type": "String"
+            }
+        }
+    },
+    "inboxUnreadBadge": "{count, plural, =1{1 ungelesen} other{{count} ungelesen}}",
+    "@inboxUnreadBadge": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "adminChatTitle": "Chat {number}",
+    "@adminChatTitle": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "adminOpenChat": "Chat öffnen",
+    "adminOpenChatUnread": "Chat öffnen ({count} ungelesen)",
+    "@adminOpenChatUnread": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "adminOpenRequest": "Zur Anfrage",
+    "catalogNew": "Neue Leistung",
+    "catalogMoveUp": "{name} nach oben",
+    "@catalogMoveUp": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "catalogMoveDown": "{name} nach unten",
+    "@catalogMoveDown": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "catalogActive": "Aktiv",
+    "catalogInactive": "Deaktiviert",
+    "catalogQuestionCount": "{count, plural, =0{Keine Fragen} =1{1 Frage} other{{count} Fragen}}",
+    "@catalogQuestionCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "catalogUsedIn": "{count, plural, =0{noch nicht angefragt} =1{in 1 Anfrage} other{in {count} Anfragen}}",
+    "@catalogUsedIn": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "catalogPaintingNote": "Malerarbeiten und Streichen bietet BROVIAL nicht an. Diese Begriffe lehnt auch die Datenbank ab.",
+    "paintingRefused": "Malerarbeiten und Streichen bietet BROVIAL nicht an.",
+    "orderSaved": "Reihenfolge gespeichert.",
+    "actionEdit": "Bearbeiten",
+    "actionActivate": "Aktivieren",
+    "actionDeactivate": "Deaktivieren",
+    "actionDelete": "Löschen",
+    "actionSave": "Speichern",
+    "serviceName": "Name",
+    "serviceSlug": "Adresse (Slug, optional)",
+    "serviceSlugHint": "Wird beim Anlegen aus dem Namen erzeugt und bleibt danach gleich.",
+    "serviceIcon": "Symbol",
+    "serviceIconOption": "Symbol {name}",
+    "@serviceIconOption": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "serviceShort": "Kurzbeschreibung (optional)",
+    "serviceDescription": "Beschreibung (optional)",
+    "serviceShowNow": "Sofort im Katalog anzeigen",
+    "serviceShowNowHint": "Sonst erst nach dem Aktivieren. So können zuerst die Fragen angelegt werden.",
+    "serviceCreated": "Leistung angelegt.",
+    "serviceSaved": "Leistung gespeichert.",
+    "serviceActivated": "Leistung aktiviert. Sie erscheint im Katalog.",
+    "serviceDeactivated": "Leistung deaktiviert. Sie erscheint nicht mehr im Katalog.",
+    "serviceDeleteTitle": "Leistung löschen?",
+    "serviceDeleteText": "„{name}“ wird mit allen Fragen endgültig gelöscht.",
+    "@serviceDeleteText": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "serviceDeleted": "Leistung gelöscht.",
+    "serviceUsedInfo": "{count, plural, =1{Wird in 1 Anfrage verwendet und kann deshalb nur deaktiviert, nicht gelöscht werden.} other{Wird in {count} Anfragen verwendet und kann deshalb nur deaktiviert, nicht gelöscht werden.}}",
+    "@serviceUsedInfo": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "serviceStatusActive": "Aktiv: wird im Katalog angezeigt und kann angefragt werden.",
+    "serviceStatusInactive": "Deaktiviert: nicht im Katalog. Bestehende Anfragen bleiben unverändert.",
+    "serviceDetailsTitle": "Angaben",
+    "serviceQuestionsTitle": "Fragen im Anfrageformular",
+    "serviceNoQuestions": "Noch keine Fragen.",
+    "cqNew": "Neue Frage",
+    "cqEdit": "Frage bearbeiten",
+    "cqLabel": "Frage",
+    "cqHelp": "Hilfetext (optional)",
+    "cqPlaceholder": "Platzhalter (optional)",
+    "cqType": "Feldtyp",
+    "cqTypeLocked": "Die Frage wurde bereits beantwortet, der Feldtyp bleibt deshalb fest.",
+    "cqCategory": "Bereich",
+    "cqCategoryAllgemein": "Allgemein",
+    "cqCategoryMenge": "Menge",
+    "cqCategoryMaterial": "Material",
+    "cqUnit": "Einheit",
+    "cqNoUnit": "Keine",
+    "cqMin": "Minimum (optional)",
+    "cqMax": "Maximum (optional)",
+    "cqRequired": "Pflichtfeld",
+    "cqRequiredShort": "Pflicht",
+    "cqSaved": "Frage gespeichert.",
+    "cqCreated": "Frage angelegt.",
+    "cqDeleteTitle": "Frage löschen?",
+    "cqDeleteText": "„{label}“ wird endgültig gelöscht.",
+    "@cqDeleteText": {
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "cqDeleted": "Frage gelöscht.",
+    "cqActivated": "Frage aktiviert.",
+    "cqDeactivated": "Frage deaktiviert.",
+    "cqAnswered": "{count, plural, =0{noch nie beantwortet} =1{1 Mal beantwortet} other{{count} Mal beantwortet}}",
+    "@cqAnswered": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "cqHiddenNoOptions": "Ohne aktive Antwortoption wird diese Frage im Formular nicht angezeigt.",
+    "cqMinMax": "Das Maximum muss mindestens so groß sein wie das Minimum.",
+    "cqNumberInvalid": "Bitte eine Zahl ≥ 0 mit höchstens 2 Nachkommastellen eingeben.",
+    "coTitle": "Antwortoptionen",
+    "coNew": "Neue Antwortoption",
+    "coAdd": "Hinzufügen",
+    "coEdit": "Antwortoption bearbeiten",
+    "coLabel": "Bezeichnung",
+    "coCreated": "Antwortoption angelegt.",
+    "coSaved": "Antwortoption gespeichert.",
+    "coDeleted": "Antwortoption gelöscht.",
+    "coDeleteTitle": "Antwortoption löschen?",
+    "coDeleteText": "„{label}“ wird endgültig gelöscht.",
+    "@coDeleteText": {
+        "placeholders": {
+            "label": {
+                "type": "String"
+            }
+        }
+    },
+    "coChosen": "{count, plural, =0{nie gewählt} =1{1 Mal gewählt} other{{count} Mal gewählt}}",
+    "@coChosen": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "coActivated": "Antwortoption aktiviert.",
+    "coDeactivated": "Antwortoption deaktiviert.",
+    "adminNavMessages": "Nachrichten",
+    "invoiceStatusStorno": "Stornorechnung",
+    "invoiceCancelsRef": "Storno zu Rechnung {number}",
+    "@invoiceCancelsRef": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "invoiceCancelledByRef": "Storniert durch Stornorechnung {number}",
+    "@invoiceCancelledByRef": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "invoiceCancelReason": "Grund: {reason}",
+    "@invoiceCancelReason": {
+        "placeholders": {
+            "reason": {
+                "type": "String"
+            }
+        }
+    },
+    "invoiceStornoHint": "Diese Stornorechnung hebt die Rechnung {number} vollständig auf. Sie müssen sie nicht mehr bezahlen; bereits gezahlte Beträge erstatten wir Ihnen.",
+    "@invoiceStornoHint": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "invoiceCancelledHint": "Diese Rechnung wurde storniert und muss nicht mehr bezahlt werden.",
+    "adminNavReviews": "Bewertungen",
+    "adminInvoicesAll": "Alle",
+    "adminInvoicesEmpty": "Keine Rechnungen in dieser Ansicht.",
+    "adminInvoicesHint": "Neue Rechnungen erstellen Sie auf der Seite der Anfrage.",
+    "adminNoInvoices": "Noch keine Rechnungen.",
+    "adminInvoiceNew": "Rechnung erstellen",
+    "adminInvoiceFor": "Für Anfrage {number} · {customer}",
+    "@adminInvoiceFor": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            },
+            "customer": {
+                "type": "String"
+            }
+        }
+    },
+    "adminInvoiceSourceOffer": "Aus angenommenem Angebot",
+    "adminInvoiceSourceCustom": "Eigene Positionen",
+    "adminInvoiceOfferLabel": "Angebot {number} · {amount}",
+    "@adminInvoiceOfferLabel": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            },
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "adminInvoiceNoOffer": "Es gibt kein angenommenes Angebot ohne Rechnung. Bitte eigene Positionen erfassen.",
+    "adminInvoiceIssueDate": "Rechnungsdatum",
+    "adminInvoiceServiceDate": "Leistungsdatum",
+    "adminInvoiceDueDate": "Fällig am",
+    "adminInvoiceNotes": "Hinweise auf der Rechnung (optional)",
+    "adminInvoiceDatesError": "Leistungsdatum ≤ Rechnungsdatum ≤ Fälligkeit, Rechnungsdatum nicht in der Zukunft.",
+    "adminInvoiceCreateTitle": "Rechnung erstellen?",
+    "adminInvoiceCreateText": "Die Rechnung über {amount} erhält die nächste Rechnungsnummer und wird {customer} zugestellt. Danach kann sie nur noch storniert werden.",
+    "@adminInvoiceCreateText": {
+        "placeholders": {
+            "amount": {
+                "type": "String"
+            },
+            "customer": {
+                "type": "String"
+            }
+        }
+    },
+    "adminInvoiceCreated": "Rechnung {number} erstellt.",
+    "@adminInvoiceCreated": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "adminInvoiceMarkPaid": "Als bezahlt markieren",
+    "adminInvoicePaidTitle": "Zahlungseingang erfassen?",
+    "adminInvoicePaidText": "Rechnung {number} über {amount} wird als bezahlt markiert.",
+    "@adminInvoicePaidText": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            },
+            "amount": {
+                "type": "String"
+            }
+        }
+    },
+    "adminInvoicePaidDone": "Rechnung als bezahlt markiert.",
+    "adminInvoiceCancel": "Stornieren",
+    "adminInvoiceCancelTitle": "Rechnung stornieren?",
+    "adminInvoiceCancelText": "Für {number} wird eine Stornorechnung mit eigener Nummer und negativen Beträgen erstellt. Die Rechnung selbst bleibt unverändert erhalten.",
+    "@adminInvoiceCancelText": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "adminInvoiceCancelPaid": "Die Rechnung ist bereits bezahlt. Der Betrag muss dem Kunden erstattet werden.",
+    "adminInvoiceCancelReason": "Grund (optional, steht auf der Stornorechnung)",
+    "adminInvoiceCancelled": "Stornorechnung {number} erstellt.",
+    "@adminInvoiceCancelled": {
+        "placeholders": {
+            "number": {
+                "type": "String"
+            }
+        }
+    },
+    "adminInvoiceCustomer": "Kunde: {name}",
+    "@adminInvoiceCustomer": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "reviewTitle": "Ihre Bewertung",
+    "reviewPrompt": "Wie zufrieden waren Sie mit dem Auftrag?",
+    "reviewStars": "{count, plural, =1{1 Stern} other{{count} Sterne}}",
+    "@reviewStars": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "reviewComment": "Kommentar (optional)",
+    "reviewSubmit": "Bewertung senden",
+    "reviewThanks": "Vielen Dank für Ihre Bewertung!",
+    "reviewNeedStars": "Bitte 1 bis 5 Sterne vergeben.",
+    "reviewGiven": "Bewertet am {date}",
+    "@reviewGiven": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "reviewOnce": "Jeder Auftrag kann einmal bewertet werden.",
+    "adminReviewsEmpty": "Noch keine Bewertungen.",
+    "adminReviewsAverage": "Ø {average} von 5",
+    "@adminReviewsAverage": {
+        "placeholders": {
+            "average": {
+                "type": "String"
+            }
+        }
+    },
+    "adminReviewsCount": "{count, plural, =0{Keine Bewertungen} =1{1 Bewertung} other{{count} Bewertungen}}",
+    "@adminReviewsCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "adminReviewsAll": "Alle",
+    "adminRequestReview": "Bewertung des Kunden",
+    "adminNoReview": "Noch nicht bewertet.",
+    "kpiRating": "Kundenbewertung",
+    "kpiRatingNone": "Noch keine",
+    "languageLabel": "Sprache",
+    "languageCurrent": "Sprache: {language}",
+    "@languageCurrent": {
+        "placeholders": {
+            "language": {
+                "type": "String"
+            }
+        }
+    },
+    "navReferences": "Referenzen",
+    "refTitle": "Unsere Arbeiten",
+    "refSubtitle": "Ausgewählte Aufträge, die wir für unsere Kunden umgesetzt haben.",
+    "refAll": "Alle",
+    "refEmpty": "Noch keine Referenzen.",
+    "refEmptyFilter": "Keine Referenzen für diese Leistung.",
+    "refPhotos": "{count, plural, =0{Keine Fotos} =1{1 Foto} other{{count} Fotos}}",
+    "@refPhotos": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "refCompleted": "Fertiggestellt: {date}",
+    "@refCompleted": {
+        "placeholders": {
+            "date": {
+                "type": "String"
+            }
+        }
+    },
+    "refRequestCta": "Ähnliches Projekt anfragen",
+    "refBack": "Alle Referenzen",
+    "refPhotoOf": "Foto {n} von {total}",
+    "@refPhotoOf": {
+        "placeholders": {
+            "n": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "refPrevPhoto": "Vorheriges Foto",
+    "refNextPhoto": "Nächstes Foto",
+    "refOpenPhoto": "Foto vergrößern",
+    "refHomeTitle": "Aus unserer Arbeit",
+    "refHomeAll": "Alle Referenzen ansehen",
+    "adminNavReferences": "Referenzen",
+    "refNew": "Neue Referenz",
+    "refFieldTitle": "Titel",
+    "refFieldDescription": "Beschreibung (optional)",
+    "refFieldService": "Leistung (optional)",
+    "refNoService": "Keine Zuordnung",
+    "refFieldCity": "Ort (optional)",
+    "refFieldCompleted": "Fertiggestellt am (optional)",
+    "refCreated": "Referenz angelegt. Jetzt Fotos hinzufügen.",
+    "refSaved": "Referenz gespeichert.",
+    "refPublished": "Veröffentlicht",
+    "refDraft": "Entwurf",
+    "refPublish": "Veröffentlichen",
+    "refUnpublish": "Ausblenden",
+    "refPublishedDone": "Die Referenz ist jetzt öffentlich sichtbar.",
+    "refUnpublishedDone": "Referenz ausgeblendet.",
+    "refNeedPhoto": "Zum Veröffentlichen bitte mindestens ein Foto hochladen.",
+    "refStatusPublished": "Öffentlich sichtbar auf der Seite „Unsere Arbeiten“.",
+    "refStatusDraft": "Entwurf: nur für Admins sichtbar.",
+    "refPhotosTitle": "Fotos",
+    "refPhotosHint": "Das erste Foto ist das Titelbild. JPG, PNG oder WebP bis {mb} MB, höchstens {max} Fotos. Standortdaten werden automatisch entfernt.",
+    "@refPhotosHint": {
+        "placeholders": {
+            "mb": {
+                "type": "int"
+            },
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "refAddPhotos": "Fotos hinzufügen",
+    "refUploading": "Fotos werden hochgeladen … ({done} von {total})",
+    "@refUploading": {
+        "placeholders": {
+            "done": {
+                "type": "int"
+            },
+            "total": {
+                "type": "int"
+            }
+        }
+    },
+    "refUploaded": "{count, plural, =1{1 Foto hochgeladen.} other{{count} Fotos hochgeladen.}}",
+    "@refUploaded": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "refPhotoType": "„{name}“ ist kein JPG, PNG oder WebP.",
+    "@refPhotoType": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "refPhotoSize": "„{name}“ ist zu groß (maximal {mb} MB).",
+    "@refPhotoSize": {
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "mb": {
+                "type": "int"
+            }
+        }
+    },
+    "refPhotoLimit": "Höchstens {max} Fotos pro Referenz.",
+    "@refPhotoLimit": {
+        "placeholders": {
+            "max": {
+                "type": "int"
+            }
+        }
+    },
+    "refCover": "Titelbild",
+    "refMoveForward": "Foto nach vorne",
+    "refMoveBack": "Foto nach hinten",
+    "refCaption": "Bildunterschrift (optional)",
+    "refEditCaption": "Bildunterschrift bearbeiten",
+    "refDeletePhoto": "Foto löschen",
+    "refDeletePhotoText": "Das Foto wird endgültig gelöscht.",
+    "refPhotoDeleted": "Foto gelöscht.",
+    "refDelete": "Referenz löschen",
+    "refDeleteText": "„{title}“ wird mit allen Fotos endgültig gelöscht.",
+    "@refDeleteText": {
+        "placeholders": {
+            "title": {
+                "type": "String"
+            }
+        }
+    },
+    "refDeleted": "Referenz gelöscht.",
+    "refNoPhotos": "Noch keine Fotos.",
+    "navContact": "Kontakt",
+    "contactTitle": "Kontaktieren Sie uns",
+    "contactText": "Wir sind Ihr Partner für Innenausbau und Renovierungen in der Region. Kontaktieren Sie uns für individuelle Lösungen und professionelle Dienstleistungen.",
+    "contactPhone": "Telefon",
+    "contactLocation": "Standort",
+    "contactEmail": "E-Mail",
+    "contactCopied": "In die Zwischenablage kopiert: {value}",
+    "@contactCopied": {
+        "placeholders": {
+            "value": {
+                "type": "String"
+            }
+        }
+    },
+    "footerCheck24": "CHECK24-Profil von Brovial öffnen (Profi seit 2025)",
+    "@footerCheck24": {
+        "description": "Tooltip and screen-reader label of the CHECK24 Profi badge in the footer"
+    },
+    "serviceDetailQuestionsHint": "Tippen Sie auf eine Frage, um direkt eine Anfrage für dieses Gewerk zu starten.",
+    "@serviceDetailQuestionsHint": {
+        "description": "Hint above the tappable question cards on a service page"
+    },
+    "footerImprint": "Impressum",
+    "@footerImprint": {
+        "description": "Footer link to the legal page on www.brovial.de"
+    },
+    "footerPrivacy": "Datenschutz",
+    "@footerPrivacy": {
+        "description": "Footer link to the legal page on www.brovial.de"
+    },
+    "footerTerms": "Allgemeine Geschäftsbedingungen",
+    "@footerTerms": {
+        "description": "Footer link to the legal page on www.brovial.de"
+    },
+    "footerDevelopedBy": "Entwickelt von",
+    "@footerDevelopedBy": {
+        "description": "Footer: text before the developer's name (Motix Technologies, link)."
+    },
+    "footerDeveloperLink": "Website von Motix Technologies öffnen",
+    "@footerDeveloperLink": {
+        "description": "Screen reader label for the developer link in the footer."
+    },
+    "pageLoadError": "Die Seite konnte nicht geladen werden.",
+    "@pageLoadError": {
+        "description": "Title when a page's program file could not be downloaded (lazy-loaded pages)."
+    },
+    "pageLoadErrorDetails": "Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+    "@pageLoadErrorDetails": {
+        "description": "Details under pageLoadError."
+    }
+}

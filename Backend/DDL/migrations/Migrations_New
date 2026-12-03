@@ -1,0 +1,159 @@
+
+-- =====================================================================
+-- BROVIAL migrations 001 to 004: RE-RUNNABLE, NO STORED PROCEDURES
+-- For shared hosts (no CREATE/ALTER ROUTINE privilege) and local servers.
+-- Works on MySQL 8.0.19+ and MariaDB 10.2.1+.
+-- Each step checks whether it was already applied and skips it, so it is
+-- safe on a half-migrated database or one that is already up to date.
+--
+-- phpMyAdmin: click your database, open the SQL tab (or Import) and run the
+-- whole file. Back up the database first.
+-- =====================================================================
+
+
+-- ---------------------------------------------------------------------
+-- Migration 001: invoice details
+-- ---------------------------------------------------------------------
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices' AND COLUMN_NAME = 'service_date'),
+    'DO 0',
+    'ALTER TABLE invoices ADD COLUMN service_date DATE NULL AFTER gross_total');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices' AND COLUMN_NAME = 'discount_percent'),
+    'DO 0',
+    'ALTER TABLE invoices ADD COLUMN discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0.00 AFTER service_date');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices' AND COLUMN_NAME = 'notes'),
+    'DO 0',
+    'ALTER TABLE invoices ADD COLUMN notes TEXT NULL AFTER discount_percent');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+
+-- ---------------------------------------------------------------------
+-- Migration 002: "no painting" rule for the catalog
+-- (Malerarbeiten / Streichen are not offered; case-insensitive.)
+-- ---------------------------------------------------------------------
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.CHECK_CONSTRAINTS
+        WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'chk_services_text_no_painting'),
+    'DO 0',
+    'ALTER TABLE services ADD CONSTRAINT chk_services_text_no_painting CHECK ((short_description IS NULL OR (short_description NOT LIKE ''%maler%'' AND short_description NOT LIKE ''%streich%'')) AND (description IS NULL OR (description NOT LIKE ''%maler%'' AND description NOT LIKE ''%streich%'')))');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.CHECK_CONSTRAINTS
+        WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'chk_questions_no_painting'),
+    'DO 0',
+    'ALTER TABLE questions ADD CONSTRAINT chk_questions_no_painting CHECK (label NOT LIKE ''%maler%'' AND label NOT LIKE ''%streich%'' AND (help_text IS NULL OR (help_text NOT LIKE ''%maler%'' AND help_text NOT LIKE ''%streich%'')) AND (placeholder IS NULL OR (placeholder NOT LIKE ''%maler%'' AND placeholder NOT LIKE ''%streich%'')))');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.CHECK_CONSTRAINTS
+        WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'chk_options_value_no_painting'),
+    'DO 0',
+    'ALTER TABLE question_options ADD CONSTRAINT chk_options_value_no_painting CHECK (value NOT LIKE ''%maler%'' AND value NOT LIKE ''%streich%'')');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+
+-- ---------------------------------------------------------------------
+-- Migration 003: cancellation invoices (Stornorechnungen)
+-- ---------------------------------------------------------------------
+-- Repeating this MODIFY is harmless.
+ALTER TABLE invoices
+    MODIFY status ENUM('entwurf','offen','bezahlt','ueberfaellig','storniert','storno') NOT NULL DEFAULT 'offen';
+
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices' AND COLUMN_NAME = 'cancels_invoice_id'),
+    'DO 0',
+    'ALTER TABLE invoices ADD COLUMN cancels_invoice_id INT UNSIGNED NULL AFTER offer_id');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices' AND COLUMN_NAME = 'cancel_reason'),
+    'DO 0',
+    'ALTER TABLE invoices ADD COLUMN cancel_reason VARCHAR(500) NULL AFTER notes');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.STATISTICS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices' AND INDEX_NAME = 'uq_invoices_cancels'),
+    'DO 0',
+    'ALTER TABLE invoices ADD UNIQUE KEY uq_invoices_cancels (cancels_invoice_id)');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.TABLE_CONSTRAINTS
+        WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'invoices'
+          AND CONSTRAINT_NAME = 'fk_invoices_cancels' AND CONSTRAINT_TYPE = 'FOREIGN KEY'),
+    'DO 0',
+    'ALTER TABLE invoices ADD CONSTRAINT fk_invoices_cancels FOREIGN KEY (cancels_invoice_id) REFERENCES invoices (id) ON DELETE RESTRICT ON UPDATE CASCADE');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+-- Storno lines may have a negative quantity, but never 0.
+-- DROP CONSTRAINT works on MySQL and MariaDB ("DROP CHECK" is MySQL-only).
+SET @sql = IF(EXISTS(SELECT 1 FROM information_schema.CHECK_CONSTRAINTS
+        WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'chk_invoice_items_quantity'),
+    'ALTER TABLE invoice_items DROP CONSTRAINT chk_invoice_items_quantity',
+    'DO 0');
+PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
+
+ALTER TABLE invoice_items ADD CONSTRAINT chk_invoice_items_quantity CHECK (quantity <> 0);
+
+
+-- ---------------------------------------------------------------------
+-- Migration 004: portfolio ("Referenzen" / "Unsere Arbeiten")
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS projects (
+    id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    title           VARCHAR(150) NOT NULL,
+    description     TEXT         NULL,
+    service_id      INT UNSIGNED NULL,
+    city            VARCHAR(100) NULL,
+    completed_on    DATE         NULL,
+    is_published    TINYINT(1)   NOT NULL DEFAULT 0,
+    sort_order      INT          NOT NULL DEFAULT 0,
+    created_by      INT UNSIGNED NULL,
+    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_projects_published (is_published, sort_order),
+    KEY idx_projects_service (service_id),
+    KEY idx_projects_created_by (created_by),
+    CONSTRAINT fk_projects_service FOREIGN KEY (service_id) REFERENCES services (id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT fk_projects_created_by FOREIGN KEY (created_by) REFERENCES users (id)
+        ON DELETE SET NULL ON UPDATE CASCADE,
+    CONSTRAINT chk_projects_no_painting CHECK (
+        title NOT LIKE '%maler%' AND title NOT LIKE '%streich%'
+        AND (description IS NULL OR (description NOT LIKE '%maler%' AND description NOT LIKE '%streich%'))
+    )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS project_images (
+    id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    project_id      INT UNSIGNED NOT NULL,
+    file_path       VARCHAR(255) NOT NULL,
+    thumb_path      VARCHAR(255) NOT NULL,
+    mime_type       VARCHAR(50)  NOT NULL,
+    width           INT UNSIGNED NOT NULL,
+    height          INT UNSIGNED NOT NULL,
+    file_size       INT UNSIGNED NOT NULL,
+    caption         VARCHAR(255) NULL,
+    sort_order      INT          NOT NULL DEFAULT 0,
+    created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_project_images_project (project_id, sort_order),
+    CONSTRAINT fk_project_images_project FOREIGN KEY (project_id) REFERENCES projects (id)
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    CONSTRAINT chk_project_images_no_painting CHECK (
+        caption IS NULL OR (caption NOT LIKE '%maler%' AND caption NOT LIKE '%streich%')
+    )
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+-- ---------------------------------------------------------------------
+-- Check afterwards:
+--   SHOW COLUMNS FROM invoices;           (cancels_invoice_id, cancel_reason, ...)
+--   SHOW CREATE TABLE invoice_items;      (CHECK (quantity <> 0) once)
+--   SHOW TABLES LIKE 'project%';          (projects, project_images)
+-- ---------------------------------------------------------------------

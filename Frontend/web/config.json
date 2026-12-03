@@ -1,0 +1,4 @@
+{
+    "_info": "BROVIAL web app settings, read by the release build at every app start. apiBaseUrl: address of the PHP API (no trailing slash). Empty = address the app was built with (--dart-define=API_BASE_URL). flutter run (debug) ignores this file and uses the local XAMPP API.",
+    "apiBaseUrl": "https://brovial.de/Backend/api"
+}
