@@ -13,6 +13,7 @@ import '../../models/media_attachment.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/catalog_provider.dart';
 import '../../services/requests_api.dart';
+import 'guest_request_session.dart';
 import 'media/media_section.dart' show MediaThumbnail;
 import 'pending_request.dart';
 import 'request_form_controller.dart';
@@ -22,14 +23,16 @@ import 'steps/services_step.dart';
 
 /// Dynamic request form: 1. choose services, 2. answer each service's
 /// questions, 3. address / date / description / media, then POST /requests.
+/// Visitors who are not logged in add their contact details on step 3 and
+/// send without an account (POST /requests/guest).
 class RequestFormPage extends StatefulWidget {
   const RequestFormPage({super.key, this.preselectedServiceId, this.sendPending = false});
 
-  /// From `/anfrage?leistung=ID`, e.g. after "Anfrage für dieses Gewerk starten".
+  /// From `/anfrage?leistung=ID` (a service card): that trade is chosen and
+  /// the form starts with its questions.
   final int? preselectedServiceId;
 
-  /// `/anfrage?senden=1`: back from login / registration; a kept guest form
-  /// is sent right away.
+  /// `/anfrage?senden=1`: back from login; a kept form is sent right away.
   final bool sendPending;
 
   @override
@@ -57,6 +60,7 @@ class _RequestFormPageState extends State<RequestFormPage> {
           api: context.read<RequestsApi>(),
           user: context.read<AuthProvider>().user,
           preselectedServiceId: widget.preselectedServiceId,
+          guestContact: context.read<GuestRequestSession>().contact,
         );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -78,20 +82,21 @@ class _RequestFormPageState extends State<RequestFormPage> {
     final l10n = context.l10n;
     FocusScope.of(context).unfocus();
     if (_form.step == RequestFormStep.details) {
-      if (!context.read<AuthProvider>().isAuthenticated) {
-        // Guests fill in everything first; login / sign-up is the last step.
-        if (!_form.validateAll(l10n)) {
-          _scrollToFirstError();
-          return;
-        }
-        _parked = true;
-        context.read<PendingRequestStore>().park(_form);
-        context.go(AppRoutes.loginWithReturn(pendingRequestReturnPath));
-        return;
-      }
+      _form.guest = !context.read<AuthProvider>().isAuthenticated;
       final ok = await _form.submit(l10n);
       if (!mounted) return;
       if (ok) {
+        final sent = _form.guestResult;
+        if (sent != null) {
+          // Lets the registration (optional) take this request over.
+          context.read<GuestRequestSession>().remember(
+                contact: _form.guestContact,
+                claimToken: sent.claimToken,
+                street: _form.street,
+                zip: _form.zip,
+                city: _form.city,
+              );
+        }
         _scrollToTop();
         // The request exists now; upload the picked files to it.
         unawaited(_form.uploadAll(l10n));
@@ -101,6 +106,14 @@ class _RequestFormPageState extends State<RequestFormPage> {
     } else {
       _form.next(l10n) ? _scrollToTop() : _scrollToFirstError();
     }
+  }
+
+  /// Guests who already have an account: log in; the entries are kept and
+  /// the request is sent from the account right after the login.
+  void _logInInstead() {
+    _parked = true;
+    context.read<PendingRequestStore>().park(_form);
+    context.go(AppRoutes.loginWithReturn(pendingRequestReturnPath));
   }
 
   void _back() {
@@ -135,7 +148,15 @@ class _RequestFormPageState extends State<RequestFormPage> {
       builder: (context, _) {
         final result = _form.result;
         if (result != null) {
-          return _SuccessView(number: result.number, form: _form);
+          return _SuccessView(number: result.number, form: _form, guest: _form.guestResult != null);
+        }
+        final guest = !context.watch<AuthProvider>().isAuthenticated;
+        _form.guest = guest;
+        // A service link for a trade that does not exist (any more): choose one.
+        if (_form.step == RequestFormStep.questions &&
+            _form.selectedServices.isEmpty &&
+            context.watch<CatalogProvider>().services.isNotEmpty) {
+          _form.step = RequestFormStep.services;
         }
 
         final step = switch (_form.step) {
@@ -144,7 +165,6 @@ class _RequestFormPageState extends State<RequestFormPage> {
           RequestFormStep.details => DetailsStep(controller: _form, keyFor: _keyFor),
         };
 
-        final guest = !context.watch<AuthProvider>().isAuthenticated;
         return Column(
           children: [
             _FormHeader(step: _form.step),
@@ -162,7 +182,7 @@ class _RequestFormPageState extends State<RequestFormPage> {
                         const SizedBox(height: 20),
                       ],
                       if (guest && _form.step == RequestFormStep.details) ...[
-                        InfoBanner(key: const ValueKey('form-guest-info'), message: context.l10n.formGuestInfo, icon: Icons.lock_open_rounded),
+                        _GuestNote(onLogIn: _logInInstead),
                         const SizedBox(height: 20),
                       ],
                       step,
@@ -175,7 +195,6 @@ class _RequestFormPageState extends State<RequestFormPage> {
               step: _form.step,
               selectedCount: _form.selectedServices.length,
               submitting: _form.submitting,
-              guest: guest,
               onBack: _back,
               onPrimary: _primaryAction,
             ),
@@ -281,7 +300,6 @@ class _BottomBar extends StatelessWidget {
     required this.step,
     required this.selectedCount,
     required this.submitting,
-    required this.guest,
     required this.onBack,
     required this.onPrimary,
   });
@@ -289,9 +307,6 @@ class _BottomBar extends StatelessWidget {
   final RequestFormStep step;
   final int selectedCount;
   final bool submitting;
-
-  /// Not logged in: the last button leads to login / sign-up.
-  final bool guest;
   final VoidCallback onBack;
   final VoidCallback onPrimary;
 
@@ -307,7 +322,7 @@ class _BottomBar extends StatelessWidget {
     style: padding == null ? null : FilledButton.styleFrom(padding: padding),
     child: submitting
         ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
-        : Text(last ? (guest ? l10n.formSubmitGuest : l10n.formSubmit) : l10n.formNext, textAlign: TextAlign.center),
+        : Text(last ? l10n.formSubmit : l10n.formNext, textAlign: TextAlign.center),
   );
 
   /// Phones: buttons share the width; labels may wrap instead of overflowing.
@@ -350,11 +365,43 @@ class _BottomBar extends StatelessWidget {
   }
 }
 
+/// Last step, not logged in: sending works without an account; existing
+/// customers can log in instead.
+class _GuestNote extends StatelessWidget {
+  const _GuestNote({required this.onLogIn});
+
+  final VoidCallback onLogIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      key: const ValueKey('form-guest-info'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InfoBanner(message: l10n.formGuestInfo, icon: Icons.lock_open_rounded),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton.icon(
+            key: const ValueKey('form-guest-login'),
+            onPressed: onLogIn,
+            icon: const Icon(Icons.login_rounded),
+            label: Text(l10n.formGuestLogin),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _SuccessView extends StatelessWidget {
-  const _SuccessView({required this.number, required this.form});
+  const _SuccessView({required this.number, required this.form, required this.guest});
 
   final String number;
   final RequestFormController form;
+
+  /// Sent without an account: no "my requests"; registration is offered.
+  final bool guest;
 
   @override
   Widget build(BuildContext context) {
@@ -382,20 +429,36 @@ class _SuccessView extends StatelessWidget {
                   Text(l10n.formSuccessTitle, style: text.headlineSmall, textAlign: TextAlign.center),
                   const SizedBox(height: 12),
                   Text(
-                    l10n.formSuccessText,
+                    guest ? l10n.formGuestSuccessText : l10n.formSuccessText,
                     style: text.bodyLarge?.copyWith(color: BrovialColors.grey700),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
                   SelectableText(number, style: text.headlineMedium?.copyWith(letterSpacing: 1)),
                   if (media.isNotEmpty) ...[const SizedBox(height: 24), _UploadList(form: form)],
+                  if (guest) ...[
+                    const SizedBox(height: 24),
+                    const Divider(),
+                    const SizedBox(height: 16),
+                    Text(l10n.formGuestAccountTitle, style: text.titleMedium, textAlign: TextAlign.center),
+                    const SizedBox(height: 8),
+                    Text(l10n.formGuestAccountText, style: text.bodyMedium?.copyWith(color: BrovialColors.grey700), textAlign: TextAlign.center),
+                  ],
                   const SizedBox(height: 24),
                   Wrap(
                     alignment: WrapAlignment.center,
                     spacing: 12,
                     runSpacing: 12,
                     children: [
-                      FilledButton(onPressed: () => context.go(AppRoutes.requests), child: Text(l10n.formToMyRequests)),
+                      if (guest)
+                        FilledButton(
+                          key: const ValueKey('guest-create-account'),
+                          // After signing up the customer sees the request in "Meine Anfragen".
+                          onPressed: () => context.go(Uri(path: AppRoutes.register, queryParameters: {'from': AppRoutes.requests}).toString()),
+                          child: Text(l10n.formGuestCreateAccount),
+                        )
+                      else
+                        FilledButton(onPressed: () => context.go(AppRoutes.requests), child: Text(l10n.formToMyRequests)),
                       OutlinedButton(onPressed: () => context.go(AppRoutes.home), child: Text(l10n.backToHome)),
                     ],
                   ),

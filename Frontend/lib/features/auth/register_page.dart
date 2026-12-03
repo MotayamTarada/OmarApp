@@ -7,6 +7,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/router/app_routes.dart';
 import '../../models/user.dart';
 import '../../providers/auth_provider.dart';
+import '../request_form/guest_request_session.dart';
 import '../request_form/pending_request.dart';
 import 'auth_form_layout.dart';
 import 'validators.dart';
@@ -30,6 +31,19 @@ class _RegisterPageState extends State<RegisterPage> {
   Map<String, String> _fieldErrors = const {};
 
   @override
+  void initState() {
+    super.initState();
+    // After a request sent without an account: same name, email and phone.
+    final sent = context.read<GuestRequestSession>().contact;
+    if (sent != null) {
+      _c['first_name']!.text = sent.firstName.trim();
+      _c['last_name']!.text = sent.lastName.trim();
+      _c['email']!.text = sent.email.trim();
+      _c['phone']!.text = sent.phone.trim();
+    }
+  }
+
+  @override
   void dispose() {
     for (final c in _c.values) {
       c.dispose();
@@ -47,6 +61,7 @@ class _RegisterPageState extends State<RegisterPage> {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final auth = context.read<AuthProvider>();
+    final guestSession = context.read<GuestRequestSession>();
 
     setState(() => _busy = true);
     try {
@@ -57,8 +72,14 @@ class _RegisterPageState extends State<RegisterPage> {
           email: _c['email']!.text,
           password: _c['password']!.text,
           phone: _c['phone']!.text,
+          // Takes over the request sent from this device without an account.
+          street: guestSession.claimFor(_c['email']!.text) == null ? null : guestSession.street,
+          zip: guestSession.claimFor(_c['email']!.text) == null ? null : guestSession.zip,
+          city: guestSession.claimFor(_c['email']!.text) == null ? null : guestSession.city,
+          guestClaimToken: guestSession.claimFor(_c['email']!.text),
         ),
       );
+      guestSession.clear();
       messenger.showSnackBar(SnackBar(content: Text(l10n.welcomeUser(user.firstName))));
     } on ApiException catch (e) {
       if (!mounted) return;

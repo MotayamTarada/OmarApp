@@ -43,6 +43,7 @@ class ApiClient {
   Future<Map<String, dynamic>> delete(String path) => _send('DELETE', path);
 
   /// Uploads one file as multipart/form-data in [field] and returns `data`.
+  /// [bearerToken] is sent instead of the stored login (guest uploads).
   /// [onProgress] gets 0.0–1.0 as the file is read into the request.
   Future<Map<String, dynamic>> uploadFile(
     String path, {
@@ -51,9 +52,10 @@ class ApiClient {
     required Stream<List<int>> content,
     required int length,
     void Function(double progress)? onProgress,
+    String? bearerToken,
   }) async {
     final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'));
-    await _authorize(request);
+    await _authorize(request, bearerToken: bearerToken);
     var sent = 0;
     final counted = content.map((chunk) {
       sent += chunk.length;
@@ -93,9 +95,10 @@ class ApiClient {
     return _dataOrThrow(response, hadToken: request.headers.containsKey('Authorization'));
   }
 
-  Future<void> _authorize(http.BaseRequest request) async {
+  /// [bearerToken] replaces the stored login token (guest photo uploads).
+  Future<void> _authorize(http.BaseRequest request, {String? bearerToken}) async {
     request.headers['Accept'] = 'application/json';
-    final token = await _tokenStorage.readToken();
+    final token = bearerToken ?? await _tokenStorage.readToken();
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
   }
 

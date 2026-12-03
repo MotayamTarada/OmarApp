@@ -123,6 +123,17 @@ void main() {
   });
 
   group('Requests and status workflow', () {
+    testWidgets('a request sent without an account is marked „Ohne Konto“', (tester) async {
+      final backend = FakeBackend()
+        ..seedRequest()
+        ..guestCustomer = true;
+      await openAdmin(tester, '/admin/anfragen', backend);
+      expect(find.textContaining('Max Mustermann (Ohne Konto)'), findsOneWidget);
+      await openAdmin(tester, '/admin/anfragen/1', backend);
+      expect(find.byKey(const ValueKey('customer-guest-badge')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('filter chips switch the list', (tester) async {
       final backend = FakeBackend()
         ..seedRequest()

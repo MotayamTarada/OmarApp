@@ -15,10 +15,10 @@ use InvalidArgumentException;
 final class Auth
 {
     /** @return array{token:string,token_type:string,expires_in:int,expires_at:int} */
-    public static function issueToken(array $user): array
+    public static function issueToken(array $user, ?int $ttl = null): array
     {
         $now = time();
-        $ttl = (int) Config::get('jwt.ttl');
+        $ttl = $ttl ?? (int) Config::get('jwt.ttl');
         $exp = $now + $ttl;
 
         $token = Jwt::encode([

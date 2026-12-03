@@ -196,8 +196,7 @@
     "formBack": "Zurück",
     "formNext": "Weiter",
     "formSubmit": "Anfrage senden",
-    "formSubmitGuest": "Anmelden & senden",
-    "formGuestInfo": "Fast geschafft: Zum Senden melden Sie sich im nächsten Schritt an oder erstellen ein kostenloses Konto. Ihre Angaben bleiben dabei erhalten.",
+    "formGuestInfo": "Sie können die Anfrage ohne Konto senden. Sie haben schon ein Konto? Dann melden Sie sich an, damit die Anfrage in Ihrem Konto erscheint.",
     "authPendingRequest": "Ihre Anfrage ist fertig ausgefüllt. Melden Sie sich an oder erstellen Sie ein Konto, danach wird sie automatisch gesendet.",
     "formErrorRequired": "Bitte beantworten Sie diese Frage.",
     "formErrorNumber": "Bitte eine gültige Zahl eingeben, z. B. 12,5.",
@@ -1528,15 +1527,15 @@
     },
     "footerImprint": "Impressum",
     "@footerImprint": {
-        "description": "Footer link to the legal page on www.brovial.de"
+        "description": "Footer link to the legal page in the app"
     },
     "footerPrivacy": "Datenschutz",
     "@footerPrivacy": {
-        "description": "Footer link to the legal page on www.brovial.de"
+        "description": "Footer link to the legal page in the app"
     },
     "footerTerms": "Allgemeine Geschäftsbedingungen",
     "@footerTerms": {
-        "description": "Footer link to the legal page on www.brovial.de"
+        "description": "Footer link to the legal page in the app"
     },
     "footerDevelopedBy": "Entwickelt von",
     "@footerDevelopedBy": {
@@ -1553,5 +1552,53 @@
     "pageLoadErrorDetails": "Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
     "@pageLoadErrorDetails": {
         "description": "Details under pageLoadError."
+    },
+    "formGuestLogin": "Anmelden",
+    "@formGuestLogin": {
+        "description": "Request form, last step, guests: button to log in (the entries are kept)."
+    },
+    "formContactTitle": "Ihre Kontaktdaten",
+    "@formContactTitle": {
+        "description": "Request form, last step, guests only: section title above name, email and phone."
+    },
+    "formContactHint": "Damit wir Ihnen das Angebot senden und Rückfragen klären können.",
+    "@formContactHint": {
+        "description": "Text under formContactTitle."
+    },
+    "formFieldPhone": "Telefon",
+    "@formFieldPhone": {
+        "description": "Request form, guests: required phone field."
+    },
+    "validationPhone": "Bitte eine gültige Telefonnummer eingeben.",
+    "@validationPhone": {
+        "description": "Invalid phone number."
+    },
+    "formGuestSuccessText": "Wir prüfen Ihre Angaben und melden uns per Telefon oder E-Mail mit einem individuellen Angebot. Ihre Anfragenummer:",
+    "@formGuestSuccessText": {
+        "description": "Success page after a request without an account."
+    },
+    "formGuestAccountTitle": "Optional: Konto erstellen",
+    "@formGuestAccountTitle": {
+        "description": "Success page (guest): title of the optional registration hint."
+    },
+    "formGuestAccountText": "Mit einem kostenlosen Konto sehen Sie den Stand Ihrer Anfrage und können Angebote online annehmen. Die Anfrage wird in Ihr Konto übernommen.",
+    "@formGuestAccountText": {
+        "description": "Success page (guest): why to register."
+    },
+    "formGuestCreateAccount": "Konto erstellen",
+    "@formGuestCreateAccount": {
+        "description": "Success page (guest): button to the registration."
+    },
+    "adminGuestBadge": "Ohne Konto",
+    "@adminGuestBadge": {
+        "description": "Admin: marks a customer who sent a request without registering."
+    },
+    "legalOnlyGerman": "Dieser Text liegt nur auf Deutsch vor.",
+    "@legalOnlyGerman": {
+        "description": "Note above a legal text that exists only in German"
+    },
+    "legalOnlyEnglish": "Dieser Text liegt nur auf Englisch vor.",
+    "@legalOnlyEnglish": {
+        "description": "Note above a legal text that exists only in English"
     }
 }

@@ -90,6 +90,7 @@ $router->get('/api/services/{id}/questions', [ServiceController::class, 'questio
 
 // Customer requests (JWT, role customer)
 $router->post('/api/requests', [RequestController::class, 'create']);
+$router->post('/api/requests/guest', [RequestController::class, 'createGuest']); // no login: sent without an account
 $router->get('/api/requests', [RequestController::class, 'index']);
 $router->get('/api/requests/{id}', [RequestController::class, 'show']);
 $router->post('/api/requests/{id}/media', [MediaController::class, 'upload']);

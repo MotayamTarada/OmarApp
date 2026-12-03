@@ -122,6 +122,7 @@ class AdminRequestRow {
     required this.status,
     required this.createdAt,
     required this.customerName,
+    this.customerIsGuest = false,
     this.city,
     this.offerCount = 0,
     this.unreadMessages = 0,
@@ -135,6 +136,7 @@ class AdminRequestRow {
         status: RequestStatus.fromJson(json['status']),
         createdAt: readDateTime(json, 'created_at'),
         customerName: readString(json, 'customer_name'),
+        customerIsGuest: json['customer_is_guest'] == true,
         city: readStringOrNull(json, 'city'),
         offerCount: json['offer_count'] == null ? 0 : readInt(json, 'offer_count'),
         unreadMessages: json['unread_messages'] == null ? 0 : readInt(json, 'unread_messages'),
@@ -147,6 +149,9 @@ class AdminRequestRow {
   final RequestStatus status;
   final DateTime createdAt;
   final String customerName;
+
+  /// Sent without an account (no login; contact by phone or email).
+  final bool customerIsGuest;
   final String? city;
   final int offerCount;
   final int unreadMessages;
@@ -186,6 +191,7 @@ class CustomerContact {
     this.street,
     this.zip,
     this.city,
+    this.isGuest = false,
   });
 
   factory CustomerContact.fromJson(Map<String, dynamic> json) => CustomerContact(
@@ -198,8 +204,11 @@ class CustomerContact {
         street: readStringOrNull(json, 'street'),
         zip: readStringOrNull(json, 'zip'),
         city: readStringOrNull(json, 'city'),
+        isGuest: json['is_guest'] == true,
       );
 
+  /// Sent requests without an account (no login; contact by phone or email).
+  final bool isGuest;
   final int id;
   final String firstName;
   final String lastName;
@@ -279,6 +288,7 @@ class CustomerRow {
     required this.createdAt,
     this.city,
     this.company,
+    this.isGuest = false,
   });
 
   factory CustomerRow.fromJson(Map<String, dynamic> json) => CustomerRow(
@@ -290,8 +300,11 @@ class CustomerRow {
         createdAt: readDateTime(json, 'created_at'),
         city: readStringOrNull(json, 'city'),
         company: readStringOrNull(json, 'company'),
+        isGuest: json['is_guest'] == true,
       );
 
+  /// No account: only sent requests without registering.
+  final bool isGuest;
   final int id;
   final String name;
   final String email;

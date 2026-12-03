@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/auth/login_page.dart';
 import '../../features/auth/register_page.dart';
-import '../../features/catalog/service_detail_page.dart';
 import '../../features/catalog/services_page.dart';
 import '../../features/contact/contact_section.dart';
 import '../../features/errors/not_found_page.dart';
@@ -16,6 +15,7 @@ import '../../providers/auth_provider.dart';
 import 'app_routes.dart';
 import 'deferred/admin_pages.dart' deferred as admin;
 import 'deferred/customer_pages.dart' deferred as customer;
+import 'deferred/legal_pages.dart' deferred as legal;
 import 'deferred/request_form_pages.dart' deferred as request_form;
 import 'deferred_page.dart';
 
@@ -25,6 +25,7 @@ import 'deferred_page.dart';
 final adminPages = DeferredLibrary(() => admin.loadLibrary());
 final customerPages = DeferredLibrary(() => customer.loadLibrary());
 final requestFormPages = DeferredLibrary(() => request_form.loadLibrary());
+final legalPages = DeferredLibrary(() => legal.loadLibrary());
 
 /// Downloads the lazy page groups in the background, so later page changes
 /// are instant: the request form and customer area for everyone, the admin
@@ -61,7 +62,16 @@ GoRouter createRouter(AuthProvider auth, {String initialLocation = '/'}) {
             AppRoutes.services,
             (_) => const ServicesPage(),
             routes: [
-              _route(':id', (state) => _withId(state, (id) => ServiceDetailPage(serviceId: id))),
+              // The former service page: a service now opens the request
+              // form with that trade chosen (its questions come first).
+              GoRoute(
+                path: ':id',
+                redirect: (_, state) {
+                  final id = int.tryParse(state.pathParameters['id'] ?? '');
+                  return id == null || id < 1 ? null : AppRoutes.newRequestFor(id);
+                },
+                pageBuilder: (_, state) => NoTransitionPage<void>(key: state.pageKey, child: const NotFoundPage()),
+              ),
             ],
           ),
           _route(
@@ -103,6 +113,9 @@ GoRouter createRouter(AuthProvider auth, {String initialLocation = '/'}) {
             (state) => _withId(state, (id) => _customer(() => customer.InvoiceDetailPage(key: ValueKey('invoice-$id'), invoiceId: id))),
           ),
           _route(AppRoutes.contact, (_) => const ContactPage()),
+          _route(AppRoutes.imprint, (_) => _legal(() => legal.LegalPage(kind: legal.LegalPageKind.imprint))),
+          _route(AppRoutes.privacy, (_) => _legal(() => legal.LegalPage(kind: legal.LegalPageKind.privacy))),
+          _route(AppRoutes.terms, (_) => _legal(() => legal.LegalPage(kind: legal.LegalPageKind.terms))),
           _route(AppRoutes.notifications, (_) => _customer(() => customer.NotificationsPage())),
           _route(AppRoutes.admin, (_) => _admin(() => admin.AdminDashboardPage())),
           _route('${AppRoutes.admin}/anfragen', (state) {
@@ -226,6 +239,7 @@ GoRoute _route(String path, Widget Function(GoRouterState state) page, {List<Rou
 Widget _admin(Widget Function() page) => DeferredPage(library: adminPages, builder: (_) => page());
 Widget _customer(Widget Function() page) => DeferredPage(library: customerPages, builder: (_) => page());
 Widget _requestForm(Widget Function() page) => DeferredPage(library: requestFormPages, builder: (_) => page());
+Widget _legal(Widget Function() page) => DeferredPage(library: legalPages, builder: (_) => page());
 
 /// Builds a page for a positive numeric `:id`, else the 404 page.
 Widget _withId(GoRouterState state, Widget Function(int id) page) {

@@ -82,7 +82,7 @@ void main() {
   });
 
   group('Leistungen', () {
-    testWidgets('tapping a service opens its detail page with form questions', (tester) async {
+    testWidgets('tapping a service opens the request form at the questions of that trade', (tester) async {
       await pumpBrovialApp(tester, size: phoneSize);
 
       final card = find.widgetWithText(ServiceCard, 'Spachtelarbeiten Q1–Q4');
@@ -90,20 +90,22 @@ void main() {
       await tester.tap(card);
       await tester.pumpAndSettle();
 
-      expect(find.text('Beschreibung von Spachtelarbeiten Q1–Q4.'), findsOneWidget);
-      expect(find.text('Das fragen wir in der Anfrage ab'), findsOneWidget);
-      expect(find.text('Qualitätsstufe'), findsOneWidget);
-      expect(find.text('Einfachauswahl'), findsOneWidget);
-      expect(find.text('4 Auswahlmöglichkeiten'), findsOneWidget);
-      expect(find.text('Angabe in m²'), findsOneWidget);
-      expect(find.text('Ja / Nein'), findsOneWidget);
-      expect(find.text('Pflichtangabe'), findsNWidgets(2));
+      expect(find.text('Neue Anfrage'), findsOneWidget, reason: 'straight into the request, no login');
+      expect(find.text('Schritt 2 von 3 · Angaben'), findsOneWidget, reason: 'the trade is chosen: its questions come first');
+      expect(find.byKey(const ValueKey('question-5-25')), findsOneWidget);
+      expect(find.text('Q1 – Stufe'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('unknown service id shows 404 page', (tester) async {
+    testWidgets('old service page links open the form for that trade', (tester) async {
+      await pumpBrovialApp(tester, initialLocation: '/leistungen/5');
+      expect(find.byKey(const ValueKey('question-5-25')), findsOneWidget);
+    });
+
+    testWidgets('a link to a service that does not exist opens the service choice', (tester) async {
       await pumpBrovialApp(tester, initialLocation: '/leistungen/999');
-      expect(find.text('Seite nicht gefunden'), findsOneWidget);
+      expect(find.text('Welche Leistungen benötigen Sie?'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('unknown route shows 404 page with way home', (tester) async {
@@ -116,7 +118,7 @@ void main() {
   });
 
   group('Login und geschützte Seiten', () {
-    testWidgets('"Anfrage starten" opens the form for guests too (login comes last)', (tester) async {
+    testWidgets('"Anfrage starten" opens the form for guests too (no login needed)', (tester) async {
       await pumpBrovialApp(tester);
       await tester.tap(find.widgetWithText(FilledButton, 'Anfrage starten').first);
       await tester.pumpAndSettle();
@@ -140,39 +142,16 @@ void main() {
       expect(await app.storage.readToken(), 'token-customer');
     });
 
-    testWidgets('"Anfrage für dieses Gewerk starten" preselects the service', (tester) async {
+    testWidgets('a preselected service starts at its questions; „Zurück“ adds more trades', (tester) async {
       await pumpBrovialApp(tester, initialLocation: '/anfrage?leistung=5', storedToken: 'token-customer');
+      expect(find.byKey(const ValueKey('question-5-25')), findsOneWidget);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Zurück'));
+      await tester.pumpAndSettle();
       Checkbox box(int id) => tester.widget<Checkbox>(
             find.descendant(of: find.byKey(ValueKey('select-service-$id')), matching: find.byType(Checkbox)),
           );
       expect(box(5).value, isTrue);
       expect(box(6).value, isFalse);
-    });
-
-    testWidgets('service page: tapping a question card starts a request for that trade', (tester) async {
-      await pumpBrovialApp(tester, initialLocation: '/leistungen/5', storedToken: 'token-customer');
-      expect(find.text('Tippen Sie auf eine Frage, um direkt eine Anfrage für dieses Gewerk zu starten.'), findsOneWidget);
-      final cards = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('question-preview-'));
-      expect(cards, findsWidgets);
-      await tester.ensureVisible(cards.first);
-      await tester.pumpAndSettle();
-      await tester.tap(cards.first);
-      await tester.pumpAndSettle();
-      final box = tester.widget<Checkbox>(
-        find.descendant(of: find.byKey(const ValueKey('select-service-5')), matching: find.byType(Checkbox)),
-      );
-      expect(box.value, isTrue);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('service page: second "start request" button below the questions', (tester) async {
-      await pumpBrovialApp(tester, initialLocation: '/leistungen/5', storedToken: 'token-customer');
-      final button = find.byKey(const ValueKey('service-start-request-bottom'));
-      await tester.ensureVisible(button);
-      await tester.pumpAndSettle();
-      await tester.tap(button);
-      await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('select-service-5')), findsOneWidget);
     });
 
     testWidgets('home hero: „Referenzen“ button opens our work', (tester) async {

@@ -72,8 +72,20 @@ class FakeBackend {
   /// Bodies received by POST /requests.
   final List<Map<String, dynamic>> submittedRequests = [];
 
+  /// Admin views: the requests' customer sent them without an account.
+  bool guestCustomer = false;
+
+  /// Bodies received by POST /requests/guest (sent without an account).
+  final List<Map<String, dynamic>> guestRequests = [];
+
+  /// Bodies received by POST /auth/register.
+  final List<Map<String, dynamic>> registrations = [];
+
   /// Files received by POST /requests/{id}/media.
   final List<({int requestId, String filename})> uploads = [];
+
+  /// Authorization header of each upload (same order as [uploads]).
+  final List<String?> uploadAuth = [];
 
   /// Uploads with these file names are answered like the server's 415.
   final Set<String> failUploadNames = {};
@@ -306,6 +318,7 @@ class FakeBackend {
 
     if (method == 'POST' && path == '/auth/register') {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
+      registrations.add(body);
       if (body['email'] == 'vergeben@example.de') {
         return _error(
           'Bitte überprüfen Sie Ihre Eingaben.',
@@ -327,9 +340,30 @@ class FakeBackend {
       );
     }
 
+    if (method == 'POST' && path == '/requests/guest') {
+      // Request without an account: no token needed.
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      guestRequests.add(body);
+      if (requestFieldErrors != null) {
+        return _error('Bitte überprüfen Sie Ihre Eingaben.', 422, errors: requestFieldErrors);
+      }
+      if (body['email'] == 'kunde@brovial.de') {
+        return _error('Bitte überprüfen Sie Ihre Eingaben.', 409, errors: {
+          'email': 'Diese E-Mail-Adresse ist bereits registriert. Bitte melden Sie sich an, um die Anfrage zu senden.',
+        });
+      }
+      final stored = seedRequest();
+      stored['zip'] = body['zip'];
+      return _ok(
+        {'request': stored, 'claim_token': 'claim-123', 'token': 'token-guest', 'token_type': 'Bearer', 'expires_in': 7200},
+        status: 201,
+        message: 'Anfrage erfolgreich gesendet.',
+      );
+    }
+
     if ((path == '/requests' || path.startsWith('/requests/')) && !path.endsWith('/messages')) {
       final role = switch (auth) {
-        'Bearer token-customer' || 'Bearer token-new' => 'customer',
+        'Bearer token-customer' || 'Bearer token-new' || 'Bearer token-guest' => 'customer',
         'Bearer token-admin' => 'admin',
         _ => null,
       };
@@ -373,6 +407,7 @@ class FakeBackend {
             );
           }
           uploads.add((requestId: requestId, filename: filename));
+          uploadAuth.add(auth);
           final isVideo = filename.endsWith('.mp4') || filename.endsWith('.mov');
           final json = _mediaJson(requestId, media.length + 1, filename, isVideo ? 'video' : 'image',
               isVideo ? 'video/mp4' : 'image/png', request.bodyBytes.length);
@@ -737,6 +772,7 @@ class FakeBackend {
         'city': r['city'],
         'created_at': r['created_at'],
         'customer_name': 'Max Mustermann',
+        'customer_is_guest': guestCustomer,
         'offer_count': offers.where((o) => o['request_id'] == r['id']).length,
         'unread_messages': 0,
         'services': [
@@ -747,7 +783,7 @@ class FakeBackend {
 
   Map<String, Object?> _adminDetail(Map<String, Object?> r) => {
         ...r,
-        'customer': _customers.first,
+        'customer': {..._customers.first, 'is_guest': guestCustomer},
         'offers': [
           for (final o in offers.where((o) => o['request_id'] == r['id']))
             {
@@ -1767,7 +1803,7 @@ Future<TestApp> pumpBrovialApp(
   // Lazy page groups: load all of them once per test file, outside the fake
   // clock. In `flutter test` a deferred library first requested in a later
   // test never finishes loading; in the browser each group loads normally.
-  await tester.runAsync(() => Future.wait([adminPages.load(), customerPages.load(), requestFormPages.load()]));
+  await tester.runAsync(() => Future.wait([adminPages.load(), customerPages.load(), requestFormPages.load(), legalPages.load()]));
 
   final fake = backend ?? FakeBackend();
   final mediaPicker = picker ?? FakeMediaPicker();

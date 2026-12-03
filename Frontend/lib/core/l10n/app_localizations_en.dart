@@ -472,11 +472,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get formSubmit => 'Send request';
 
   @override
-  String get formSubmitGuest => 'Sign in & send';
-
-  @override
   String get formGuestInfo =>
-      'Almost done: to send it, sign in or create a free account in the next step. Your entries are kept.';
+      'You can send the request without an account. Already have an account? Log in so the request appears in your account.';
 
   @override
   String get authPendingRequest =>
@@ -2444,4 +2441,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pageLoadErrorDetails =>
       'Please check your internet connection and try again.';
+
+  @override
+  String get formGuestLogin => 'Log in';
+
+  @override
+  String get formContactTitle => 'Your contact details';
+
+  @override
+  String get formContactHint =>
+      'So we can send you the offer and clarify questions.';
+
+  @override
+  String get formFieldPhone => 'Phone';
+
+  @override
+  String get validationPhone => 'Please enter a valid phone number.';
+
+  @override
+  String get formGuestSuccessText =>
+      'We will review your details and contact you by phone or email with an individual offer. Your request number:';
+
+  @override
+  String get formGuestAccountTitle => 'Optional: create an account';
+
+  @override
+  String get formGuestAccountText =>
+      'With a free account you can follow your request and accept offers online. The request is moved into your account.';
+
+  @override
+  String get formGuestCreateAccount => 'Create account';
+
+  @override
+  String get adminGuestBadge => 'No account';
+
+  @override
+  String get legalOnlyGerman => 'This text is only available in German.';
+
+  @override
+  String get legalOnlyEnglish => 'This text is only available in English.';
 }

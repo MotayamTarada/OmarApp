@@ -1,9 +1,18 @@
 <?php
-// BROVIAL backend configuration.
-// This is the only place the database credentials live.
-// Every value can be overridden by an environment variable of the same name
-// (e.g. on a server: SetEnv DB_PASS ... in the vhost), so production secrets
-// do not have to be written into this file.
+// BROVIAL configuration for Hostinger (production, brovial.de). Upload as public_html/Backend/config/config.php.
+// Contains the database password and the JWT key: keep it private, never put it in git.
+// Company details are still the sample data: replace them before issuing real invoices.
+//
+// Based on the production TEMPLATE:
+//
+//   1. Copy this file to config/config.php on the server (replace the development file).
+//   2. Replace every CHANGE_ME value, here or with environment variables of the
+//      same name (e.g. SetEnv JWT_SECRET ... in the vhost or the hosting panel).
+//   3. Never commit the filled-in copy.
+//
+// The API refuses to start (503 for every request, reason in the PHP error log)
+// while APP_ENV is production and any CHANGE_ME is left, debug is on, or the JWT
+// key is the development key of the repository.
 
 declare(strict_types=1);
 
@@ -13,73 +22,65 @@ $env = static function (string $key, string $default): string {
 };
 
 return [
-'db' => [
-    'host'    => $env('DB_HOST', 'srv1796.hstgr.io'),
-    'port'    => (int) $env('DB_PORT', '3306'),
-    'name'    => $env('DB_NAME', 'u182014959_brovial'),
-    'user'    => $env('DB_USER', 'u182014959_brovial'),
-    'pass'    => $env('DB_PASS', 'Brovial@2026'),
-    'charset' => 'utf8mb4',
-],
+    'db' => [
+        'host'    => $env('DB_HOST', 'localhost'),      // e.g. localhost or the host from the hosting panel
+        'port'    => (int) $env('DB_PORT', '3306'),
+        'name'    => $env('DB_NAME', 'u182014959_brovial'),   // the existing database you imported DDL.sql into
+        'user'    => $env('DB_USER', 'u182014959_brovial'),
+        'pass'    => $env('DB_PASS', 'Brovial@2026'),   // <-- the password of the Hostinger database user (hPanel > Databases)
+        'charset' => 'utf8mb4',
+    ],
     'app' => [
-        // development | production. With production the API refuses to start while
-        // this file's development JWT key or debug output is in use (Helpers/Environment.php).
-        // For a server use config.production.example.php instead of this file.
-        'env'   => $env('APP_ENV', 'development'),
-        // Set APP_DEBUG=1 locally to include exception details in error responses.
-        'debug' => $env('APP_DEBUG', '0') === '1',
+        'env'   => $env('APP_ENV', 'production'),
+        'debug' => false,                                       // never true in production
     ],
     'jwt' => [
-        // HS256 signing key, at least 32 bytes. Generated locally for development.
-        // Set JWT_SECRET on any shared or production server; changing it logs everyone out.
-        'secret' => $env('JWT_SECRET', '681d9b4921f14f32394c0e2c6f5c0fc87478658fb8cf110e34eb70ec9a489930'),
-        'issuer' => $env('JWT_ISSUER', 'brovial-api'),
-        'ttl'    => (int) $env('JWT_TTL', '28800'), // seconds (8 hours)
+        // At least 32 random bytes, e.g.:  php -r "echo bin2hex(random_bytes(32));"
+        // Changing it later logs every user out.
+        'secret' => $env('JWT_SECRET', 'ad3e38057951221c1aaed7cb654f033d8fe41422b00a85dee8785454d0c38600'),
+        'issuer' => 'brovial-api',
+        'ttl'    => (int) $env('JWT_TTL', '28800'),             // 8 hours
     ],
     'login_limit' => [
-        // Lock an email + IP pair after this many failed logins inside the window.
-        'max_attempts'       => (int) $env('LOGIN_MAX_ATTEMPTS', '5'),
-        // Lock an email from any IP after this many failures (slows distributed guessing).
-        'max_attempts_email' => (int) $env('LOGIN_MAX_ATTEMPTS_EMAIL', '20'),
-        'window_seconds'     => (int) $env('LOGIN_WINDOW_SECONDS', '900'), // 15 minutes
+        'max_attempts'       => 5,
+        'max_attempts_email' => 20,
+        'window_seconds'     => 900,
     ],
     'uploads' => [
-        // Outside the web root (C:\xampp\brovial_storage\uploads), so files can
-        // never be requested directly; they are served by GET /api/requests/{id}/media/{mediaId}.
-        'path'             => $env('UPLOAD_PATH', dirname(__DIR__, 4) . DIRECTORY_SEPARATOR . 'brovial_storage' . DIRECTORY_SEPARATOR . 'uploads'),
-        'max_image_bytes'  => (int) $env('UPLOAD_MAX_IMAGE_BYTES', (string) (10 * 1024 * 1024)),  // 10 MB
-        'max_video_bytes'  => (int) $env('UPLOAD_MAX_VIDEO_BYTES', (string) (100 * 1024 * 1024)), // 100 MB
-        'max_files'        => (int) $env('UPLOAD_MAX_FILES', '10'), // per request
-        // php.ini must allow the largest file: upload_max_filesize >= 100M,
-        // post_max_size a bit larger (multipart overhead), see README.
+        // Absolute path OUTSIDE the web root, writable by PHP. Invoice PDFs are
+        // stored in its sibling folder "invoices" (…/brovial_storage/invoices).
+        // InfinityFree allows files only inside htdocs ("DO NOT UPLOAD FILES HERE" in /),
+        // so storage lives in htdocs/Backend/storage, blocked by Backend/.htaccess and
+        // by a deny-all .htaccess in every storage folder.
+        'path'            => $env('UPLOAD_PATH', dirname(__DIR__) . '/storage/uploads'),
+        'max_image_bytes' => 10 * 1024 * 1024,
+        'max_video_bytes' => 100 * 1024 * 1024,
+        'max_files'       => 10,
     ],
     'billing' => [
-        'vat_rate'         => 19,   // percent, German standard rate
-        'offer_valid_days' => 30,   // default validity of an offer
-        'payment_days'     => 14,   // default payment term of an invoice
+        'vat_rate'         => 19,
+        'offer_valid_days' => 30,
+        'payment_days'     => 14,
     ],
-    // Seller details printed on invoices (§ 14 UStG requires name, address and
-    // tax number or VAT ID). PLACEHOLDERS: replace with the real company data.
+    // Printed on every invoice and Stornorechnung (§ 14 UStG).
     'company' => [
-        'name'    => $env('COMPANY_NAME', 'BROVIAL GmbH'),
-        'street'  => $env('COMPANY_STREET', 'Musterstraße 1'),
-        'zip'     => $env('COMPANY_ZIP', '10115'),
-        'city'    => $env('COMPANY_CITY', 'Berlin'),
-        'phone'   => $env('COMPANY_PHONE', '+49 30 1234560'),
-        'email'   => $env('COMPANY_EMAIL', 'info@brovial.de'),
-        'vat_id'  => $env('COMPANY_VAT_ID', 'DE000000000'),
-        'iban'    => $env('COMPANY_IBAN', 'DE00 0000 0000 0000 0000 00'),
-        'bic'     => $env('COMPANY_BIC', 'XXXXDEXXXXX'),
-        'bank'    => $env('COMPANY_BANK', 'Musterbank'),
-        'manager' => $env('COMPANY_MANAGER', 'Max Mustermann'),
+        'name'     => $env('COMPANY_NAME', 'BROVIAL GmbH'),
+        'street'   => $env('COMPANY_STREET', 'Musterstraße 1'),
+        'zip'      => $env('COMPANY_ZIP', '10115'),
+        'city'     => $env('COMPANY_CITY', 'Berlin'),
+        'phone'    => $env('COMPANY_PHONE', '+49 30 1234560'),
+        'email'    => $env('COMPANY_EMAIL', 'info@brovial.de'),
+        'vat_id'   => $env('COMPANY_VAT_ID', 'DE000000000'),          // USt-IdNr. or Steuernummer
+        'iban'     => $env('COMPANY_IBAN', 'DE00 0000 0000 0000 0000 00'),
+        'bic'      => $env('COMPANY_BIC', 'XXXXDEXXXXX'),
+        'bank'     => $env('COMPANY_BANK', 'Musterbank'),
+        'manager'  => $env('COMPANY_MANAGER', 'Max Mustermann'),
         'register' => $env('COMPANY_REGISTER', 'Amtsgericht Berlin, HRB 000000'),
     ],
     'cors' => [
-        // Regexes for allowed browser origins. Flutter web dev servers use a random
-        // localhost port, so any localhost / 127.0.0.1 port is allowed.
-        // Add the production web origin here, e.g. '#^https://app\.brovial\.de$#'.
+        // Exact HTTPS origin(s) of the Flutter web app, as regexes. No localhost here.
         'allowed_origins' => [
-           '#^https://yourname\.infinityfreeapp\.com$#',
+            $env('CORS_ORIGIN', '#^https://(www\.)?brovial\.de$#'),   // the site itself (with and without www)
         ],
     ],
 ];

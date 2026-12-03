@@ -92,7 +92,7 @@ class _AdminCustomersPageState extends State<AdminCustomersPage> {
                   foregroundColor: BrovialColors.black,
                   child: Text(c.name.isEmpty ? '?' : c.name.characters.first.toUpperCase()),
                 ),
-                title: Text(c.name),
+                title: Text(c.isGuest ? '${c.name} (${l10n.adminGuestBadge})' : c.name),
                 subtitle: Text([c.email, if (c.company != null) c.company!, if (c.city != null) c.city!].join(' · ')),
                 trailing: Text(c.isActive ? l10n.adminRequestsCount(c.requestCount) : l10n.adminInactive),
                 onTap: () => context.go('/admin/kunden/${c.id}'),
@@ -165,6 +165,7 @@ class AdminCustomerDetailPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (c.contact.isGuest) Text(l10n.adminGuestBadge, key: const ValueKey('customer-guest-badge'), style: const TextStyle(fontWeight: FontWeight.w700)),
                     if (c.contact.company != null) Text(c.contact.company!),
                     SelectableText(c.contact.email),
                     if (c.contact.phone != null) SelectableText(c.contact.phone!),

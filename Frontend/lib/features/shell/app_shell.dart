@@ -10,6 +10,7 @@ import '../../core/widgets/brovial_logo.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../providers/notifications_provider.dart';
+import '../request_form/guest_request_session.dart';
 import '../request_form/pending_request.dart';
 
 /// App frame: black app bar with inline navigation on wide screens and a
@@ -90,6 +91,7 @@ Future<void> logoutAndGoHome(BuildContext context) async {
   final auth = context.read<AuthProvider>();
   final message = context.l10n.loggedOut;
   context.read<PendingRequestStore>().clear();
+  context.read<GuestRequestSession>().clear();
 
   router.go(AppRoutes.home);
   await auth.logout();

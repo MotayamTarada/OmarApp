@@ -2,7 +2,9 @@
 abstract final class AppRoutes {
   static const String home = '/';
   static const String services = '/leistungen';
-  static String service(int id) => '/leistungen/$id';
+  /// A service card opens the request form for that trade (its questions).
+  /// Old `/leistungen/ID` links redirect there too.
+  static String service(int id) => newRequestFor(id);
   static const String newRequest = '/anfrage';
   static String newRequestFor(int serviceId) =>
       Uri(path: newRequest, queryParameters: {'leistung': '$serviceId'})
@@ -19,6 +21,9 @@ abstract final class AppRoutes {
   static const String admin = '/admin';
   static const String references = '/referenzen';
   static const String contact = '/kontakt';
+  static const String imprint = '/impressum';
+  static const String privacy = '/datenschutz';
+  static const String terms = '/agb';
   static String offer(int id) => '$offers/$id';
   static String invoice(int id) => '$invoices/$id';
   static String chat(int requestId) => '$requests/$requestId/chat';
@@ -26,7 +31,7 @@ abstract final class AppRoutes {
       Uri(path: '$appointments/neu', queryParameters: {'anfrage': '$requestId'}).toString();
 
   /// Paths that need a login (the path itself and everything below it).
-  /// The request form is open to guests: they log in at its last step.
+  /// The request form is open to guests: they can send without an account.
   static const List<String> protectedPaths = [
     account,
     requests,
@@ -58,7 +63,7 @@ abstract final class AppRoutes {
 /// * logged in + `/login` or `/registrieren`: back to `from` (or home)
 /// * `/admin` without admin role: home
 /// * customer pages (`/anfrage`, `/anfragen`, `/angebote`, …) without customer role: home
-/// * `/anfrage` itself is open to guests (login at the form's last step)
+/// * `/anfrage` itself is open to guests (sent without an account)
 String? authRedirect({
   required bool loggedIn,
   required bool isAdmin,

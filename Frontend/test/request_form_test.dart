@@ -394,8 +394,7 @@ void main() {
         storedToken: 'token-customer',
       );
       final next = find.byKey(const ValueKey('form-primary'));
-      await tester.tap(next);
-      await tester.pumpAndSettle();
+      // Preselected trade: the form starts at its questions.
       await tapVisible(tester, inQuestion('question-5-25', find.text('Q1 – Stufe')));
       await enterVisible(tester, inQuestion('question-5-26', find.byType(TextFormField)), '99999');
       await tester.tap(next);
@@ -411,6 +410,8 @@ void main() {
 
     testWidgets('deselected services are not sent', (tester) async {
       final app = await pumpBrovialApp(tester, initialLocation: '/anfrage?leistung=5', storedToken: 'token-customer');
+      await tester.tap(find.text('Zurück')); // a preselected trade starts at its questions
+      await tester.pumpAndSettle();
       await tapVisible(tester, find.byKey(const ValueKey('select-service-1')));
       final next = find.byKey(const ValueKey('form-primary'));
       await tester.tap(next);
@@ -438,8 +439,7 @@ void main() {
     testWidgets('at most 10 files', (tester) async {
       final app = await pumpBrovialApp(tester, initialLocation: '/anfrage?leistung=5', storedToken: 'token-customer');
       final next = find.byKey(const ValueKey('form-primary'));
-      await tester.tap(next);
-      await tester.pumpAndSettle();
+      // Preselected trade: the form starts at its questions.
       await tapVisible(tester, inQuestion('question-5-25', find.text('Q1 – Stufe')));
       await enterVisible(tester, inQuestion('question-5-26', find.byType(TextFormField)), '10');
       await tester.tap(next);
@@ -471,8 +471,7 @@ void main() {
         storedToken: 'token-customer',
       );
       final next = find.byKey(const ValueKey('form-primary'));
-      await tester.tap(next);
-      await tester.pumpAndSettle();
+      // Preselected trade: the form starts at its questions.
       await tapVisible(tester, inQuestion('question-5-25', find.text('Q1 – Stufe')));
       await enterVisible(tester, inQuestion('question-5-26', find.byType(TextFormField)), '10');
       await tester.tap(next);

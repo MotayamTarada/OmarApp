@@ -8,6 +8,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../models/form_answer.dart';
+import '../../models/guest_request.dart';
 import '../../models/media_attachment.dart';
 import '../../models/question.dart';
 import '../../models/request_draft.dart';
@@ -45,12 +46,19 @@ class RequestFormController extends ChangeNotifier {
     required this._api,
     User? user,
     int? preselectedServiceId,
+    GuestContact? guestContact,
   })  : street = user?.street ?? '',
         zip = user?.zip ?? '',
-        city = user?.city ?? '' {
+        city = user?.city ?? '',
+        firstName = guestContact?.firstName ?? '',
+        lastName = guestContact?.lastName ?? '',
+        email = guestContact?.email ?? '',
+        phone = guestContact?.phone ?? '' {
     if (preselectedServiceId != null) {
+      // From a service card: that trade is chosen, start with its questions.
       _selected.add(preselectedServiceId);
       _loadQuestions(preselectedServiceId);
+      step = RequestFormStep.questions;
     }
   }
 
@@ -69,6 +77,22 @@ class RequestFormController extends ChangeNotifier {
   String city;
   String description = '';
   DateTime? preferredDate;
+
+  /// Not logged in: the request is sent without an account, with these
+  /// contact details (shown and checked on the last step). Set by the page.
+  bool guest = false;
+  String firstName;
+  String lastName;
+  String email;
+  String phone;
+
+  /// Set after a request was sent without an account.
+  GuestRequestResult? guestResult;
+
+  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final RegExp _phonePattern = RegExp(r'^\+?[0-9 ()/-]{5,}$');
+
+  GuestContact get guestContact => GuestContact(firstName: firstName, lastName: lastName, email: email, phone: phone);
 
   Map<String, String> _errors = {};
   String? bannerError;
@@ -139,6 +163,14 @@ class RequestFormController extends ChangeNotifier {
         city = value;
       case 'description':
         description = value;
+      case 'first_name':
+        firstName = value;
+      case 'last_name':
+        lastName = value;
+      case 'email':
+        email = value;
+      case 'phone':
+        phone = value;
     }
     _errors.remove(key);
     _notify();
@@ -264,7 +296,7 @@ class RequestFormController extends ChangeNotifier {
     final state = _uploads[m] = MediaUpload(UploadStatus.uploading);
     _notify();
     try {
-      await _api.uploadMedia(requestId, m, onProgress: (p) {
+      await _api.uploadMedia(requestId, m, bearerToken: guestResult?.uploadToken, onProgress: (p) {
         state.progress = p;
         _notify();
       });
@@ -279,7 +311,13 @@ class RequestFormController extends ChangeNotifier {
 
   /// Validates the current step; on success moves to the next one.
   bool next(AppLocalizations l10n) {
-    if (!_validate(step, l10n)) return false;
+    if (!_validate(step, l10n)) {
+      if (_errors.containsKey('services') && step != RequestFormStep.services) {
+        step = RequestFormStep.services; // nothing chosen (e.g. an outdated service link)
+        _notify();
+      }
+      return false;
+    }
     if (step != RequestFormStep.details) {
       step = RequestFormStep.values[step.index + 1];
       bannerError = null;
@@ -318,7 +356,13 @@ class RequestFormController extends ChangeNotifier {
     bannerError = null;
     _notify();
     try {
-      result = await _api.create(buildDraft());
+      if (guest) {
+        final sent = await _api.createGuest(buildDraft(), guestContact);
+        guestResult = sent;
+        result = sent.request;
+      } else {
+        result = await _api.create(buildDraft());
+      }
       return true;
     } on ApiException catch (e) {
       if (e.fieldErrors.isNotEmpty) {
@@ -359,6 +403,8 @@ class RequestFormController extends ChangeNotifier {
     );
   }
 
+  static const contactKeys = ['first_name', 'last_name', 'email', 'phone'];
+
   /// Which step shows the field with this error key.
   static RequestFormStep stepForKey(String key) {
     if (key == 'services' || key.startsWith('services.') || RegExp(r'^service\.\d+$').hasMatch(key)) {
@@ -379,6 +425,7 @@ class RequestFormController extends ChangeNotifier {
         'service.${s.id}.answers',
         'service.${s.id}.note',
       ],
+      if (guest) ...contactKeys,
       'street',
       'zip',
       'city',
@@ -397,6 +444,8 @@ class RequestFormController extends ChangeNotifier {
         if (selectedServices.isEmpty) found['services'] = l10n.formErrorNoService;
 
       case RequestFormStep.questions:
+        // E.g. a service link whose service no longer exists.
+        if (selectedServices.isEmpty && _catalog.services.isNotEmpty) found['services'] = l10n.formErrorNoService;
         for (final service in selectedServices) {
           final load = _questions[service.id];
           final questions = load?.questions;
@@ -417,6 +466,25 @@ class RequestFormController extends ChangeNotifier {
         }
 
       case RequestFormStep.details:
+        if (guest) {
+          String? name(String value) {
+            if (value.trim().isEmpty) return l10n.validationRequired;
+            if (value.trim().runes.length > 100) return l10n.formErrorTooLong(100);
+            return null;
+          }
+          if (name(firstName) case final m?) found['first_name'] = m;
+          if (name(lastName) case final m?) found['last_name'] = m;
+          if (email.trim().isEmpty) {
+            found['email'] = l10n.validationRequired;
+          } else if (email.trim().length > 190 || !_emailPattern.hasMatch(email.trim())) {
+            found['email'] = l10n.validationEmail;
+          }
+          if (phone.trim().isEmpty) {
+            found['phone'] = l10n.validationRequired;
+          } else if (phone.trim().length > 40 || !_phonePattern.hasMatch(phone.trim())) {
+            found['phone'] = l10n.validationPhone;
+          }
+        }
         if (street.trim().isEmpty) {
           found['street'] = l10n.validationRequired;
         } else if (street.trim().runes.length > 150) {

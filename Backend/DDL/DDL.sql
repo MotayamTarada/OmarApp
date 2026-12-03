@@ -32,6 +32,10 @@ CREATE TABLE IF NOT EXISTS users (
     zip             VARCHAR(10)  NULL,
     city            VARCHAR(100) NULL,
     is_active       TINYINT(1)   NOT NULL DEFAULT 1,
+    -- Request sent without an account: no usable password; registering on the
+    -- sending device (SHA-256 of its claim token) turns it into a normal account.
+    is_guest        TINYINT(1)   NOT NULL DEFAULT 0,
+    guest_claim_hash CHAR(64)    NULL,
     last_login_at   DATETIME     NULL,
     created_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

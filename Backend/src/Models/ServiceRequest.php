@@ -139,9 +139,12 @@ final class ServiceRequest
         if ($request === null) {
             return null;
         }
-        $st = $this->db->prepare('SELECT id, first_name, last_name, email, phone, company, street, zip, city FROM users WHERE id = ?');
+        $st = $this->db->prepare('SELECT id, first_name, last_name, email, phone, company, street, zip, city, is_guest FROM users WHERE id = ?');
         $st->execute([$request['customer_id']]);
         $request['customer'] = $st->fetch() ?: null;
+        if ($request['customer'] !== null) {
+            $request['customer']['is_guest'] = (int) $request['customer']['is_guest'] === 1;
+        }
         unset($request['customer_id']);
         $request['offers'] = (new Offer($this->db))->listForRequest($id);
         $request['appointments'] = (new Appointment($this->db))->listForRequest($id);
@@ -165,7 +168,7 @@ final class ServiceRequest
 
         $st = $this->db->prepare(
             "SELECT r.id, r.request_number, r.title, r.status, r.city, r.preferred_date, r.created_at, r.updated_at,
-                    CONCAT(u.first_name, ' ', u.last_name) AS customer_name,
+                    CONCAT(u.first_name, ' ', u.last_name) AS customer_name, u.is_guest AS customer_is_guest,
                     (SELECT COUNT(*) FROM offers o WHERE o.request_id = r.id) AS offer_count,
                     (SELECT COUNT(*) FROM messages m JOIN users s ON s.id = m.sender_id
                       WHERE m.request_id = r.id AND m.read_at IS NULL AND s.role = 'customer') AS unread_messages
@@ -184,6 +187,7 @@ final class ServiceRequest
         foreach ($items as &$item) {
             $item['services'] = $services[$item['id']] ?? [];
             $item['offer_count'] = (int) $item['offer_count'];
+            $item['customer_is_guest'] = (int) $item['customer_is_guest'] === 1;
             $item['unread_messages'] = (int) $item['unread_messages'];
         }
         unset($item);

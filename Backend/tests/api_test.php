@@ -208,6 +208,7 @@ function cleanup(PDO $db): void
     $db->exec("DELETE FROM services WHERE name LIKE 'APITest %'"); // questions and options cascade
     $db->exec("DELETE FROM employees WHERE email LIKE 'apitest+%@example.test' OR (first_name IN ('Test', 'O''Brien') AND last_name LIKE 'Monteur %')");
     $db->exec("DELETE FROM login_attempts WHERE email LIKE 'apitest+%@example.test'");
+    $db->exec("DELETE FROM login_attempts WHERE email = '#guest-request'");
     $db->exec("DELETE FROM users WHERE email LIKE 'apitest+%@example.test'");
 }
 
@@ -511,6 +512,61 @@ try {
     check('media list present (upload comes later)', ($created['media'] ?? null) === []);
     $newId = (int) ($created['id'] ?? 0);
     check('admins notified about the new request', (int) $db->query("SELECT COUNT(*) FROM notifications WHERE link = '/admin/anfragen/{$newId}' AND type = 'request_created'")->fetchColumn() >= 1);
+
+    // ------------------------------------------------ requests without an account
+    echo "\nAnfragen ohne Konto\n";
+    $db->exec("DELETE FROM login_attempts WHERE email = '#guest-request'");
+    $contact = ['first_name' => 'Gast', 'last_name' => 'Kunde', 'email' => email('guest'), 'phone' => '+49 170 5550000'];
+    checkError('guest request: contact and request errors come together → 422', http('POST', '/requests/guest', ['services' => []]), 422, ['first_name', 'last_name', 'email', 'phone', 'street', 'zip', 'city', 'services']);
+    checkError('guest request: invalid phone → 422', http('POST', '/requests/guest', ['phone' => 'abc'] + $contact + $payload), 422, ['phone']);
+    $before = $countRequests();
+    $r = http('POST', '/requests/guest', $contact + $payload);
+    $g = $r['json']['data'] ?? [];
+    $guestRequestId = (int) ($g['request']['id'] ?? 0);
+    check('POST /requests/guest without login → 201 with the request', $r['status'] === 201 && $countRequests() === $before + 1 && (bool) preg_match('/^BR-\d{4}-\d{6}$/', $g['request']['request_number'] ?? ''), substr($r['raw'], 0, 400));
+    check('…returns a claim token and a short-lived upload token', strlen($g['claim_token'] ?? '') === 64 && is_string($g['token'] ?? null) && ($g['expires_in'] ?? 0) > 0 && ($g['expires_in'] ?? 99999) <= 7200);
+    $guestRow = $db->query("SELECT * FROM users WHERE email = " . $db->quote($contact['email']))->fetch();
+    check('guest stored as customer, is_guest = 1, only the hash of the claim token', ($guestRow['role'] ?? '') === 'customer' && (int) ($guestRow['is_guest'] ?? 0) === 1
+        && ($guestRow['guest_claim_hash'] ?? '') === hash('sha256', $g['claim_token'] ?? '') && ($guestRow['phone'] ?? '') === '+49 170 5550000' && ($guestRow['zip'] ?? '') === '10437');
+    checkError('a guest cannot log in (no usable password)', http('POST', '/auth/login', ['email' => $contact['email'], 'password' => 'Sicher123']), 401);
+    check('admins notified about the guest request', (int) $db->query("SELECT COUNT(*) FROM notifications WHERE link = '/admin/anfragen/{$guestRequestId}' AND type = 'request_created'")->fetchColumn() >= 1);
+    $r = http('GET', "/admin/requests/{$guestRequestId}", null, auth($adminToken));
+    check('admin sees the guest request with contact data, marked as without account', $r['status'] === 200 && ($r['json']['data']['request']['customer']['is_guest'] ?? null) === true && ($r['json']['data']['request']['customer']['phone'] ?? '') === '+49 170 5550000');
+    $r = http('GET', '/admin/requests', null, auth($adminToken));
+    $listed = array_values(array_filter($r['json']['data']['requests'] ?? [], static fn($x) => ($x['id'] ?? 0) === $guestRequestId));
+    check('admin list marks the guest request', ($listed[0]['customer_is_guest'] ?? null) === true);
+    check('guest token opens the own request (for photo uploads)', http('GET', "/requests/{$guestRequestId}", null, auth($g['token'] ?? ''))['status'] === 200);
+    checkError('guest token cannot open someone else\'s request → 404', http('GET', "/requests/{$newId}", null, auth($g['token'] ?? '')), 404);
+
+    $r = http('POST', '/requests/guest', ['first_name' => 'Anders'] + $contact + $payload);
+    $g2 = $r['json']['data'] ?? [];
+    $guestCount = (int) $db->query("SELECT COUNT(*) FROM users WHERE email = " . $db->quote($contact['email']))->fetchColumn();
+    check('second guest request with the same email → same guest, new claim token', $r['status'] === 201 && $guestCount === 1 && ($g2['claim_token'] ?? '') !== ($g['claim_token'] ?? ''));
+    checkError('guest request with a registered email → 409 (please log in)', http('POST', '/requests/guest', ['email' => email('req1')] + $contact + $payload), 409, ['email']);
+
+    checkError('register with a guest\'s email but no claim token → 409', register('guest'), 409, ['email']);
+    checkError('register with an outdated claim token → 409', register('guest', ['guest_claim_token' => $g['claim_token'] ?? '']), 409, ['email']);
+    $r = register('guest', ['guest_claim_token' => $g2['claim_token'] ?? '', 'first_name' => 'Gabi']);
+    $acc = $r['json']['data'] ?? [];
+    check('register with the claim token → 201, same account, no longer a guest', $r['status'] === 201 && ($acc['user']['id'] ?? 0) === (int) ($guestRow['id'] ?? -1) && ($acc['user']['is_guest'] ?? null) === false && ($acc['user']['first_name'] ?? '') === 'Gabi', substr($r['raw'], 0, 300));
+    $r = http('GET', '/requests', null, auth($acc['token'] ?? ''));
+    check('both guest requests now belong to the account', ($r['json']['data']['meta']['total'] ?? 0) === 2);
+    check('the account logs in with its new password', http('POST', '/auth/login', ['email' => $contact['email'], 'password' => 'Sicher123'])['status'] === 200);
+    check('the claim token is used up', $db->query("SELECT guest_claim_hash FROM users WHERE email = " . $db->quote($contact['email']))->fetchColumn() === null);
+    checkError('a guest request with the now registered email → 409', http('POST', '/requests/guest', $contact + $payload), 409, ['email']);
+
+    $db->exec("DELETE FROM login_attempts WHERE email = '#guest-request'");
+    $ins = $db->prepare("INSERT INTO login_attempts (email, ip_address) VALUES ('#guest-request', ?)");
+    foreach (['127.0.0.1', '::1'] as $ip) {
+        for ($i = 0; $i < 5; $i++) {
+            $ins->execute([$ip]);
+        }
+    }
+    $before = $countRequests();
+    $r = http('POST', '/requests/guest', ['email' => email('guest-limit')] + $contact + $payload);
+    checkError('6th guest request from one address within an hour → 429', $r, 429);
+    check('…with Retry-After and nothing stored', isset($r['headers']['retry-after']) && $countRequests() === $before);
+    $db->exec("DELETE FROM login_attempts WHERE email = '#guest-request'");
 
     $r = http('POST', '/requests', $base + ['title' => 'Mein Projekt', 'services' => [
         ['service_id' => 16, 'answers' => $answerAll($q16)],

@@ -137,8 +137,7 @@
     "formBack": "Back",
     "formNext": "Next",
     "formSubmit": "Send request",
-    "formSubmitGuest": "Sign in & send",
-    "formGuestInfo": "Almost done: to send it, sign in or create a free account in the next step. Your entries are kept.",
+    "formGuestInfo": "You can send the request without an account. Already have an account? Log in so the request appears in your account.",
     "authPendingRequest": "Your request is filled in. Sign in or create an account and it will be sent automatically.",
     "formErrorRequired": "Please answer this question.",
     "formErrorNumber": "Please enter a valid number, e.g. 12.5.",
@@ -663,5 +662,17 @@
     "footerDevelopedBy": "Developed by",
     "footerDeveloperLink": "Open the Motix Technologies website",
     "pageLoadError": "The page could not be loaded.",
-    "pageLoadErrorDetails": "Please check your internet connection and try again."
+    "pageLoadErrorDetails": "Please check your internet connection and try again.",
+    "formGuestLogin": "Log in",
+    "formContactTitle": "Your contact details",
+    "formContactHint": "So we can send you the offer and clarify questions.",
+    "formFieldPhone": "Phone",
+    "validationPhone": "Please enter a valid phone number.",
+    "formGuestSuccessText": "We will review your details and contact you by phone or email with an individual offer. Your request number:",
+    "formGuestAccountTitle": "Optional: create an account",
+    "formGuestAccountText": "With a free account you can follow your request and accept offers online. The request is moved into your account.",
+    "formGuestCreateAccount": "Create account",
+    "adminGuestBadge": "No account",
+    "legalOnlyGerman": "This text is only available in German.",
+    "legalOnlyEnglish": "This text is only available in English."
 }

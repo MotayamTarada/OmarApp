@@ -114,20 +114,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('footer: Impressum, Datenschutz, AGB open the brovial.de pages', (tester) async {
+  testWidgets('footer: Impressum, Datenschutz, AGB open the in-app legal pages', (tester) async {
     final app = await pumpBrovialApp(tester, size: desktopSize, initialLocation: '/kontakt');
-    final legal = find.byKey(const ValueKey('footer-legal'));
-    await tester.ensureVisible(legal);
-    await tester.pumpAndSettle();
-    for (final label in ['Impressum', 'Datenschutz', 'Allgemeine Geschäftsbedingungen']) {
+    final pages = {
+      'Impressum': ('legal-imprint', 'Angaben gemäß § 5 DDG'),
+      'Datenschutz': ('legal-privacy', 'Datenschutzerklärung'),
+      'Allgemeine Geschäftsbedingungen': ('legal-terms', 'Terms and Conditions'),
+    };
+    for (final MapEntry(key: label, value: (pageKey, heading)) in pages.entries) {
+      final legal = find.byKey(const ValueKey('footer-legal'));
+      await tester.ensureVisible(legal);
+      await tester.pumpAndSettle();
       await tester.tap(find.descendant(of: legal, matching: find.text(label)));
       await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey(pageKey)), findsOneWidget);
+      expect(find.text(heading), findsOneWidget);
     }
-    expect(app.links.opened.map((u) => u.toString()), [
-      'https://www.brovial.de/impressum-seo-title',
-      'https://www.brovial.de/privacy-policy',
-      'https://www.brovial.de/terms-and-conditions-seo-title',
-    ]);
+    expect(app.links.opened, isEmpty, reason: 'the legal pages are part of the app now');
   });
 
   testWidgets('footer: „Entwickelt von Motix Technologies“ opens the developer site', (tester) async {

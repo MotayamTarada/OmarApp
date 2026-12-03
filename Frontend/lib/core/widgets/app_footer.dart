@@ -78,9 +78,9 @@ class AppFooter extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _LegalLink(label: l10n.footerImprint, url: CompanyInfo.imprintUrl),
-                      _LegalLink(label: l10n.footerPrivacy, url: CompanyInfo.privacyUrl),
-                      _LegalLink(label: l10n.footerTerms, url: CompanyInfo.termsUrl),
+                      _LegalLink(id: 'footer-imprint', label: l10n.footerImprint, path: AppRoutes.imprint),
+                      _LegalLink(id: 'footer-privacy', label: l10n.footerPrivacy, path: AppRoutes.privacy),
+                      _LegalLink(id: 'footer-terms', label: l10n.footerTerms, path: AppRoutes.terms),
                     ],
                   ),
                   const Check24Badge(),
@@ -94,12 +94,13 @@ class AppFooter extends StatelessWidget {
   }
 }
 
-/// Underlined footer link to a legal page on www.brovial.de.
+/// Underlined footer link to a legal page in the app.
 class _LegalLink extends StatelessWidget {
-  const _LegalLink({required this.label, required this.url});
+  const _LegalLink({required this.id, required this.label, required this.path});
 
+  final String id;
   final String label;
-  final String url;
+  final String path;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +112,8 @@ class _LegalLink extends StatelessWidget {
     return Semantics(
       link: true,
       child: InkWell(
-        onTap: () => context.read<ExternalLinks>().open(Uri.parse(url)),
+        key: ValueKey(id),
+        onTap: () => context.go(path),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 3),
           child: Text(label, style: style),

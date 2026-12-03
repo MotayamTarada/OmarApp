@@ -920,16 +920,10 @@ abstract class AppLocalizations {
   /// **'Anfrage senden'**
   String get formSubmit;
 
-  /// No description provided for @formSubmitGuest.
-  ///
-  /// In de, this message translates to:
-  /// **'Anmelden & senden'**
-  String get formSubmitGuest;
-
   /// No description provided for @formGuestInfo.
   ///
   /// In de, this message translates to:
-  /// **'Fast geschafft: Zum Senden melden Sie sich im nächsten Schritt an oder erstellen ein kostenloses Konto. Ihre Angaben bleiben dabei erhalten.'**
+  /// **'Sie können die Anfrage ohne Konto senden. Sie haben schon ein Konto? Dann melden Sie sich an, damit die Anfrage in Ihrem Konto erscheint.'**
   String get formGuestInfo;
 
   /// No description provided for @authPendingRequest.
@@ -4040,19 +4034,19 @@ abstract class AppLocalizations {
   /// **'Tippen Sie auf eine Frage, um direkt eine Anfrage für dieses Gewerk zu starten.'**
   String get serviceDetailQuestionsHint;
 
-  /// Footer link to the legal page on www.brovial.de
+  /// Footer link to the legal page in the app
   ///
   /// In de, this message translates to:
   /// **'Impressum'**
   String get footerImprint;
 
-  /// Footer link to the legal page on www.brovial.de
+  /// Footer link to the legal page in the app
   ///
   /// In de, this message translates to:
   /// **'Datenschutz'**
   String get footerPrivacy;
 
-  /// Footer link to the legal page on www.brovial.de
+  /// Footer link to the legal page in the app
   ///
   /// In de, this message translates to:
   /// **'Allgemeine Geschäftsbedingungen'**
@@ -4081,6 +4075,78 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.'**
   String get pageLoadErrorDetails;
+
+  /// Request form, last step, guests: button to log in (the entries are kept).
+  ///
+  /// In de, this message translates to:
+  /// **'Anmelden'**
+  String get formGuestLogin;
+
+  /// Request form, last step, guests only: section title above name, email and phone.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihre Kontaktdaten'**
+  String get formContactTitle;
+
+  /// Text under formContactTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Damit wir Ihnen das Angebot senden und Rückfragen klären können.'**
+  String get formContactHint;
+
+  /// Request form, guests: required phone field.
+  ///
+  /// In de, this message translates to:
+  /// **'Telefon'**
+  String get formFieldPhone;
+
+  /// Invalid phone number.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine gültige Telefonnummer eingeben.'**
+  String get validationPhone;
+
+  /// Success page after a request without an account.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir prüfen Ihre Angaben und melden uns per Telefon oder E-Mail mit einem individuellen Angebot. Ihre Anfragenummer:'**
+  String get formGuestSuccessText;
+
+  /// Success page (guest): title of the optional registration hint.
+  ///
+  /// In de, this message translates to:
+  /// **'Optional: Konto erstellen'**
+  String get formGuestAccountTitle;
+
+  /// Success page (guest): why to register.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit einem kostenlosen Konto sehen Sie den Stand Ihrer Anfrage und können Angebote online annehmen. Die Anfrage wird in Ihr Konto übernommen.'**
+  String get formGuestAccountText;
+
+  /// Success page (guest): button to the registration.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto erstellen'**
+  String get formGuestCreateAccount;
+
+  /// Admin: marks a customer who sent a request without registering.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Konto'**
+  String get adminGuestBadge;
+
+  /// Note above a legal text that exists only in German
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Text liegt nur auf Deutsch vor.'**
+  String get legalOnlyGerman;
+
+  /// Note above a legal text that exists only in English
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Text liegt nur auf Englisch vor.'**
+  String get legalOnlyEnglish;
 }
 
 class _AppLocalizationsDelegate

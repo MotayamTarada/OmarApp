@@ -12,11 +12,6 @@ abstract final class CompanyInfo {
   static const String check24ProfileUrl = 'https://handwerk.check24.de/craftsmen/cs/profile/sp_kOBQK';
   static const String check24BadgeAsset = 'assets/images/check24_profi.png';
 
-  /// Legal pages on www.brovial.de (footer links, as on the website).
-  static const String imprintUrl = 'https://www.brovial.de/impressum-seo-title';
-  static const String privacyUrl = 'https://www.brovial.de/privacy-policy';
-  static const String termsUrl = 'https://www.brovial.de/terms-and-conditions-seo-title';
-
   /// Developer of the app (footer: „Entwickelt von …“).
   static const String developerName = 'Motix Technologies';
   static const String developerUrl = 'https://motixtech.netlify.app/';

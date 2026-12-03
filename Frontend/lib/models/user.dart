@@ -94,12 +94,17 @@ class RegistrationData {
     this.street,
     this.zip,
     this.city,
+    this.guestClaimToken,
   });
 
   final String firstName;
   final String lastName;
   final String email;
   final String password;
+
+  /// From a request sent on this device without an account: the new account
+  /// takes that request over.
+  final String? guestClaimToken;
   final String? phone;
   final String? company;
   final String? street;
@@ -118,6 +123,7 @@ class RegistrationData {
       if (opt(street) != null) 'street': opt(street),
       if (opt(zip) != null) 'zip': opt(zip),
       if (opt(city) != null) 'city': opt(city),
+      if (guestClaimToken != null) 'guest_claim_token': guestClaimToken,
     };
   }
 }

@@ -474,11 +474,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get formSubmit => 'Anfrage senden';
 
   @override
-  String get formSubmitGuest => 'Anmelden & senden';
-
-  @override
   String get formGuestInfo =>
-      'Fast geschafft: Zum Senden melden Sie sich im nächsten Schritt an oder erstellen ein kostenloses Konto. Ihre Angaben bleiben dabei erhalten.';
+      'Sie können die Anfrage ohne Konto senden. Sie haben schon ein Konto? Dann melden Sie sich an, damit die Anfrage in Ihrem Konto erscheint.';
 
   @override
   String get authPendingRequest =>
@@ -2456,4 +2453,43 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get pageLoadErrorDetails =>
       'Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.';
+
+  @override
+  String get formGuestLogin => 'Anmelden';
+
+  @override
+  String get formContactTitle => 'Ihre Kontaktdaten';
+
+  @override
+  String get formContactHint =>
+      'Damit wir Ihnen das Angebot senden und Rückfragen klären können.';
+
+  @override
+  String get formFieldPhone => 'Telefon';
+
+  @override
+  String get validationPhone => 'Bitte eine gültige Telefonnummer eingeben.';
+
+  @override
+  String get formGuestSuccessText =>
+      'Wir prüfen Ihre Angaben und melden uns per Telefon oder E-Mail mit einem individuellen Angebot. Ihre Anfragenummer:';
+
+  @override
+  String get formGuestAccountTitle => 'Optional: Konto erstellen';
+
+  @override
+  String get formGuestAccountText =>
+      'Mit einem kostenlosen Konto sehen Sie den Stand Ihrer Anfrage und können Angebote online annehmen. Die Anfrage wird in Ihr Konto übernommen.';
+
+  @override
+  String get formGuestCreateAccount => 'Konto erstellen';
+
+  @override
+  String get adminGuestBadge => 'Ohne Konto';
+
+  @override
+  String get legalOnlyGerman => 'Dieser Text liegt nur auf Deutsch vor.';
+
+  @override
+  String get legalOnlyEnglish => 'Dieser Text liegt nur auf Englisch vor.';
 }

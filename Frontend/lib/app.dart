@@ -9,6 +9,7 @@ import 'core/l10n/l10n.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/language_storage.dart';
 import 'core/theme/app_theme.dart';
+import 'features/request_form/guest_request_session.dart';
 import 'features/request_form/media/media_picker_service.dart';
 import 'features/request_form/pending_request.dart';
 import 'providers/auth_provider.dart';
@@ -54,6 +55,7 @@ class _BrovialAppState extends State<BrovialApp> {
   late final NotificationsProvider _notifications;
   late final ProjectsApi _projects = ProjectsApi(widget.api);
   final PendingRequestStore _pendingRequest = PendingRequestStore();
+  final GuestRequestSession _guestRequest = GuestRequestSession();
   late final LocaleProvider _locale = widget.localeProvider ?? LocaleProvider(InMemoryLanguageStorage());
 
   @override
@@ -101,6 +103,7 @@ class _BrovialAppState extends State<BrovialApp> {
         Provider<AdminApi>.value(value: AdminApi(api)),
         Provider<ProjectsApi>.value(value: _projects),
         Provider<PendingRequestStore>.value(value: _pendingRequest),
+        Provider<GuestRequestSession>.value(value: _guestRequest),
         Provider<MediaPickerService>.value(value: widget.mediaPicker),
         Provider<ExternalLinks>.value(value: widget.links),
       ],

@@ -47,11 +47,50 @@ class DetailsStep extends StatelessWidget {
       );
     }
 
+    final text = Theme.of(context).textTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         StepTitle(title: l10n.formDetailsTitle),
         const SizedBox(height: 20),
+        if (c.guest) ...[
+          // Sent without an account: how BROVIAL reaches the customer.
+          FormSection(
+            key: const ValueKey('form-contact'),
+            child: AutofillGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l10n.formContactTitle, style: text.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(l10n.formContactHint, style: text.bodyMedium),
+                  const SizedBox(height: 16),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final first = field('first_name', l10n.fieldFirstName, c.firstName,
+                          autofill: const [AutofillHints.givenName], maxLength: 100,);
+                      final last = field('last_name', l10n.fieldLastName, c.lastName,
+                          autofill: const [AutofillHints.familyName], maxLength: 100,);
+                      return constraints.maxWidth >= 420
+                          ? Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [Expanded(child: first), const SizedBox(width: 12), Expanded(child: last)],
+                            )
+                          : Column(children: [first, const SizedBox(height: 16), last]);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  field('email', l10n.fieldEmail, c.email,
+                      keyboard: TextInputType.emailAddress, autofill: const [AutofillHints.email], maxLength: 190,),
+                  const SizedBox(height: 16),
+                  field('phone', l10n.formFieldPhone, c.phone,
+                      keyboard: TextInputType.phone, autofill: const [AutofillHints.telephoneNumber], maxLength: 40,),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         FormSection(
           child: AutofillGroup(
             child: Column(

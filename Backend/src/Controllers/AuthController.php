@@ -37,11 +37,35 @@ final class AuthController
             ->validate();
 
         $users = new User();
-        if ($users->findByEmail($data['email']) !== null) {
+        $hash = password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]);
+
+        $existing = $users->findByEmail($data['email']);
+        if ($existing !== null && (int) $existing['is_guest'] === 1) {
+            // A request was sent with this email without an account. Only the
+            // device that sent it (it holds the claim token) may take it over;
+            // otherwise anyone knowing the email could read that request.
+            $claim = Request::json()['guest_claim_token'] ?? null;
+            $stored = $existing['guest_claim_hash'] ?? null;
+            if (!is_string($claim) || !is_string($stored) || !hash_equals($stored, hash('sha256', $claim))) {
+                throw new HttpException('Bitte überprüfen Sie Ihre Eingaben.', 409, [
+                    'email' => 'Mit dieser E-Mail-Adresse wurde bereits eine Anfrage ohne Konto gesendet. '
+                        . 'Bitte registrieren Sie sich auf dem Gerät, mit dem Sie die Anfrage gesendet haben, oder rufen Sie uns an.',
+                ]);
+            }
+            if ((int) $existing['is_active'] !== 1) {
+                throw new HttpException('Dieses Konto ist deaktiviert. Bitte wenden Sie sich an BROVIAL.', 403);
+            }
+            $users->convertGuest((int) $existing['id'], $data, $hash);
+            $user = $users->findById((int) $existing['id']);
+            jsonResponse(true, 'Registrierung erfolgreich.', [
+                'user' => User::toPublic($user),
+            ] + Auth::issueToken($user), 201);
+            return;
+        }
+        if ($existing !== null) {
             throw $this->emailTaken();
         }
 
-        $hash = password_hash($data['password'], PASSWORD_BCRYPT, ['cost' => 12]);
         try {
             $id = $users->createCustomer($data, $hash);
         } catch (PDOException $e) {

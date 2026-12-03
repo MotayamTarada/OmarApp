@@ -88,7 +88,13 @@ class _AdminRequestsPageState extends State<AdminRequestsPage> {
                 minTileHeight: 72,
                 title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: Text(
-                  [r.number, r.customerName, if (r.city != null) r.city!, formatDate(r.createdAt), l10n.adminOffersCount(r.offerCount)].join(' · '),
+                  [
+                    r.number,
+                    r.customerIsGuest ? '${r.customerName} (${l10n.adminGuestBadge})' : r.customerName,
+                    if (r.city != null) r.city!,
+                    formatDate(r.createdAt),
+                    l10n.adminOffersCount(r.offerCount),
+                  ].join(' · '),
                 ),
                 trailing: Wrap(
                   spacing: 8,
@@ -280,6 +286,7 @@ class _AdminRequestBodyState extends State<_AdminRequestBody> {
                   onTap: () => context.go('/admin/kunden/${customer.id}'),
                   child: Text(customer.fullName, style: text.titleMedium?.copyWith(decoration: TextDecoration.underline)),
                 ),
+                if (customer.isGuest) const _GuestBadge(),
                 if (customer.company != null) Text(customer.company!),
                 SelectableText(customer.email),
                 if (customer.phone != null) SelectableText(customer.phone!),
@@ -480,6 +487,25 @@ class _AdminRequestBodyState extends State<_AdminRequestBody> {
         for (final s in services) ...[const SizedBox(height: 16), s],
         if (media != null) ...[const SizedBox(height: 16), media],
       ],
+    );
+  }
+}
+
+/// „Ohne Konto“: the customer sent the request without registering, so they
+/// cannot accept offers in the app; reach them by phone or email.
+class _GuestBadge extends StatelessWidget {
+  const _GuestBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Chip(
+        key: const ValueKey('customer-guest-badge'),
+        avatar: const Icon(Icons.person_off_outlined, size: 18),
+        label: Text(context.l10n.adminGuestBadge),
+        visualDensity: VisualDensity.compact,
+      ),
     );
   }
 }

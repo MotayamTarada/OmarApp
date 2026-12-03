@@ -111,7 +111,7 @@ final class AdminStats
         $count->execute($params);
 
         $st = $this->db->prepare(
-            "SELECT u.id, u.first_name, u.last_name, u.email, u.phone, u.company, u.city, u.is_active, u.created_at,
+            "SELECT u.id, u.first_name, u.last_name, u.email, u.phone, u.company, u.city, u.is_active, u.is_guest, u.created_at,
                     (SELECT COUNT(*) FROM requests r WHERE r.customer_id = u.id) AS request_count,
                     (SELECT MAX(r.created_at) FROM requests r WHERE r.customer_id = u.id) AS last_request_at
              FROM users u {$where}
@@ -126,6 +126,7 @@ final class AdminStats
         $items = array_map(static function (array $c): array {
             $c['request_count'] = (int) $c['request_count'];
             $c['is_active'] = (int) $c['is_active'] === 1;
+            $c['is_guest'] = (int) $c['is_guest'] === 1;
             return $c;
         }, $st->fetchAll());
         return ['items' => $items, 'total' => (int) $count->fetchColumn()];
@@ -135,7 +136,7 @@ final class AdminStats
     public function customer(int $id): ?array
     {
         $st = $this->db->prepare(
-            "SELECT id, first_name, last_name, email, phone, company, street, zip, city, is_active, last_login_at, created_at
+            "SELECT id, first_name, last_name, email, phone, company, street, zip, city, is_active, is_guest, last_login_at, created_at
              FROM users WHERE id = ? AND role = 'customer'"
         );
         $st->execute([$id]);
@@ -144,6 +145,7 @@ final class AdminStats
             return null;
         }
         $customer['is_active'] = (int) $customer['is_active'] === 1;
+        $customer['is_guest'] = (int) $customer['is_guest'] === 1;
 
         $st = $this->db->prepare(
             'SELECT id, request_number, title, status, city, created_at FROM requests WHERE customer_id = ? ORDER BY created_at DESC, id DESC'
