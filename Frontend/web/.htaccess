@@ -1,0 +1,33 @@
+# BROVIAL web app (Flutter).
+# No directory listings.
+Options -Indexes
+
+# Flutter's rendering engine (CanvasKit / skwasm) needs the correct type for .wasm files.
+AddType application/wasm .wasm
+
+<IfModule mod_headers.c>
+    # App code and engine keep the same file names in every release
+    # (main.dart.js, main.dart.js_N.part.js, canvaskit.wasm ...). "no-cache":
+    # the browser keeps its copy but asks the server each time whether it
+    # changed. Unchanged = a tiny "304" answer, changed = the new version at
+    # once (no more old pages for 7 days after an upload).
+    # Fonts too: Flutter trims MaterialIcons-Regular.otf to the icons the app
+    # uses, under the same name in every release. A month-old copy lacks the
+    # new icons and shows empty boxes.
+    <FilesMatch "\.(html|js|mjs|json|wasm|symbols|otf|ttf|woff2?)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+
+    # Pictures and icons rarely change: keep them for 30 days.
+    # A changed logo gets a new file name (e.g. brovial_logo_2026.png).
+    <FilesMatch "\.(png|jpe?g|webp|gif|svg|ico)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
+
+# config.json must always be read fresh (the app also adds a timestamp).
+<Files "config.json">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-store"
+    </IfModule>
+</Files>
