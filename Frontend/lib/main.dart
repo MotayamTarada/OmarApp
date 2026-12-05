@@ -5,10 +5,12 @@ import 'core/api/api_client.dart';
 import 'core/config/runtime_config.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/language_storage.dart';
+import 'core/storage/theme_storage.dart';
 import 'core/storage/token_storage.dart';
 import 'features/request_form/media/media_picker_service.dart';
 import 'providers/auth_provider.dart';
 import 'providers/locale_provider.dart';
+import 'providers/theme_provider.dart';
 import 'services/auth_api.dart';
 
 Future<void> main() async {
@@ -36,12 +38,17 @@ Future<void> main() async {
   final locale = LocaleProvider(SecureLanguageStorage());
   await locale.restore();
 
+  // Light or dark: the system setting unless the user picked one before.
+  final theme = ThemeModeProvider(SecureThemeStorage());
+  await theme.restore();
+
   runApp(
     BrovialApp(
       auth: auth,
       api: api,
       mediaPicker: ImagePickerMediaService(),
       localeProvider: locale,
+      themeProvider: theme,
     ),
   );
 

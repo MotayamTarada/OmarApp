@@ -1600,5 +1600,34 @@
     "legalOnlyEnglish": "Dieser Text liegt nur auf Englisch vor.",
     "@legalOnlyEnglish": {
         "description": "Note above a legal text that exists only in English"
-    }
+    },
+    "loadingLabel": "Wird geladen …",
+    "@loadingLabel": {
+        "description": "Screen reader text of the skeleton placeholders"
+    },
+    "accountAppearance": "Darstellung",
+    "@accountAppearance": {
+        "description": "Account page: light/dark switch title"
+    },
+    "accountAppearanceHint": "Hell, dunkel oder wie auf Ihrem Gerät eingestellt.",
+    "themeSystem": "System",
+    "@themeSystem": {
+        "description": "Theme option: follow the device setting"
+    },
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "homeStepsSubtitle": "In drei Schritten von der Idee zum Termin.",
+    "homeTrustEyebrow": "Darauf können Sie sich verlassen",
+    "homeTrustTitle": "Klar geregelt, von Anfang an",
+    "homeTrust1Title": "Angebot vor Arbeitsbeginn",
+    "homeTrust1Text": "Sie erhalten ein individuelles, schriftliches Angebot und entscheiden in Ruhe, bevor gearbeitet wird.",
+    "homeTrust2Title": "Ein Ansprechpartner",
+    "homeTrust2Text": "Wir koordinieren alle Gewerke Ihres Projekts. Sie müssen niemanden einzeln beauftragen.",
+    "homeTrust3Title": "Alles im Blick",
+    "homeTrust3Text": "Anfragen, Angebote, Termine, Nachrichten und Rechnungen finden Sie gesammelt in der App.",
+    "homeTrust4Title": "Datensparsam",
+    "homeTrust4Text": "Fotos speichern wir ohne Standortdaten, und die App fragt nie nach Ihrem Standort.",
+    "serviceCardAction": "Jetzt anfragen",
+    "footerExplore": "Entdecken",
+    "footerLegal": "Rechtliches"
 }

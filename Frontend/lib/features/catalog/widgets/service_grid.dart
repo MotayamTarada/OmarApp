@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/skeleton_loader.dart';
 import '../../../core/widgets/status_views.dart';
 import '../../../providers/catalog_provider.dart';
 import 'service_card.dart';
@@ -33,7 +35,7 @@ class _ServiceGridState extends State<ServiceGrid> {
     final l10n = context.l10n;
 
     if (!catalog.isLoaded && catalog.error == null) {
-      return const LoadingView();
+      return const LoadingView(variant: SkeletonVariant.grid);
     }
     if (catalog.error != null && catalog.services.isEmpty) {
       return ErrorView(
@@ -43,7 +45,7 @@ class _ServiceGridState extends State<ServiceGrid> {
       );
     }
     if (catalog.services.isEmpty) {
-      return ErrorView(title: l10n.servicesEmpty, icon: Icons.inbox_outlined);
+      return EmptyState(title: l10n.servicesEmpty, icon: Icons.inbox_rounded);
     }
 
     return LayoutBuilder(

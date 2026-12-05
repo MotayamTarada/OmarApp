@@ -8,6 +8,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/status_views.dart';
@@ -21,10 +22,10 @@ import '../shared/async_view.dart';
 import '../shared/billing_widgets.dart';
 
 StatusPill appointmentStatusPill(AppLocalizations l10n, AppointmentStatus status) => switch (status) {
-      AppointmentStatus.angefragt => StatusPill(label: l10n.appointmentStatusAngefragt, background: BrovialColors.yellowLight, foreground: BrovialColors.black),
-      AppointmentStatus.bestaetigt => StatusPill(label: l10n.appointmentStatusBestaetigt, background: BrovialColors.yellow, foreground: BrovialColors.black),
-      AppointmentStatus.erledigt => StatusPill(label: l10n.appointmentStatusErledigt, background: BrovialColors.black, foreground: BrovialColors.white),
-      _ => StatusPill(label: l10n.appointmentStatusAbgesagt, background: BrovialColors.grey200, foreground: BrovialColors.grey700),
+      AppointmentStatus.angefragt => StatusPill(label: l10n.appointmentStatusAngefragt, tone: StatusTone.accent),
+      AppointmentStatus.bestaetigt => StatusPill(label: l10n.appointmentStatusBestaetigt, tone: StatusTone.success),
+      AppointmentStatus.erledigt => StatusPill(label: l10n.appointmentStatusErledigt, tone: StatusTone.ink),
+      _ => StatusPill(label: l10n.appointmentStatusAbgesagt, tone: StatusTone.neutral),
     };
 
 String appointmentTimeLabel(AppLocalizations l10n, Appointment a) =>
@@ -115,7 +116,7 @@ class _AppointmentCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodySmall?.copyWith(color: context.palette.textMuted);
     final a = appointment;
     final cancellable = a.canCancelAt(DateTime.now());
     return Padding(
@@ -275,7 +276,7 @@ class _BookingFormState extends State<_BookingForm> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(l10n.bookHint, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: BrovialColors.grey700)),
+                        Text(l10n.bookHint, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.textMuted)),
                         if (_banner != null) ...[
                           const SizedBox(height: 12),
                           InfoBanner(message: _banner!, icon: Icons.error_outline, isError: true),
@@ -313,7 +314,7 @@ class _BookingFormState extends State<_BookingForm> {
                           if (_errors[key] != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 6),
-                              child: Text(_errors[key]!, style: const TextStyle(color: BrovialColors.error)),
+                              child: Text(_errors[key]!, style: TextStyle(color: context.palette.error)),
                             ),
                         const SizedBox(height: 20),
                         TextField(

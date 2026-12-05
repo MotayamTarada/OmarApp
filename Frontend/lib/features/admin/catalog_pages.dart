@@ -7,6 +7,7 @@ import '../../core/l10n/enum_labels.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/money.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../models/admin_catalog.dart';
 import '../../models/question.dart';
@@ -19,7 +20,7 @@ import '../shared/billing_widgets.dart' show StatusPill;
 import 'admin_scaffold.dart';
 
 StatusPill _inactivePill(AppLocalizations l10n) =>
-    StatusPill(label: l10n.catalogInactive, background: BrovialColors.grey200, foreground: BrovialColors.grey700);
+    StatusPill(label: l10n.catalogInactive, tone: StatusTone.neutral);
 
 /// Runs a catalog action with a snackbar for success or the German error.
 Future<bool> _runAction(BuildContext context, Future<Object?> Function() action, String success) async {
@@ -49,7 +50,7 @@ Future<bool> _confirmDelete(BuildContext context, String title, String text) asy
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: BrovialColors.error, foregroundColor: BrovialColors.white),
+          style: FilledButton.styleFrom(backgroundColor: context.palette.error, foregroundColor: context.colors.onError),
           onPressed: () => Navigator.pop(context, true),
           child: Text(l10n.actionDelete),
         ),
@@ -289,17 +290,17 @@ class _ServiceFormState extends State<_ServiceForm> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: name == _icon ? BrovialColors.yellow : BrovialColors.grey50,
+                      color: name == _icon ? BrovialColors.yellow : context.palette.surfaceSubtle,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: name == _icon ? BrovialColors.black : BrovialColors.grey200, width: name == _icon ? 2 : 1),
+                      border: Border.all(color: name == _icon ? context.palette.text : context.palette.border, width: name == _icon ? 2 : 1),
                     ),
-                    child: Icon(serviceIcon(name), color: BrovialColors.black),
+                    child: Icon(serviceIcon(name), color: name == _icon ? BrovialColors.black : context.palette.text),
                   ),
                 ),
               ),
           ],
         ),
-        if (_errors['icon'] != null) Text(_errors['icon']!, style: const TextStyle(color: BrovialColors.error)),
+        if (_errors['icon'] != null) Text(_errors['icon']!, style: TextStyle(color: context.palette.error)),
         if (widget.showActiveSwitch)
           SwitchListTile(
             key: const ValueKey('service-show-now'),
@@ -391,7 +392,7 @@ class _ServiceEditor extends StatelessWidget {
     final l10n = context.l10n;
     final api = context.read<AdminApi>();
     final s = service;
-    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: BrovialColors.grey700);
+    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.textMuted);
     Future<void> run(Future<Object?> Function() action, String success) async {
       if (await _runAction(context, action, success)) reload();
     }
@@ -445,7 +446,7 @@ class _ServiceEditor extends StatelessWidget {
                     if (s.canDelete)
                       OutlinedButton(
                         key: const ValueKey('service-delete'),
-                        style: OutlinedButton.styleFrom(foregroundColor: BrovialColors.error, side: const BorderSide(color: BrovialColors.error)),
+                        style: OutlinedButton.styleFrom(foregroundColor: context.palette.error, side: BorderSide(color: context.palette.error)),
                         onPressed: () async {
                           final router = GoRouter.of(context);
                           if (!await _confirmDelete(context, l10n.serviceDeleteTitle, l10n.serviceDeleteText(s.name))) return;
@@ -458,7 +459,7 @@ class _ServiceEditor extends StatelessWidget {
                 ),
                 if (!s.canDelete) ...[
                   const SizedBox(height: 8),
-                  Text(l10n.serviceUsedInfo(s.requestCount), key: const ValueKey('service-used'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: BrovialColors.grey700)),
+                  Text(l10n.serviceUsedInfo(s.requestCount), key: const ValueKey('service-used'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.textMuted)),
                 ],
               ],
             ),
@@ -550,13 +551,13 @@ class _QuestionCardState extends State<_QuestionCard> {
     final api = context.read<AdminApi>();
     final q = widget.question;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodySmall?.copyWith(color: context.palette.textMuted);
     final optionIds = [for (final o in q.options) o.id];
 
     return Card(
       key: ValueKey('catalog-question-${q.id}'),
       semanticContainer: false,
-      color: q.isActive ? null : BrovialColors.grey50,
+      color: q.isActive ? null : context.palette.surfaceSubtle,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
         child: Column(
@@ -575,9 +576,9 @@ class _QuestionCardState extends State<_QuestionCard> {
                         spacing: 6,
                         runSpacing: 4,
                         children: [
-                          StatusPill(label: fieldTypeLabel(l10n, q.fieldType), background: BrovialColors.grey100, foreground: BrovialColors.black),
-                          if (q.unit != null) StatusPill(label: unitLabel(l10n, q.unit!), background: BrovialColors.grey100, foreground: BrovialColors.black),
-                          if (q.isRequired) StatusPill(label: l10n.cqRequiredShort, background: BrovialColors.yellowLight, foreground: BrovialColors.black),
+                          StatusPill(label: fieldTypeLabel(l10n, q.fieldType), tone: StatusTone.neutral),
+                          if (q.unit != null) StatusPill(label: unitLabel(l10n, q.unit!), tone: StatusTone.neutral),
+                          if (q.isRequired) StatusPill(label: l10n.cqRequiredShort, tone: StatusTone.accent),
                           if (!q.isActive) _inactivePill(l10n),
                         ],
                       ),
@@ -610,7 +611,7 @@ class _QuestionCardState extends State<_QuestionCard> {
                 if (q.canDelete)
                   TextButton.icon(
                     key: ValueKey('question-delete-${q.id}'),
-                    style: TextButton.styleFrom(foregroundColor: BrovialColors.error),
+                    style: TextButton.styleFrom(foregroundColor: context.palette.error),
                     onPressed: () async {
                       if (await _confirmDelete(context, l10n.cqDeleteTitle, l10n.cqDeleteText(q.label)) && context.mounted) {
                         await widget.run(() => api.deleteQuestion(q.id), l10n.cqDeleted);
@@ -627,7 +628,7 @@ class _QuestionCardState extends State<_QuestionCard> {
               if (q.hiddenForLackOfOptions)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(l10n.cqHiddenNoOptions, key: ValueKey('question-hidden-${q.id}'), style: const TextStyle(color: BrovialColors.error)),
+                  child: Text(l10n.cqHiddenNoOptions, key: ValueKey('question-hidden-${q.id}'), style: TextStyle(color: context.palette.error)),
                 ),
               for (final (i, o) in q.options.indexed)
                 Padding(
@@ -639,7 +640,7 @@ class _QuestionCardState extends State<_QuestionCard> {
                         child: Text.rich(
                           TextSpan(
                             children: [
-                              TextSpan(text: o.label, style: o.isActive ? null : const TextStyle(color: BrovialColors.grey500, decoration: TextDecoration.lineThrough)),
+                              TextSpan(text: o.label, style: o.isActive ? null : TextStyle(color: context.palette.textSubtle, decoration: TextDecoration.lineThrough)),
                               TextSpan(text: '  ${l10n.coChosen(o.answerCount)}', style: muted),
                             ],
                           ),

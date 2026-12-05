@@ -69,6 +69,23 @@ flutter:
   assets:
     - assets/images/
 
+  # Inter (SIL Open Font License, assets/fonts/Inter-OFL.txt), bundled so it
+  # works offline, on first paint and without a request to Google Fonts.
+  # Static weights subset to Latin (umlauts, ß, €, „“): tool/make_fonts.py.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Inter-ExtraBold.ttf
+          weight: 800
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

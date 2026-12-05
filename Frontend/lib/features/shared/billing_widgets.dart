@@ -4,27 +4,22 @@ import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
+import '../../core/widgets/status_chip.dart';
 import '../../models/offer.dart';
 
 /// Small coloured status label.
+/// Status label of offers, invoices, appointments …: a [StatusChip] in a
+/// tone that matches the meaning (text always shown, never color alone).
 class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.label, required this.background, required this.foreground});
+  const StatusPill({super.key, required this.label, this.tone = StatusTone.neutral, this.icon});
 
   final String label;
-  final Color background;
-  final Color foreground;
+  final StatusTone tone;
+  final IconData? icon;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: foreground, fontWeight: FontWeight.w700),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => StatusChip(label: label, tone: tone, icon: icon);
 }
 
 /// "m2" → "m²", "std" → "Std." …
@@ -47,7 +42,7 @@ class LineItemsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodySmall?.copyWith(color: context.palette.textMuted);
 
     if (Breakpoints.isCompact(context)) {
       return Column(
@@ -85,13 +80,13 @@ class LineItemsView extends StatelessWidget {
     }
 
     TableRow row(List<Widget> cells, {bool header = false}) => TableRow(
-          decoration: header ? const BoxDecoration(color: BrovialColors.black) : null,
+          decoration: header ? BoxDecoration(color: context.palette.ink) : null,
           children: [
             for (final cell in cells)
               Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10), child: cell),
           ],
         );
-    final headerStyle = text.labelMedium?.copyWith(color: BrovialColors.white, fontWeight: FontWeight.w700);
+    final headerStyle = text.labelMedium?.copyWith(color: context.palette.onInk, fontWeight: FontWeight.w700);
     return Table(
       columnWidths: const {
         0: FixedColumnWidth(48),
@@ -100,7 +95,7 @@ class LineItemsView extends StatelessWidget {
         3: FixedColumnWidth(110),
         4: FixedColumnWidth(110),
       },
-      border: const TableBorder(horizontalInside: BorderSide(color: BrovialColors.grey200)),
+      border: TableBorder(horizontalInside: BorderSide(color: context.palette.border)),
       children: [
         row([
           Text(l10n.offerColPos, style: headerStyle),

@@ -8,95 +8,155 @@ import '../l10n/l10n.dart';
 import '../layout/breakpoints.dart';
 import '../router/app_routes.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_radius.dart';
+import '../theme/app_spacing.dart';
+import '../theme/theme_context.dart';
 import 'brovial_logo.dart';
 
-/// Black footer: logo, Brovial GmbH contact details, copyright, CHECK24 badge.
+/// Dark footer (same in both modes): brand and Brovial GmbH contact details,
+/// page links, legal links with the CHECK24 badge, then copyright and the
+/// developer credit.
 class AppFooter extends StatelessWidget {
   const AppFooter({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final small = Theme.of(context).textTheme.bodySmall;
-    final muted = small?.copyWith(color: BrovialColors.onDarkMuted);
-    final light = small?.copyWith(color: BrovialColors.white);
+    final p = context.palette;
+    final text = context.textStyles;
+    final muted = text.bodyMedium?.copyWith(color: p.onInkMuted, height: 1.6);
+
+    final brand = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const BrovialLogo(size: 18),
+        Gap.h16,
+        Column(
+          key: const ValueKey('footer-contact'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(CompanyInfo.name, style: text.titleSmall?.copyWith(color: p.onInk)),
+            Gap.h4,
+            Text(CompanyInfo.address, style: muted),
+            Text('${l10n.contactPhone}: ${CompanyInfo.phone}', style: muted),
+            Text('${l10n.contactEmail}: ${CompanyInfo.email}', style: muted),
+          ],
+        ),
+      ],
+    );
+
+    final explore = _LinkColumn(
+      title: l10n.footerExplore,
+      links: [
+        _FooterLink(id: 'footer-services', label: l10n.navServices, path: AppRoutes.services),
+        _FooterLink(id: 'footer-references', label: l10n.navReferences, path: AppRoutes.references),
+        _FooterLink(id: 'footer-contact-link', label: l10n.navContact, path: AppRoutes.contact),
+      ],
+    );
+
+    // Legal links and the badge stay together on one row.
+    final legal = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _LinkColumn(
+          key: const ValueKey('footer-legal'),
+          title: l10n.footerLegal,
+          links: [
+            _FooterLink(id: 'footer-imprint', label: l10n.footerImprint, path: AppRoutes.imprint),
+            _FooterLink(id: 'footer-privacy', label: l10n.footerPrivacy, path: AppRoutes.privacy),
+            _FooterLink(id: 'footer-terms', label: l10n.footerTerms, path: AppRoutes.terms),
+          ],
+        ),
+        Gap.w24,
+        const Check24Badge(),
+      ],
+    );
+
+    final bottom = Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: AppSpacing.s24,
+      runSpacing: AppSpacing.s8,
+      children: [
+        Text(l10n.footerText(DateTime.now().year.toString()), style: text.bodySmall?.copyWith(color: p.onInkMuted)),
+        const _DeveloperCredit(),
+      ],
+    );
 
     return ColoredBox(
-      color: BrovialColors.black,
+      color: p.ink,
       child: ContentWidth(
-        verticalPadding: 32,
-        // Full content width: logo + contact start at the left edge, legal
-        // links + CHECK24 badge end at the right edge (as on www.brovial.de).
-        child: SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 24,
-            runSpacing: 20,
-            children: [
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 20,
-                runSpacing: 12,
-                children: [
-                  const BrovialLogo(size: 18),
-                  Column(
-                    key: const ValueKey('footer-contact'),
+        verticalPadding: AppSpacing.s48,
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final wide = c.maxWidth >= 900;
+            final top = wide
+                ? Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(CompanyInfo.name, style: light?.copyWith(fontWeight: FontWeight.w700)),
-                      Text(CompanyInfo.address, style: muted),
-                      Text('${l10n.contactPhone}: ${CompanyInfo.phone}', style: muted),
-                      Text('${l10n.contactEmail}: ${CompanyInfo.email}', style: muted),
+                      Expanded(flex: 5, child: Align(alignment: Alignment.topLeft, child: brand)),
+                      Expanded(flex: 3, child: explore),
+                      legal,
                     ],
-                  ),
-                ],
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextButton(
-                    onPressed: () => context.go(AppRoutes.contact),
-                    style: TextButton.styleFrom(foregroundColor: BrovialColors.yellow, padding: EdgeInsets.zero, minimumSize: const Size(0, 36)),
-                    child: Text(l10n.contactTitle),
-                  ),
-                  Text(l10n.footerText(DateTime.now().year.toString()), style: muted),
-                  const SizedBox(height: 6),
-                  const _DeveloperCredit(),
-                ],
-              ),
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 24,
-                runSpacing: 12,
-                children: [
-                  Column(
-                    key: const ValueKey('footer-legal'),
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+                  )
+                : Wrap(
+                    spacing: AppSpacing.s48,
+                    runSpacing: AppSpacing.s32,
                     children: [
-                      _LegalLink(id: 'footer-imprint', label: l10n.footerImprint, path: AppRoutes.imprint),
-                      _LegalLink(id: 'footer-privacy', label: l10n.footerPrivacy, path: AppRoutes.privacy),
-                      _LegalLink(id: 'footer-terms', label: l10n.footerTerms, path: AppRoutes.terms),
+                      SizedBox(width: double.infinity, child: brand),
+                      explore,
+                      FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: legal),
                     ],
-                  ),
-                  const Check24Badge(),
-                ],
-              ),
-            ],
-          ),
+                  );
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                top,
+                Gap.h32,
+                Divider(height: 1, color: p.onInk.withValues(alpha: 0.14)),
+                Gap.h24,
+                bottom,
+              ],
+            );
+          },
         ),
       ),
     );
   }
 }
 
-/// Underlined footer link to a legal page in the app.
-class _LegalLink extends StatelessWidget {
-  const _LegalLink({required this.id, required this.label, required this.path});
+class _LinkColumn extends StatelessWidget {
+  const _LinkColumn({super.key, required this.title, required this.links});
+
+  final String title;
+  final List<Widget> links;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title.toUpperCase(),
+            style: context.textStyles.labelMedium?.copyWith(color: p.onInkMuted, letterSpacing: 1.2, fontWeight: FontWeight.w700),
+          ),
+        ),
+        Gap.h4,
+        ...links,
+      ],
+    );
+  }
+}
+
+/// Footer link to a page in the app; 48 px high so it is easy to tap.
+class _FooterLink extends StatelessWidget {
+  const _FooterLink({required this.id, required this.label, required this.path});
 
   final String id;
   final String label;
@@ -104,19 +164,27 @@ class _LegalLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: BrovialColors.white,
-          decoration: TextDecoration.underline,
-          decorationColor: BrovialColors.white,
-        );
+    final p = context.palette;
     return Semantics(
       link: true,
       child: InkWell(
         key: ValueKey(id),
         onTap: () => context.go(path),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
-          child: Text(label, style: style),
+        borderRadius: AppRadius.smAll,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            widthFactor: 1,
+            child: Text(
+              label,
+              style: context.textStyles.bodyMedium?.copyWith(
+                color: p.onInk,
+                decoration: TextDecoration.underline,
+                decorationColor: p.onInk.withValues(alpha: 0.4),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -130,11 +198,11 @@ class _DeveloperCredit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final small = Theme.of(context).textTheme.bodySmall;
+    final small = context.textStyles.bodySmall;
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('${l10n.footerDevelopedBy} ', style: small?.copyWith(color: BrovialColors.onDarkMuted)),
+        Text('${l10n.footerDevelopedBy} ', style: small?.copyWith(color: context.palette.onInkMuted)),
         Semantics(
           link: true,
           label: l10n.footerDeveloperLink,
@@ -142,8 +210,9 @@ class _DeveloperCredit extends StatelessWidget {
           child: InkWell(
             key: const ValueKey('footer-developer'),
             onTap: () => context.read<ExternalLinks>().open(Uri.parse(CompanyInfo.developerUrl)),
+            borderRadius: AppRadius.smAll,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s8),
               child: Text(
                 CompanyInfo.developerName,
                 style: small?.copyWith(
@@ -178,10 +247,10 @@ class Check24Badge extends StatelessWidget {
         excludeSemantics: true,
         child: InkWell(
           key: const ValueKey('footer-check24'),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: AppRadius.smAll,
           onTap: () => context.read<ExternalLinks>().open(CompanyInfo.check24Uri),
           child: Padding(
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(AppSpacing.s4),
             child: Image.asset(CompanyInfo.check24BadgeAsset, height: height, filterQuality: FilterQuality.medium),
           ),
         ),

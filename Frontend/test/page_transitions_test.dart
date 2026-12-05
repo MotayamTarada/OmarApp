@@ -2,6 +2,7 @@ import 'package:brovial/core/l10n/app_localizations.dart';
 import 'package:brovial/core/router/deferred_page.dart';
 import 'package:brovial/core/theme/app_theme.dart';
 import 'package:brovial/core/theme/page_transitions.dart';
+import 'package:brovial/core/widgets/skeleton_loader.dart';
 import 'package:brovial/features/catalog/services_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -68,14 +69,14 @@ void main() {
       expect(group.isLoaded, isTrue);
     });
 
-    testWidgets('spinner while loading, then the page; retry after an error', (tester) async {
+    testWidgets('skeleton while loading, then the page; retry after an error', (tester) async {
       var fail = true;
       final group = DeferredLibrary(() async {
         await Future<void>.delayed(const Duration(milliseconds: 100));
         if (fail) throw StateError('offline');
       });
       await pumpLocalized(tester, DeferredPage(library: group, builder: (_) => const Text('Seite geladen')));
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SkeletonLoader), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Die Seite konnte nicht geladen werden.'), findsOneWidget);
@@ -83,7 +84,7 @@ void main() {
       fail = false;
       await tester.tap(find.text('Erneut versuchen'));
       await tester.pump();
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(SkeletonLoader), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Seite geladen'), findsOneWidget);
     });

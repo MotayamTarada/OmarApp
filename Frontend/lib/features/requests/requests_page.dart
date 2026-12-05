@@ -7,7 +7,7 @@ import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/service_request.dart';
@@ -80,7 +80,7 @@ class _RequestsPageState extends State<RequestsPage> {
             const SizedBox(height: 12),
           ],
           if (_error != null)
-            Text(describeError(l10n, _error!), style: const TextStyle(color: BrovialColors.error)),
+            Text(describeError(l10n, _error!), style: TextStyle(color: context.palette.error)),
           if (_hasMore)
             Center(
               child: OutlinedButton(
@@ -120,7 +120,7 @@ class _RequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodySmall?.copyWith(color: context.palette.textMuted);
     return Card(
       child: InkWell(
         onTap: () => context.go('${AppRoutes.requests}/${item.id}'),
@@ -132,7 +132,7 @@ class _RequestCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: Text(item.number, style: muted)),
-                  StatusChip(status: item.status),
+                  RequestStatusChip(status: item.status),
                 ],
               ),
               const SizedBox(height: 6),
@@ -140,7 +140,7 @@ class _RequestCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 item.services.map((s) => s.name).join(' · '),
-                style: text.bodyMedium?.copyWith(color: BrovialColors.grey700),
+                style: text.bodyMedium?.copyWith(color: context.palette.textMuted),
               ),
               const SizedBox(height: 8),
               Wrap(

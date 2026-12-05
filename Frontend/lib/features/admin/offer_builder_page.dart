@@ -6,7 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/money.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../models/admin.dart';
 import '../../models/form_answer.dart' show formatApiDate;
@@ -279,7 +279,7 @@ class _OfferEditorState extends State<_OfferEditor> {
           ],
           if (_errors['items'] != null || _errors['total'] != null) ...[
             const SizedBox(height: 8),
-            Text(_errors['items'] ?? _errors['total']!, style: const TextStyle(color: BrovialColors.error)),
+            Text(_errors['items'] ?? _errors['total']!, style: TextStyle(color: context.palette.error)),
           ],
           const SizedBox(height: 8),
           for (var i = 0; i < _items.length; i++) ...[
@@ -347,7 +347,7 @@ class _OfferEditorState extends State<_OfferEditor> {
                     const SizedBox(height: 16),
                     TotalsView(totals: totals),
                     const SizedBox(height: 8),
-                    Text(l10n.builderPreviewHint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: BrovialColors.grey700)),
+                    Text(l10n.builderPreviewHint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.textMuted)),
                   ],
                 );
               },

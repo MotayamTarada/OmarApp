@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/formatting.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/theme_context.dart';
 
 /// Tap-to-pick date field (German calendar), with an optional clear button.
 class DateField extends StatelessWidget {
@@ -77,7 +77,7 @@ class DateField extends StatelessWidget {
           child: Text(
             text,
             style: TextStyle(
-              color: value == null ? BrovialColors.grey700 : BrovialColors.black,
+              color: value == null ? context.palette.textMuted : context.palette.text,
             ),
           ),
         ),

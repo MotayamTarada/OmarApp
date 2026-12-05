@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/app_routes.dart';
+import '../../core/widgets/brovial_button.dart';
 import '../../models/user.dart';
 import '../../providers/auth_provider.dart';
 import '../request_form/guest_request_session.dart';
@@ -145,7 +146,7 @@ class _RegisterPageState extends State<RegisterPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_error != null) ...[InfoBanner(message: _error!, icon: Icons.error_outline, isError: true), gap],
+              if (_error != null) ...[InfoBanner(message: _error!, icon: Icons.error_outline_rounded, isError: true), gap],
               pair(
                 field('first_name', l10n.fieldFirstName, validator: v.required, autofill: const [AutofillHints.givenName], caps: TextCapitalization.words),
                 field('last_name', l10n.fieldLastName, validator: v.required, autofill: const [AutofillHints.familyName], caps: TextCapitalization.words),
@@ -169,10 +170,7 @@ class _RegisterPageState extends State<RegisterPage> {
               // form, profile), not at sign-up.
               field('phone', l10n.fieldPhone, keyboard: TextInputType.phone, autofill: const [AutofillHints.telephoneNumber]),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5)) : Text(l10n.registerButton),
-              ),
+              BrovialButton(label: l10n.registerButton, loading: _busy, expand: true, onPressed: _submit),
               const SizedBox(height: 16),
               Wrap(
                 alignment: WrapAlignment.center,

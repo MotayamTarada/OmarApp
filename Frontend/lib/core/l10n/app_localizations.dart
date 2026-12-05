@@ -4147,6 +4147,126 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Dieser Text liegt nur auf Englisch vor.'**
   String get legalOnlyEnglish;
+
+  /// Screen reader text of the skeleton placeholders
+  ///
+  /// In de, this message translates to:
+  /// **'Wird geladen …'**
+  String get loadingLabel;
+
+  /// Account page: light/dark switch title
+  ///
+  /// In de, this message translates to:
+  /// **'Darstellung'**
+  String get accountAppearance;
+
+  /// No description provided for @accountAppearanceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Hell, dunkel oder wie auf Ihrem Gerät eingestellt.'**
+  String get accountAppearanceHint;
+
+  /// Theme option: follow the device setting
+  ///
+  /// In de, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In de, this message translates to:
+  /// **'Hell'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In de, this message translates to:
+  /// **'Dunkel'**
+  String get themeDark;
+
+  /// No description provided for @homeStepsSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'In drei Schritten von der Idee zum Termin.'**
+  String get homeStepsSubtitle;
+
+  /// No description provided for @homeTrustEyebrow.
+  ///
+  /// In de, this message translates to:
+  /// **'Darauf können Sie sich verlassen'**
+  String get homeTrustEyebrow;
+
+  /// No description provided for @homeTrustTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Klar geregelt, von Anfang an'**
+  String get homeTrustTitle;
+
+  /// No description provided for @homeTrust1Title.
+  ///
+  /// In de, this message translates to:
+  /// **'Angebot vor Arbeitsbeginn'**
+  String get homeTrust1Title;
+
+  /// No description provided for @homeTrust1Text.
+  ///
+  /// In de, this message translates to:
+  /// **'Sie erhalten ein individuelles, schriftliches Angebot und entscheiden in Ruhe, bevor gearbeitet wird.'**
+  String get homeTrust1Text;
+
+  /// No description provided for @homeTrust2Title.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Ansprechpartner'**
+  String get homeTrust2Title;
+
+  /// No description provided for @homeTrust2Text.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir koordinieren alle Gewerke Ihres Projekts. Sie müssen niemanden einzeln beauftragen.'**
+  String get homeTrust2Text;
+
+  /// No description provided for @homeTrust3Title.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles im Blick'**
+  String get homeTrust3Title;
+
+  /// No description provided for @homeTrust3Text.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfragen, Angebote, Termine, Nachrichten und Rechnungen finden Sie gesammelt in der App.'**
+  String get homeTrust3Text;
+
+  /// No description provided for @homeTrust4Title.
+  ///
+  /// In de, this message translates to:
+  /// **'Datensparsam'**
+  String get homeTrust4Title;
+
+  /// No description provided for @homeTrust4Text.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos speichern wir ohne Standortdaten, und die App fragt nie nach Ihrem Standort.'**
+  String get homeTrust4Text;
+
+  /// No description provided for @serviceCardAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt anfragen'**
+  String get serviceCardAction;
+
+  /// No description provided for @footerExplore.
+  ///
+  /// In de, this message translates to:
+  /// **'Entdecken'**
+  String get footerExplore;
+
+  /// No description provided for @footerLegal.
+  ///
+  /// In de, this message translates to:
+  /// **'Rechtliches'**
+  String get footerLegal;
 }
 
 class _AppLocalizationsDelegate

@@ -9,6 +9,7 @@ import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/admin_calendar.dart';
 import '../../models/appointment.dart';
@@ -221,7 +222,7 @@ class _AdminCalendarPageState extends State<AdminCalendarPage> {
           const SizedBox(height: 12),
           filters,
           const SizedBox(height: 8),
-          Text(l10n.calendarLegend, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: BrovialColors.grey700)),
+          Text(l10n.calendarLegend, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.textMuted)),
           const SizedBox(height: 4),
           SizedBox(height: 4, child: _loading ? const LinearProgressIndicator() : null),
           const SizedBox(height: 8),
@@ -235,15 +236,18 @@ class _AdminCalendarPageState extends State<AdminCalendarPage> {
 // ---------------------------------------------------------------- styling
 
 class _AppointmentStyle {
-  const _AppointmentStyle(this.background, this.foreground, this.border, {this.strike = false});
+  _AppointmentStyle(this.background, this.foreground, this.border, {this.strike = false});
 
-  factory _AppointmentStyle.of(AdminAppointment a) {
-    final color = a.employeeColor ?? BrovialColors.grey700;
+  /// Confirmed: filled in the employee color. Requested: outlined (still
+  /// open). Done: muted. Cancelled: muted and struck through.
+  factory _AppointmentStyle.of(BuildContext context, AdminAppointment a) {
+    final p = context.palette;
+    final color = a.employeeColor ?? p.textMuted;
     return switch (a.status) {
       AppointmentStatus.bestaetigt => _AppointmentStyle(color, _onColor(color), color),
-      AppointmentStatus.angefragt => _AppointmentStyle(BrovialColors.white, BrovialColors.black, a.employeeColor ?? BrovialColors.black),
-      AppointmentStatus.erledigt => const _AppointmentStyle(BrovialColors.grey200, BrovialColors.grey700, BrovialColors.grey200),
-      _ => const _AppointmentStyle(BrovialColors.grey100, BrovialColors.grey700, BrovialColors.grey200, strike: true),
+      AppointmentStatus.angefragt => _AppointmentStyle(p.surfaceRaised, p.text, a.employeeColor ?? p.text),
+      AppointmentStatus.erledigt => _AppointmentStyle(p.surfaceMuted, p.textMuted, p.border),
+      _ => _AppointmentStyle(p.surfaceSubtle, p.textMuted, p.border, strike: true),
     };
   }
 
@@ -285,7 +289,7 @@ class _ColorDot extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: BrovialColors.grey500)),
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle, border: Border.all(color: context.palette.textSubtle)),
       );
 }
 
@@ -317,8 +321,8 @@ class _MonthView extends StatelessWidget {
         key: ValueKey('month-day-${formatApiDateTime(day).substring(0, 10)}'),
         constraints: const BoxConstraints(minHeight: 112),
         decoration: BoxDecoration(
-          color: isToday ? BrovialColors.yellowLight : (inMonth ? BrovialColors.white : BrovialColors.grey50),
-          border: Border.all(color: BrovialColors.grey200, width: 0.5),
+          color: isToday ? context.palette.accentSoft : (inMonth ? context.palette.surfaceRaised : context.palette.surfaceSubtle),
+          border: Border.all(color: context.palette.border, width: 0.5),
         ),
         padding: const EdgeInsets.all(4),
         child: Column(
@@ -338,7 +342,7 @@ class _MonthView extends StatelessWidget {
                       '${day.day}',
                       style: text.labelLarge?.copyWith(
                         fontWeight: isToday ? FontWeight.w800 : FontWeight.w600,
-                        color: inMonth ? BrovialColors.black : BrovialColors.grey500,
+                        color: inMonth ? context.palette.text : context.palette.textSubtle,
                       ),
                     ),
                   ),
@@ -393,7 +397,7 @@ class _AppointmentChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = appointment;
-    final style = _AppointmentStyle.of(a);
+    final style = _AppointmentStyle.of(context, a);
     return Semantics(
       button: true,
       label: _semanticLabel(context.l10n, a),
@@ -493,13 +497,13 @@ class _WeekView extends StatelessWidget {
             key: ValueKey('week-day-${formatApiDateTime(day).substring(0, 10)}'),
             height: height,
             decoration: BoxDecoration(
-              color: _sameDay(day, now) ? BrovialColors.yellowLight.withValues(alpha: 0.5) : null,
-              border: const Border(left: BorderSide(color: BrovialColors.grey200)),
+              color: _sameDay(day, now) ? context.palette.accentSoft.withValues(alpha: 0.5) : null,
+              border: Border(left: BorderSide(color: context.palette.border)),
             ),
             child: Stack(
               children: [
                 for (var h = 0; h <= hours; h++)
-                  Positioned(top: h * _hourHeight, left: 0, right: 0, child: const Divider(height: 1, color: BrovialColors.grey100)),
+                  Positioned(top: h * _hourHeight, left: 0, right: 0, child: Divider(height: 1, color: context.palette.surfaceMuted)),
                 for (final a in items)
                   () {
                     final lane = lanes[a.id]!;
@@ -559,7 +563,7 @@ class _WeekView extends StatelessWidget {
                       top: h * _hourHeight + 2,
                       left: 0,
                       right: 6,
-                      child: Text('${(firstHour + h).toString().padLeft(2, '0')}:00', textAlign: TextAlign.right, style: text.labelSmall?.copyWith(color: BrovialColors.grey700)),
+                      child: Text('${(firstHour + h).toString().padLeft(2, '0')}:00', textAlign: TextAlign.right, style: text.labelSmall?.copyWith(color: context.palette.textMuted)),
                     ),
                 ],
               ),
@@ -569,7 +573,7 @@ class _WeekView extends StatelessWidget {
         ),
         if (appointments.isEmpty) ...[
           const SizedBox(height: 12),
-          Text(l10n.calendarEmpty, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: BrovialColors.grey700)),
+          Text(l10n.calendarEmpty, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: context.palette.textMuted)),
         ],
       ],
     );
@@ -584,7 +588,7 @@ class _AppointmentBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = appointment;
-    final style = _AppointmentStyle.of(a);
+    final style = _AppointmentStyle.of(context, a);
     final small = Theme.of(context).textTheme.labelSmall;
     return Semantics(
       button: true,
@@ -633,7 +637,7 @@ class _AgendaView extends StatelessWidget {
     if (appointments.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Text(l10n.calendarEmpty, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: BrovialColors.grey700)),
+        child: Text(l10n.calendarEmpty, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: context.palette.textMuted)),
       );
     }
     final now = today();
@@ -672,7 +676,7 @@ class _AgendaTile extends StatelessWidget {
     final l10n = context.l10n;
     final a = appointment;
     final text = Theme.of(context).textTheme;
-    final style = _AppointmentStyle.of(a);
+    final style = _AppointmentStyle.of(context, a);
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
@@ -683,7 +687,7 @@ class _AgendaTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 6, color: a.employeeColor ?? BrovialColors.grey500),
+              Container(width: 6, color: a.employeeColor ?? context.palette.textSubtle),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(12),
@@ -705,7 +709,7 @@ class _AgendaTile extends StatelessWidget {
                       Text([a.customerName ?? a.title, if (a.city != null) a.city!].join(' · '), style: text.bodyMedium),
                       Text(
                         [a.employeeName ?? l10n.calendarUnassigned, if (a.requestNumber != null) a.requestNumber!].join(' · '),
-                        style: text.bodySmall?.copyWith(color: BrovialColors.grey700),
+                        style: text.bodySmall?.copyWith(color: context.palette.textMuted),
                       ),
                     ],
                   ),

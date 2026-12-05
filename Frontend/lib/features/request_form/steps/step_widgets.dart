@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/theme_context.dart';
 
 /// Heading of a form step with an optional hint and error line.
 class StepTitle extends StatelessWidget {
@@ -19,7 +19,7 @@ class StepTitle extends StatelessWidget {
         Semantics(header: true, child: Text(title, style: text.headlineSmall)),
         if (hint != null) ...[
           const SizedBox(height: 6),
-          Text(hint!, style: text.bodyMedium?.copyWith(color: BrovialColors.grey700)),
+          Text(hint!, style: text.bodyMedium?.copyWith(color: context.palette.textMuted)),
         ],
         if (errorText != null) ...[
           const SizedBox(height: 8),
@@ -28,7 +28,7 @@ class StepTitle extends StatelessWidget {
             child: Text(
               errorText!,
               style: text.bodyMedium?.copyWith(
-                color: BrovialColors.error,
+                color: context.palette.error,
                 fontWeight: FontWeight.w600,
               ),
             ),

@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/status_views.dart';
 import '../../../models/service.dart';
 import '../../../providers/catalog_provider.dart';
@@ -90,13 +90,13 @@ class _SelectableServiceTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return MergeSemantics(
       child: Material(
-        color: selected ? BrovialColors.yellowLight : BrovialColors.white,
+        color: selected ? context.palette.accentSoft : context.palette.surfaceRaised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
             color: errorText != null
-                ? BrovialColors.error
-                : (selected ? BrovialColors.black : BrovialColors.grey200),
+                ? context.palette.error
+                : (selected ? context.palette.text : context.palette.border),
             width: selected || errorText != null ? 2 : 1,
           ),
         ),
@@ -119,12 +119,12 @@ class _SelectableServiceTile extends StatelessWidget {
                           service.shortDescription!,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: text.bodySmall?.copyWith(color: BrovialColors.grey700),
+                          style: text.bodySmall?.copyWith(color: context.palette.textMuted),
                         ),
                       if (errorText != null)
                         Text(
                           errorText!,
-                          style: text.bodySmall?.copyWith(color: BrovialColors.error),
+                          style: text.bodySmall?.copyWith(color: context.palette.error),
                         ),
                     ],
                   ),

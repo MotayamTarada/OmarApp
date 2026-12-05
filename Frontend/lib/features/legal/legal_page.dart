@@ -5,6 +5,7 @@ import '../../core/external_links.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/app_footer.dart';
 import 'legal_texts.dart';
 
@@ -78,14 +79,14 @@ class _LanguageNote extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: BrovialColors.yellowLight,
+        color: context.palette.accentSoft,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
-          const Icon(Icons.translate, size: 20, color: BrovialColors.black),
+          Icon(Icons.translate_rounded, size: 20, color: context.palette.onAccentSoft),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium)),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.onAccentSoft))),
         ],
       ),
     );
@@ -100,7 +101,7 @@ class _LegalBlockView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final body = text.bodyLarge?.copyWith(height: 1.55, color: BrovialColors.graphite);
+    final body = text.bodyLarge?.copyWith(height: 1.6, color: context.palette.text);
 
     switch (block.kind) {
       case LegalBlockKind.title:
@@ -174,11 +175,10 @@ class _LegalBlockView extends StatelessWidget {
               child: Text(
                 block.text,
                 style: body?.copyWith(
-                  color: BrovialColors.black,
+                  color: context.palette.text,
                   fontWeight: FontWeight.w600,
                   decoration: TextDecoration.underline,
-                  decorationColor: BrovialColors.yellow,
-                  decorationThickness: 2,
+                  decorationColor: context.palette.text,
                 ),
               ),
             ),

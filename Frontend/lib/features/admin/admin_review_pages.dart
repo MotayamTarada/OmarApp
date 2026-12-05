@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/review.dart';
 import '../../services/admin_api.dart';
@@ -30,7 +31,7 @@ class AdminReviewsPage extends StatelessWidget {
         load: () => api.reviews(rating: rating),
         builder: (context, data, _) {
           final text = Theme.of(context).textTheme;
-          final muted = text.bodySmall?.copyWith(color: BrovialColors.grey700);
+          final muted = text.bodySmall?.copyWith(color: context.palette.textMuted);
           final s = data.summary;
           final max = s.distribution.values.fold<int>(1, (a, b) => b > a ? b : a);
           return AdminBody(
@@ -72,7 +73,7 @@ class AdminReviewsPage extends StatelessWidget {
                                         value: s.distribution[stars]! / max,
                                         minHeight: 10,
                                         color: BrovialColors.yellow,
-                                        backgroundColor: BrovialColors.grey100,
+                                        backgroundColor: context.palette.surfaceMuted,
                                       ),
                                     ),
                                   ),

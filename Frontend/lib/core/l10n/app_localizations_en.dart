@@ -2480,4 +2480,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get legalOnlyEnglish => 'This text is only available in English.';
+
+  @override
+  String get loadingLabel => 'Loading …';
+
+  @override
+  String get accountAppearance => 'Appearance';
+
+  @override
+  String get accountAppearanceHint => 'Light, dark or as set on your device.';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get homeStepsSubtitle => 'Three steps from idea to appointment.';
+
+  @override
+  String get homeTrustEyebrow => 'What you can rely on';
+
+  @override
+  String get homeTrustTitle => 'Clear from the start';
+
+  @override
+  String get homeTrust1Title => 'Offer before any work';
+
+  @override
+  String get homeTrust1Text =>
+      'You receive an individual written offer and decide in your own time before any work starts.';
+
+  @override
+  String get homeTrust2Title => 'One point of contact';
+
+  @override
+  String get homeTrust2Text =>
+      'We coordinate every trade in your project. You don\'t have to hire anyone separately.';
+
+  @override
+  String get homeTrust3Title => 'Everything in view';
+
+  @override
+  String get homeTrust3Text =>
+      'Requests, offers, appointments, messages and invoices are all in one place in the app.';
+
+  @override
+  String get homeTrust4Title => 'Privacy first';
+
+  @override
+  String get homeTrust4Text =>
+      'We store photos without location data, and the app never asks for your location.';
+
+  @override
+  String get serviceCardAction => 'Request now';
+
+  @override
+  String get footerExplore => 'Explore';
+
+  @override
+  String get footerLegal => 'Legal';
 }

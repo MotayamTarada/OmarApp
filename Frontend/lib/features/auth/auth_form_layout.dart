@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../core/l10n/l10n.dart';
+import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/theme_context.dart';
+import '../../core/widgets/brovial_card.dart';
 import '../../core/widgets/info_banner.dart';
 
 export '../../core/widgets/info_banner.dart';
 
-/// Centered card layout shared by login and registration.
+/// Layout shared by login and registration: the form in a card; from 960 px
+/// a dark brand panel with the app's promises sits beside it.
 class AuthFormLayout extends StatelessWidget {
   const AuthFormLayout({
     super.key,
@@ -26,43 +33,101 @@ class AuthFormLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    final compact = MediaQuery.sizeOf(context).width < 600;
+    final text = context.textStyles;
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width < Breakpoints.medium;
+    // Large text: form only, so the panel's copy never runs out of room.
+    final split = width >= 960 && MediaQuery.textScalerOf(context).scale(1) <= 1.3;
+
+    final form = BrovialCard(
+      padding: EdgeInsets.all(compact ? AppSpacing.s24 : 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(header: true, child: Text(title, style: text.headlineSmall)),
+          Gap.h8,
+          Text(subtitle, style: text.bodyMedium?.copyWith(color: context.palette.textMuted, height: 1.5)),
+          if (notice != null) ...[
+            Gap.h16,
+            InfoBanner(message: notice!, icon: Icons.lock_outline_rounded),
+          ],
+          Gap.h24,
+          child,
+        ],
+      ),
+    );
+
     return ColoredBox(
-      color: BrovialColors.grey50,
+      color: context.palette.surfaceSubtle,
       child: Center(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(
-            horizontal: compact ? 16 : 24,
-            vertical: compact ? 24 : 48,
+            horizontal: compact ? AppSpacing.s16 : AppSpacing.s24,
+            vertical: compact ? AppSpacing.s24 : AppSpacing.s48,
           ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Card(
-              semanticContainer: false,
-              child: Padding(
-                padding: EdgeInsets.all(compact ? 20 : 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(title, style: text.headlineSmall),
-                    const SizedBox(height: 6),
-                    Text(
-                      subtitle,
-                      style: text.bodyMedium?.copyWith(color: BrovialColors.grey700),
-                    ),
-                    if (notice != null) ...[
-                      const SizedBox(height: 16),
-                      InfoBanner(message: notice!, icon: Icons.lock_outline),
-                    ],
-                    const SizedBox(height: 24),
-                    child,
-                  ],
-                ),
-              ),
-            ),
-          ),
+          child: split
+              ? ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: maxWidth + 440),
+                  child: LayoutBuilder(
+                    builder: (context, c) {
+                      final panelWidth = c.maxWidth - maxWidth - AppSpacing.s24;
+                      // The form decides the height; the panel fills it.
+                      return Stack(
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(width: panelWidth + AppSpacing.s24),
+                              SizedBox(width: maxWidth, child: form),
+                            ],
+                          ),
+                          Positioned(left: 0, top: 0, bottom: 0, width: panelWidth, child: const _BrandPanel()),
+                        ],
+                      );
+                    },
+                  ),
+                )
+              : ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: form),
         ),
+      ),
+    );
+  }
+}
+
+/// Dark panel next to the form on wide screens: tagline and three promises.
+class _BrandPanel extends StatelessWidget {
+  const _BrandPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final text = context.textStyles;
+    return Container(
+      padding: const EdgeInsets.all(40),
+      decoration: BoxDecoration(color: p.ink, borderRadius: AppRadius.lgAll),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // No second logo: the app bar right above already shows it.
+          Text(
+            l10n.homeHeroEyebrow.toUpperCase(),
+            style: text.labelLarge?.copyWith(color: BrovialColors.yellow, letterSpacing: 1.6, fontWeight: FontWeight.w700),
+          ),
+          const Spacer(),
+          Text(l10n.appTagline, style: text.headlineMedium?.copyWith(color: p.onInk)),
+          Gap.h24,
+          for (final bullet in [l10n.homeHeroBullet1, l10n.homeHeroBullet2, l10n.homeHeroBullet3]) ...[
+            Row(
+              children: [
+                const Icon(Icons.check_circle_rounded, color: BrovialColors.yellow, size: 20),
+                Gap.w12,
+                Expanded(child: Text(bullet, style: text.bodyLarge?.copyWith(color: p.onInkMuted))),
+              ],
+            ),
+            Gap.h12,
+          ],
+        ],
       ),
     );
   }
@@ -119,7 +184,7 @@ class _PasswordFieldState extends State<PasswordField> {
         helperText: widget.helperText,
         suffixIcon: IconButton(
           tooltip: _obscure ? widget.showLabel : widget.hideLabel,
-          icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+          icon: Icon(_obscure ? Icons.visibility_rounded : Icons.visibility_off_rounded),
           onPressed: () => setState(() => _obscure = !_obscure),
         ),
       ),

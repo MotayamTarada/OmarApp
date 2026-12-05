@@ -6,6 +6,7 @@ import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/admin.dart';
 import '../../models/admin_catalog.dart';
@@ -63,7 +64,7 @@ class _AdminMessagesPageState extends State<AdminMessagesPage> {
                       onSelected: (_) => setState(() => _unreadOnly = true),
                     ),
                     const SizedBox(width: 8),
-                    Text(l10n.inboxUnreadTotal(data.unreadTotal), key: const ValueKey('inbox-total'), style: text.bodyMedium?.copyWith(color: BrovialColors.grey700)),
+                    Text(l10n.inboxUnreadTotal(data.unreadTotal), key: const ValueKey('inbox-total'), style: text.bodyMedium?.copyWith(color: context.palette.textMuted)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -78,8 +79,8 @@ class _AdminMessagesPageState extends State<AdminMessagesPage> {
                             key: ValueKey('conversation-${c.requestId}'),
                             minTileHeight: 72,
                             leading: CircleAvatar(
-                              backgroundColor: c.unread > 0 ? BrovialColors.yellow : BrovialColors.grey100,
-                              foregroundColor: BrovialColors.black,
+                              backgroundColor: c.unread > 0 ? BrovialColors.yellow : context.palette.surfaceMuted,
+                              foregroundColor: c.unread > 0 ? BrovialColors.black : context.palette.text,
                               child: const Icon(Icons.chat_bubble_outline, size: 20),
                             ),
                             title: Text(
@@ -95,7 +96,7 @@ class _AdminMessagesPageState extends State<AdminMessagesPage> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text(_when(c.lastMessageAt), style: text.labelSmall?.copyWith(color: BrovialColors.grey700)),
+                                Text(_when(c.lastMessageAt), style: text.labelSmall?.copyWith(color: context.palette.textMuted)),
                                 if (c.unread > 0) ...[
                                   const SizedBox(height: 4),
                                   Badge(
@@ -146,7 +147,7 @@ class AdminChatPage extends StatelessWidget {
         return AdminScaffold(
           section: AdminSection.messages,
           title: l10n.adminChatTitle(r.number),
-          actions: [StatusChip(status: r.summary.status)],
+          actions: [RequestStatusChip(status: r.summary.status)],
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -158,7 +159,7 @@ class AdminChatPage extends StatelessWidget {
                   children: [
                     Text(
                       [detail.customer?.fullName, r.summary.title].whereType<String>().join(' · '),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: BrovialColors.grey700),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.textMuted),
                     ),
                     TextButton.icon(
                       key: const ValueKey('chat-open-request'),

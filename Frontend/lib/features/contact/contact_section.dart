@@ -7,7 +7,12 @@ import '../../core/external_links.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/app_footer.dart';
+import '../../core/widgets/brovial_card.dart';
+import '../../core/widgets/section_header.dart';
 
 /// „Kontaktieren Sie uns“: phone, location and email of Brovial GmbH.
 /// Each entry opens the phone app, the map or the mail app.
@@ -19,24 +24,22 @@ class ContactSection extends StatelessWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final entries = [
-      (const ValueKey('contact-phone'), Icons.call_outlined, l10n.contactPhone, CompanyInfo.phone, CompanyInfo.phoneUri),
-      (const ValueKey('contact-location'), Icons.location_on_outlined, l10n.contactLocation, CompanyInfo.address, CompanyInfo.mapsUri),
-      (const ValueKey('contact-email'), Icons.mail_outline_rounded, l10n.contactEmail, CompanyInfo.email, CompanyInfo.emailUri),
+      (const ValueKey('contact-phone'), Icons.call_rounded, l10n.contactPhone, CompanyInfo.phone, CompanyInfo.phoneUri),
+      (const ValueKey('contact-location'), Icons.location_on_rounded, l10n.contactLocation, CompanyInfo.address, CompanyInfo.mapsUri),
+      (const ValueKey('contact-email'), Icons.mail_rounded, l10n.contactEmail, CompanyInfo.email, CompanyInfo.emailUri),
     ];
 
     return ContentWidth(
       key: const ValueKey('contact-section'),
-      verticalPadding: 56,
+      verticalPadding: AppSpacing.section(Breakpoints.isCompact(context)),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 900;
           final intro = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.contactTitle, style: text.headlineMedium),
-              const SizedBox(height: 12),
-              Text(l10n.contactText, style: text.bodyLarge?.copyWith(color: BrovialColors.grey700)),
-              const SizedBox(height: 12),
+              SectionHeader(title: l10n.contactTitle, subtitle: l10n.contactText),
+              Gap.h16,
               Text(CompanyInfo.name, style: text.titleMedium),
             ],
           );
@@ -88,20 +91,18 @@ class _ContactTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    return Semantics(
+      link: true,
+      child: BrovialCard(
         onTap: () => _open(context),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
+        padding: AppSpacing.cardCompact,
+        child: Row(
             children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: BrovialColors.yellow,
-                foregroundColor: BrovialColors.black,
-                child: Icon(icon),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: const BoxDecoration(color: BrovialColors.yellow, borderRadius: AppRadius.mdAll),
+                child: Icon(icon, color: BrovialColors.black),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -110,14 +111,13 @@ class _ContactTile extends StatelessWidget {
                   children: [
                     Text(label, style: text.titleMedium),
                     const SizedBox(height: 2),
-                    Text(value, style: text.bodyLarge?.copyWith(color: BrovialColors.grey700)),
+                    Text(value, style: text.bodyLarge?.copyWith(color: context.palette.textMuted)),
                   ],
                 ),
               ),
-              const Icon(Icons.open_in_new_rounded, size: 20, color: BrovialColors.grey700),
+              Icon(Icons.open_in_new_rounded, size: 20, color: context.palette.textMuted),
             ],
           ),
-        ),
       ),
     );
   }

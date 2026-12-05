@@ -6,6 +6,10 @@ import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/brovial_logo.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/locale_provider.dart';
@@ -114,10 +118,30 @@ class _BarLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = _isActive(location, path);
-    return TextButton(
-      onPressed: () => context.go(path),
-      style: TextButton.styleFrom(foregroundColor: active ? BrovialColors.yellow : BrovialColors.white, padding: const EdgeInsets.symmetric(horizontal: 14)),
-      child: Text(label),
+    final p = context.palette;
+    return Semantics(
+      selected: active,
+      child: TextButton(
+        onPressed: () => context.go(path),
+        style: TextButton.styleFrom(
+          foregroundColor: active ? BrovialColors.yellow : p.onInk,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label),
+            const SizedBox(height: 4),
+            // Underline marks the current page (not only the color).
+            AnimatedContainer(
+              duration: AppMotion.of(context, AppMotion.fast),
+              height: 2,
+              width: active ? 20 : 0,
+              decoration: BoxDecoration(color: BrovialColors.yellow, borderRadius: BorderRadius.circular(1)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -132,12 +156,12 @@ class _AccountMenu extends StatelessWidget {
     final l10n = context.l10n;
     final customer = context.watch<AuthProvider>().isCustomer;
     final entries = <(String, IconData, String)>[
-      (AppRoutes.account, Icons.person_outline, l10n.navAccount),
+      (AppRoutes.account, Icons.person_rounded, l10n.navAccount),
       if (customer) ...[
-        (AppRoutes.offers, Icons.request_quote_outlined, l10n.navOffers),
-        (AppRoutes.appointments, Icons.event_outlined, l10n.navAppointments),
-        (AppRoutes.messages, Icons.chat_bubble_outline, l10n.navMessages),
-        (AppRoutes.invoices, Icons.receipt_long_outlined, l10n.navInvoices),
+        (AppRoutes.offers, Icons.request_quote_rounded, l10n.navOffers),
+        (AppRoutes.appointments, Icons.event_rounded, l10n.navAppointments),
+        (AppRoutes.messages, Icons.chat_bubble_rounded, l10n.navMessages),
+        (AppRoutes.invoices, Icons.receipt_long_rounded, l10n.navInvoices),
       ],
     ];
     return PopupMenuButton<String>(
@@ -187,67 +211,75 @@ class _NavDrawer extends StatelessWidget {
 
     Widget item(IconData icon, String label, String path) {
       final active = _isActive(location, path);
-      return ListTile(
-        leading: Icon(icon, color: BrovialColors.black),
-        title: Text(label, style: TextStyle(fontWeight: active ? FontWeight.w800 : FontWeight.w500)),
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: 2),
+        child: ListTile(
+        leading: Icon(icon, color: active ? context.palette.onAccentSoft : context.palette.text),
+        title: Text(label, style: TextStyle(fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
         selected: active,
-        selectedTileColor: BrovialColors.yellowLight,
-        selectedColor: BrovialColors.black,
+        selectedTileColor: context.palette.accentSoft,
+        selectedColor: context.palette.onAccentSoft,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
         minTileHeight: 52,
         onTap: () {
           Navigator.of(context).pop();
           context.go(path);
         },
+      ),
       );
     }
 
     return Drawer(
       child: ListView(
-        padding: EdgeInsets.zero,
+        padding: const EdgeInsets.only(bottom: AppSpacing.s16),
         children: [
           Container(
-            color: BrovialColors.black,
+            color: context.palette.ink,
             padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 24, 20, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const BrovialLogo(),
                 const SizedBox(height: 8),
-                Text(auth.user?.fullName ?? l10n.appTagline, style: const TextStyle(color: BrovialColors.onDarkMuted)),
+                Text(auth.user?.fullName ?? l10n.appTagline, style: TextStyle(color: context.palette.onInkMuted)),
               ],
             ),
           ),
           const SizedBox(height: 8),
-          item(Icons.home_outlined, l10n.navHome, AppRoutes.home),
-          item(Icons.handyman_outlined, l10n.navServices, AppRoutes.services),
-          item(Icons.photo_library_outlined, l10n.navReferences, AppRoutes.references),
-          item(Icons.contact_phone_outlined, l10n.navContact, AppRoutes.contact),
+          item(Icons.home_rounded, l10n.navHome, AppRoutes.home),
+          item(Icons.handyman_rounded, l10n.navServices, AppRoutes.services),
+          item(Icons.photo_library_rounded, l10n.navReferences, AppRoutes.references),
+          item(Icons.contact_phone_rounded, l10n.navContact, AppRoutes.contact),
           if (auth.isAuthenticated) ...[
             if (auth.isCustomer) ...[
-              item(Icons.add_circle_outline, l10n.homeCtaStartRequest, AppRoutes.newRequest),
-              item(Icons.assignment_outlined, l10n.navRequests, AppRoutes.requests),
-              item(Icons.request_quote_outlined, l10n.navOffers, AppRoutes.offers),
-              item(Icons.event_outlined, l10n.navAppointments, AppRoutes.appointments),
-              item(Icons.chat_bubble_outline, l10n.navMessages, AppRoutes.messages),
-              item(Icons.receipt_long_outlined, l10n.navInvoices, AppRoutes.invoices),
+              item(Icons.add_circle_rounded, l10n.homeCtaStartRequest, AppRoutes.newRequest),
+              item(Icons.assignment_rounded, l10n.navRequests, AppRoutes.requests),
+              item(Icons.request_quote_rounded, l10n.navOffers, AppRoutes.offers),
+              item(Icons.event_rounded, l10n.navAppointments, AppRoutes.appointments),
+              item(Icons.chat_bubble_rounded, l10n.navMessages, AppRoutes.messages),
+              item(Icons.receipt_long_rounded, l10n.navInvoices, AppRoutes.invoices),
             ],
-            item(Icons.notifications_none, l10n.navNotifications, AppRoutes.notifications),
-            item(Icons.person_outline, l10n.navAccount, AppRoutes.account),
-            if (auth.isAdmin) item(Icons.dashboard_outlined, l10n.navAdmin, AppRoutes.admin),
+            item(Icons.notifications_rounded, l10n.navNotifications, AppRoutes.notifications),
+            item(Icons.person_rounded, l10n.navAccount, AppRoutes.account),
+            if (auth.isAdmin) item(Icons.dashboard_rounded, l10n.navAdmin, AppRoutes.admin),
             const Divider(),
-            ListTile(
-              leading: const Icon(Icons.logout_rounded, color: BrovialColors.black),
-              title: Text(l10n.navLogout),
-              minTileHeight: 52,
-              onTap: () {
-                Navigator.of(context).pop();
-                logoutAndGoHome(context);
-              },
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
+              child: ListTile(
+                leading: Icon(Icons.logout_rounded, color: context.palette.text),
+                title: Text(l10n.navLogout),
+                shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
+                minTileHeight: 52,
+                onTap: () {
+                  Navigator.of(context).pop();
+                  logoutAndGoHome(context);
+                },
+              ),
             ),
           ] else ...[
             const Divider(),
             item(Icons.login_rounded, l10n.navLogin, AppRoutes.login),
-            item(Icons.person_add_alt_1_outlined, l10n.navRegister, AppRoutes.register),
+            item(Icons.person_add_alt_1_rounded, l10n.navRegister, AppRoutes.register),
           ],
         ],
       ),
@@ -305,7 +337,7 @@ class LanguageSwitch extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Phones: no globe, so bell, switch and menu fit next to the logo.
-            if (!compact) ...[const Icon(Icons.language, size: 20), const SizedBox(width: 4)],
+            if (!compact) ...[const Icon(Icons.language_rounded, size: 20), const SizedBox(width: 4)],
             Text(code.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w700)),
           ],
         ),

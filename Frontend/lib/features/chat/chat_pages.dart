@@ -9,6 +9,7 @@ import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/status_views.dart';
@@ -200,9 +201,9 @@ class _ChatThreadState extends State<ChatThread> {
             child: InfoBanner(key: const ValueKey('chat-error'), message: _error!, icon: Icons.error_outline, isError: true),
           ),
         DecoratedBox(
-          decoration: const BoxDecoration(
-            color: BrovialColors.white,
-            border: Border(top: BorderSide(color: BrovialColors.grey200)),
+          decoration: BoxDecoration(
+            color: context.palette.surfaceRaised,
+            border: Border(top: BorderSide(color: context.palette.border)),
           ),
           child: SafeArea(
             top: false,
@@ -259,7 +260,7 @@ class _Bubble extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 4),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: own ? BrovialColors.yellow : BrovialColors.grey100,
+            color: own ? BrovialColors.yellow : context.palette.surfaceMuted,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(16),
               topRight: const Radius.circular(16),
@@ -278,7 +279,7 @@ class _Bubble extends StatelessWidget {
                   '${formatDate(message.createdAt)} ${formatTime(message.createdAt)}',
                   if (own && message.isRead) context.l10n.chatRead,
                 ].join(' · '),
-                style: text.labelSmall?.copyWith(color: BrovialColors.grey700),
+                style: text.labelSmall?.copyWith(color: context.palette.textMuted),
               ),
             ],
           ),

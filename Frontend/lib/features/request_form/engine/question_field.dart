@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../core/l10n/enum_labels.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/theme_context.dart';
 import '../../../models/form_answer.dart';
 import '../../../models/question.dart';
 import 'answer_validation.dart';
@@ -56,7 +56,7 @@ class QuestionField extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             question.helpText!,
-            style: text.bodySmall?.copyWith(color: BrovialColors.grey700),
+            style: text.bodySmall?.copyWith(color: context.palette.textMuted),
           ),
         ],
         const SizedBox(height: 10),
@@ -68,7 +68,7 @@ class QuestionField extends StatelessWidget {
             liveRegion: true,
             child: Text(
               errorText!,
-              style: text.bodySmall?.copyWith(color: BrovialColors.error),
+              style: text.bodySmall?.copyWith(color: context.palette.error),
             ),
           ),
         ],

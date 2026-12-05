@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/api/api_exception.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/status_views.dart';
 import '../../../models/question.dart';
 import '../../../models/service.dart';
@@ -85,7 +85,7 @@ class _ServiceQuestions extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (serviceError != null && load?.questions == null) ...[
-            Text(serviceError, style: const TextStyle(color: BrovialColors.error)),
+            Text(serviceError, style: TextStyle(color: context.palette.error)),
             const SizedBox(height: 8),
           ],
           content,
@@ -146,7 +146,7 @@ class _QuestionList extends StatelessWidget {
               child: Text(
                 heading.toUpperCase(),
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: BrovialColors.grey700,
+                      color: context.palette.textMuted,
                       letterSpacing: 1.2,
                       fontWeight: FontWeight.w800,
                     ),

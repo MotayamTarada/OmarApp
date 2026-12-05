@@ -5,6 +5,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../models/review.dart';
 import '../../services/requests_api.dart';
 import '../request_form/steps/step_widgets.dart';
@@ -25,7 +26,7 @@ class StarRating extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var s = 1; s <= 5; s++)
-            Icon(s <= rating ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: s <= rating ? BrovialColors.yellow : BrovialColors.grey500),
+            Icon(s <= rating ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: s <= rating ? BrovialColors.yellow : context.palette.textSubtle),
         ],
       ),
     );
@@ -51,7 +52,7 @@ class StarPicker extends StatelessWidget {
             isSelected: s <= value,
             iconSize: 36,
             onPressed: () => onChanged(s),
-            icon: const Icon(Icons.star_outline_rounded, color: BrovialColors.grey500),
+            icon: Icon(Icons.star_outline_rounded, color: context.palette.textSubtle),
             selectedIcon: const Icon(Icons.star_rounded, color: BrovialColors.yellow),
           ),
       ],
@@ -110,7 +111,7 @@ class _ReviewCardState extends State<ReviewCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: BrovialColors.grey700);
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.textMuted);
     final review = _review;
     if (review != null) {
       return FormSection(
@@ -146,7 +147,7 @@ class _ReviewCardState extends State<ReviewCard> {
           ),
           if (_error != null) ...[
             const SizedBox(height: 8),
-            Text(_error!, key: const ValueKey('review-error'), style: const TextStyle(color: BrovialColors.error)),
+            Text(_error!, key: const ValueKey('review-error'), style: TextStyle(color: context.palette.error)),
           ],
           const SizedBox(height: 8),
           Text(l10n.reviewOnce, style: muted),

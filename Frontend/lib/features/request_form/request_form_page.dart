@@ -8,6 +8,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../models/media_attachment.dart';
 import '../../providers/auth_provider.dart';
@@ -218,7 +219,7 @@ class _FormHeader extends StatelessWidget {
     final compact = Breakpoints.isCompact(context);
 
     return ColoredBox(
-      color: BrovialColors.black,
+      color: context.palette.ink,
       child: ContentWidth(
         maxWidth: 960,
         verticalPadding: compact ? 16 : 24,
@@ -340,7 +341,7 @@ class _BottomBar extends StatelessWidget {
     children: [
       if (step != RequestFormStep.services) _backButton(l10n),
       const Spacer(),
-      Text(l10n.formServicesSelected(selectedCount), style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: BrovialColors.grey700)),
+      Text(l10n.formServicesSelected(selectedCount), style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.textMuted)),
       const SizedBox(width: 16),
       _primaryButton(l10n, last),
     ],
@@ -353,9 +354,9 @@ class _BottomBar extends StatelessWidget {
     final compact = Breakpoints.isCompact(context);
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: BrovialColors.white,
-        border: Border(top: BorderSide(color: BrovialColors.grey200)),
+      decoration: BoxDecoration(
+        color: context.palette.surfaceRaised,
+        border: Border(top: BorderSide(color: context.palette.border)),
       ),
       child: SafeArea(
         top: false,
@@ -430,7 +431,7 @@ class _SuccessView extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(
                     guest ? l10n.formGuestSuccessText : l10n.formSuccessText,
-                    style: text.bodyLarge?.copyWith(color: BrovialColors.grey700),
+                    style: text.bodyLarge?.copyWith(color: context.palette.textMuted),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
@@ -442,7 +443,7 @@ class _SuccessView extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(l10n.formGuestAccountTitle, style: text.titleMedium, textAlign: TextAlign.center),
                     const SizedBox(height: 8),
-                    Text(l10n.formGuestAccountText, style: text.bodyMedium?.copyWith(color: BrovialColors.grey700), textAlign: TextAlign.center),
+                    Text(l10n.formGuestAccountText, style: text.bodyMedium?.copyWith(color: context.palette.textMuted), textAlign: TextAlign.center),
                   ],
                   const SizedBox(height: 24),
                   Wrap(
@@ -505,10 +506,10 @@ class _UploadList extends StatelessWidget {
           child: Text(
             summary,
             key: const ValueKey('upload-summary'),
-            style: text.bodyMedium?.copyWith(color: failed > 0 && !running ? BrovialColors.error : BrovialColors.grey700),
+            style: text.bodyMedium?.copyWith(color: failed > 0 && !running ? context.palette.error : context.palette.textMuted),
           ),
         ),
-        if (running) ...[const SizedBox(height: 4), Text(l10n.uploadKeepOpen, style: text.bodySmall?.copyWith(color: BrovialColors.grey700))],
+        if (running) ...[const SizedBox(height: 4), Text(l10n.uploadKeepOpen, style: text.bodySmall?.copyWith(color: context.palette.textMuted))],
         const SizedBox(height: 8),
         for (final m in media) _UploadRow(key: ValueKey('upload-${m.name}'), attachment: m, upload: form.uploadOf(m), onRetry: () => form.retryUpload(m, l10n)),
       ],
@@ -532,7 +533,7 @@ class _UploadRow extends StatelessWidget {
     final Widget trailing = switch (status) {
       UploadStatus.done => Tooltip(
         message: l10n.uploadDone,
-        child: const Icon(Icons.check_circle_rounded, color: BrovialColors.black),
+        child: Icon(Icons.check_circle_rounded, color: context.palette.success),
       ),
       UploadStatus.failed => TextButton(onPressed: onRetry, child: Text(l10n.retry)),
       _ => const SizedBox.shrink(),
@@ -554,13 +555,13 @@ class _UploadRow extends StatelessWidget {
                   UploadStatus.waiting => Text(l10n.uploadWaiting, style: text.bodySmall),
                   UploadStatus.uploading => LinearProgressIndicator(
                     value: upload?.progress,
-                    color: BrovialColors.black,
-                    backgroundColor: BrovialColors.grey200,
+                    color: context.palette.text,
+                    backgroundColor: context.palette.border,
                     minHeight: 6,
                     borderRadius: BorderRadius.circular(3),
                   ),
                   UploadStatus.done => Text(l10n.uploadDone, style: text.bodySmall),
-                  UploadStatus.failed => Text(upload?.error ?? l10n.errorUnknown, style: text.bodySmall?.copyWith(color: BrovialColors.error)),
+                  UploadStatus.failed => Text(upload?.error ?? l10n.errorUnknown, style: text.bodySmall?.copyWith(color: context.palette.error)),
                 },
               ],
             ),

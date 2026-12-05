@@ -8,6 +8,7 @@ import 'core/external_links.dart';
 import 'core/l10n/l10n.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/language_storage.dart';
+import 'core/storage/theme_storage.dart';
 import 'core/theme/app_theme.dart';
 import 'features/request_form/guest_request_session.dart';
 import 'features/request_form/media/media_picker_service.dart';
@@ -16,6 +17,7 @@ import 'providers/auth_provider.dart';
 import 'providers/catalog_provider.dart';
 import 'providers/locale_provider.dart';
 import 'providers/notifications_provider.dart';
+import 'providers/theme_provider.dart';
 import 'services/admin_api.dart';
 import 'services/catalog_api.dart';
 import 'services/customer_api.dart';
@@ -31,6 +33,7 @@ class BrovialApp extends StatefulWidget {
     this.links = const UrlLauncherLinks(),
     this.initialLocation = '/',
     this.localeProvider,
+    this.themeProvider,
   });
 
   final AuthProvider auth;
@@ -44,12 +47,17 @@ class BrovialApp extends StatefulWidget {
   /// App language; defaults to German without a saved choice.
   final LocaleProvider? localeProvider;
 
+  /// Light / dark appearance; follows the system without a saved choice.
+  final ThemeModeProvider? themeProvider;
+
   @override
   State<BrovialApp> createState() => _BrovialAppState();
 }
 
 class _BrovialAppState extends State<BrovialApp> {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+  final ThemeData _lightTheme = AppTheme.light();
+  final ThemeData _darkTheme = AppTheme.dark();
   late final GoRouter _router;
   late final CatalogProvider _catalog;
   late final NotificationsProvider _notifications;
@@ -57,6 +65,7 @@ class _BrovialAppState extends State<BrovialApp> {
   final PendingRequestStore _pendingRequest = PendingRequestStore();
   final GuestRequestSession _guestRequest = GuestRequestSession();
   late final LocaleProvider _locale = widget.localeProvider ?? LocaleProvider(InMemoryLanguageStorage());
+  late final ThemeModeProvider _theme = widget.themeProvider ?? ThemeModeProvider(InMemoryThemeStorage());
 
   @override
   void initState() {
@@ -95,6 +104,7 @@ class _BrovialAppState extends State<BrovialApp> {
         ChangeNotifierProvider<CatalogProvider>.value(value: _catalog),
         ChangeNotifierProvider<NotificationsProvider>.value(value: _notifications),
         ChangeNotifierProvider<LocaleProvider>.value(value: _locale),
+        ChangeNotifierProvider<ThemeModeProvider>.value(value: _theme),
         Provider<RequestsApi>.value(value: RequestsApi(api)),
         Provider<OffersApi>.value(value: OffersApi(api)),
         Provider<AppointmentsApi>.value(value: AppointmentsApi(api)),
@@ -108,11 +118,18 @@ class _BrovialAppState extends State<BrovialApp> {
         Provider<ExternalLinks>.value(value: widget.links),
       ],
       child: ListenableBuilder(
-        listenable: _locale,
+        listenable: Listenable.merge([_locale, _theme]),
         builder: (context, _) => MaterialApp.router(
           onGenerateTitle: (context) => context.l10n.appTitle,
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
+          theme: _lightTheme,
+          darkTheme: _darkTheme,
+          themeMode: _theme.mode,
+          // Large system font sizes up to 200 %; beyond that layouts break.
+          builder: (context, child) => MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 2,
+            child: child ?? const SizedBox.shrink(),
+          ),
           routerConfig: _router,
           scaffoldMessengerKey: _messengerKey,
           locale: _locale.locale,

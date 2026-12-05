@@ -7,6 +7,7 @@ import '../../core/formatting.dart';
 import '../../core/l10n/enum_labels.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/admin.dart';
 import '../../models/service_request.dart';
@@ -107,7 +108,7 @@ class _AdminRequestsPageState extends State<AdminRequestsPage> {
                         textColor: BrovialColors.black,
                         child: const Icon(Icons.chat_bubble_outline),
                       ),
-                    StatusChip(status: r.status),
+                    RequestStatusChip(status: r.status),
                   ],
                 ),
                 onTap: () => context.go('/admin/anfragen/${r.id}'),
@@ -165,7 +166,7 @@ class AdminRequestDetailPage extends StatelessWidget {
       builder: (context, detail, reload) => AdminScaffold(
         section: AdminSection.requests,
         title: '${detail.request.number} · ${detail.request.summary.title}',
-        actions: [StatusChip(status: detail.request.summary.status)],
+        actions: [RequestStatusChip(status: detail.request.summary.status)],
         child: _AdminRequestBody(detail: detail, reload: reload),
       ),
       errorTitle: l10n.requestDetailLoadError,
@@ -202,7 +203,7 @@ class _AdminRequestBodyState extends State<_AdminRequestBody> {
               const SizedBox(height: 8),
               Text(
                 l10n.adminCancelWarning,
-                style: const TextStyle(color: BrovialColors.error, fontWeight: FontWeight.w600),
+                style: TextStyle(color: context.palette.error, fontWeight: FontWeight.w600),
               ),
             ],
           ],
@@ -235,7 +236,7 @@ class _AdminRequestBodyState extends State<_AdminRequestBody> {
     final status = r.summary.status;
     final next = manualStatusTransitions[status] ?? const [];
     final text = Theme.of(context).textTheme;
-    final muted = text.bodyMedium?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodyMedium?.copyWith(color: context.palette.textMuted);
     final canOffer = status != RequestStatus.storniert && status != RequestStatus.abgeschlossen;
 
     final statusCard = FormSection(
@@ -256,8 +257,8 @@ class _AdminRequestBodyState extends State<_AdminRequestBody> {
                           key: ValueKey('set-status-${target.apiValue}'),
                           onPressed: _busy ? null : () => _changeStatus(target),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: BrovialColors.error,
-                            side: const BorderSide(color: BrovialColors.error),
+                            foregroundColor: context.palette.error,
+                            side: BorderSide(color: context.palette.error),
                           ),
                           child: Text(l10n.adminSetStatus(statusLabel(l10n, target))),
                         )
@@ -269,7 +270,7 @@ class _AdminRequestBodyState extends State<_AdminRequestBody> {
               ],
             ),
           const SizedBox(height: 8),
-          Text(l10n.adminStatusAuto, style: text.bodySmall?.copyWith(color: BrovialColors.grey700)),
+          Text(l10n.adminStatusAuto, style: text.bodySmall?.copyWith(color: context.palette.textMuted)),
         ],
       ),
     );

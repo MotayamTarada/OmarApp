@@ -9,6 +9,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/project.dart';
@@ -33,9 +34,9 @@ class ApiImage extends StatelessWidget {
       builder: (context, snapshot) {
         final bytes = snapshot.data;
         if (snapshot.hasError || (snapshot.connectionState == ConnectionState.done && (bytes == null || bytes.isEmpty))) {
-          return const ColoredBox(color: BrovialColors.grey100, child: Center(child: Icon(Icons.broken_image_outlined, color: BrovialColors.grey500)));
+          return ColoredBox(color: context.palette.surfaceMuted, child: Center(child: Icon(Icons.broken_image_outlined, color: context.palette.textSubtle)));
         }
-        if (bytes == null) return const ColoredBox(color: BrovialColors.grey100);
+        if (bytes == null) return ColoredBox(color: context.palette.surfaceMuted);
         return Image.memory(bytes, fit: fit, gaplessPlayback: true, semanticLabel: semanticLabel);
       },
     );
@@ -73,7 +74,7 @@ class ReferenceCard extends StatelessWidget {
             AspectRatio(
               aspectRatio: 4 / 3,
               child: p.cover == null
-                  ? const ColoredBox(color: BrovialColors.grey100, child: Center(child: Icon(Icons.photo_outlined, size: 40, color: BrovialColors.grey500)))
+                  ? ColoredBox(color: context.palette.surfaceMuted, child: Center(child: Icon(Icons.photo_outlined, size: 40, color: context.palette.textSubtle)))
                   : ApiImage(path: p.cover!.thumbUrl, semanticLabel: p.title),
             ),
             Padding(
@@ -84,10 +85,10 @@ class ReferenceCard extends StatelessWidget {
                   Text(p.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.titleMedium),
                   if (meta.isNotEmpty) ...[
                     const SizedBox(height: 4),
-                    Text(meta, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodySmall?.copyWith(color: BrovialColors.grey700)),
+                    Text(meta, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodySmall?.copyWith(color: context.palette.textMuted)),
                   ],
                   const SizedBox(height: 4),
-                  Text(l10n.refPhotos(p.images.length), style: text.labelSmall?.copyWith(color: BrovialColors.grey700)),
+                  Text(l10n.refPhotos(p.images.length), style: text.labelSmall?.copyWith(color: context.palette.textMuted)),
                 ],
               ),
             ),
@@ -216,7 +217,7 @@ class ReferenceDetailPage extends StatelessWidget {
                     ],
                     if (p.completedOn != null) ...[
                       const SizedBox(height: 12),
-                      Text(l10n.refCompleted(formatMonthYear(p.completedOn!)), style: text.bodyMedium?.copyWith(color: BrovialColors.grey700)),
+                      Text(l10n.refCompleted(formatMonthYear(p.completedOn!)), style: text.bodyMedium?.copyWith(color: context.palette.textMuted)),
                     ],
                     const SizedBox(height: 28),
                     Align(
@@ -299,7 +300,7 @@ class _ProjectGalleryState extends State<ProjectGallery> {
               fit: StackFit.expand,
               children: [
                 ColoredBox(
-                  color: BrovialColors.grey100,
+                  color: context.palette.surfaceMuted,
                   child: Semantics(
                     button: true,
                     label: l10n.refOpenPhoto,
@@ -346,7 +347,7 @@ class _ProjectGalleryState extends State<ProjectGallery> {
         Row(
           children: [
             Expanded(
-              child: Text(current.caption ?? '', key: const ValueKey('ref-caption'), style: text.bodyMedium?.copyWith(color: BrovialColors.grey700)),
+              child: Text(current.caption ?? '', key: const ValueKey('ref-caption'), style: text.bodyMedium?.copyWith(color: context.palette.textMuted)),
             ),
             if (images.length > 1) Text(l10n.refPhotoOf(_index + 1, images.length), key: const ValueKey('ref-counter'), style: text.labelMedium),
           ],
@@ -371,7 +372,7 @@ class _ProjectGalleryState extends State<ProjectGallery> {
                     width: 96,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: i == _index ? BrovialColors.yellow : BrovialColors.grey200, width: i == _index ? 3 : 1),
+                      border: Border.all(color: i == _index ? BrovialColors.yellow : context.palette.border, width: i == _index ? 3 : 1),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: ApiImage(path: images[i].thumbUrl),
@@ -417,7 +418,7 @@ class _HomeReferencesSectionState extends State<HomeReferencesSection> {
             children: [
               Text(l10n.refHomeTitle, style: text.headlineMedium),
               const SizedBox(height: 8),
-              Text(l10n.refSubtitle, style: text.bodyLarge?.copyWith(color: BrovialColors.grey700)),
+              Text(l10n.refSubtitle, style: text.bodyLarge?.copyWith(color: context.palette.textMuted)),
               const SizedBox(height: 28),
               LayoutBuilder(
                 builder: (context, c) => ResponsiveGrid(

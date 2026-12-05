@@ -8,6 +8,7 @@ import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/invoice.dart';
@@ -17,11 +18,11 @@ import '../shared/async_view.dart';
 import '../shared/billing_widgets.dart';
 
 StatusPill invoiceStatusPill(AppLocalizations l10n, InvoiceStatus status) => switch (status) {
-      InvoiceStatus.offen => StatusPill(label: l10n.invoiceStatusOffen, background: BrovialColors.yellow, foreground: BrovialColors.black),
-      InvoiceStatus.ueberfaellig => StatusPill(label: l10n.invoiceStatusUeberfaellig, background: BrovialColors.error, foreground: BrovialColors.white),
-      InvoiceStatus.bezahlt => StatusPill(label: l10n.invoiceStatusBezahlt, background: BrovialColors.black, foreground: BrovialColors.white),
-      InvoiceStatus.storno => StatusPill(label: l10n.invoiceStatusStorno, background: BrovialColors.white, foreground: BrovialColors.black),
-      _ => StatusPill(label: l10n.invoiceStatusStorniert, background: BrovialColors.grey200, foreground: BrovialColors.grey700),
+      InvoiceStatus.offen => StatusPill(label: l10n.invoiceStatusOffen, tone: StatusTone.warning),
+      InvoiceStatus.ueberfaellig => StatusPill(label: l10n.invoiceStatusUeberfaellig, tone: StatusTone.danger),
+      InvoiceStatus.bezahlt => StatusPill(label: l10n.invoiceStatusBezahlt, tone: StatusTone.success),
+      InvoiceStatus.storno => StatusPill(label: l10n.invoiceStatusStorno, tone: StatusTone.violet),
+      _ => StatusPill(label: l10n.invoiceStatusStorniert, tone: StatusTone.neutral),
     };
 
 /// "Rechnungen".
@@ -45,7 +46,7 @@ class InvoicesPage extends StatelessWidget {
               builder: (context, invoices, _) {
                 if (invoices.isEmpty) return ErrorView(title: l10n.invoicesEmpty, icon: Icons.receipt_long_outlined);
                 final text = Theme.of(context).textTheme;
-                final muted = text.bodySmall?.copyWith(color: BrovialColors.grey700);
+                final muted = text.bodySmall?.copyWith(color: context.palette.textMuted);
                 return Column(
                   children: [
                     for (final i in invoices)
@@ -149,7 +150,7 @@ class _InvoiceDetailState extends State<_InvoiceDetail> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final i = widget.invoice;
-    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: BrovialColors.grey700);
+    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.textMuted);
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -202,7 +203,7 @@ class InvoiceDocument extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final i = invoice;
-    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: BrovialColors.grey700);
+    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.textMuted);
     Widget link(String label, int id, String key) => InkWell(
           key: ValueKey(key),
           onTap: () => context.go('$routePrefix/$id'),

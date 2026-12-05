@@ -4,9 +4,14 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/theme_context.dart';
+import '../../../core/widgets/brovial_card.dart';
 import '../../../models/service.dart';
 import 'service_icon.dart';
 
+/// One trade in the catalog grid. The whole card opens the request form for
+/// this service.
 class ServiceCard extends StatelessWidget {
   const ServiceCard({super.key, required this.service});
 
@@ -14,47 +19,41 @@ class ServiceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
-    return Card(
-      child: InkWell(
+    final text = context.textStyles;
+    final p = context.palette;
+    return Semantics(
+      link: true,
+      child: BrovialCard(
         onTap: () => context.go(AppRoutes.service(service.id)),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ServiceIconTile(icon: service.icon),
-              const SizedBox(height: 16),
-              Text(service.name, style: text.titleMedium),
-              if (service.shortDescription != null) ...[
-                const SizedBox(height: 6),
-                Text(
-                  service.shortDescription!,
-                  style: text.bodyMedium?.copyWith(color: BrovialColors.grey700),
-                ),
-              ],
-              const Spacer(),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      context.l10n.serviceQuestionCount(service.questionCount),
-                      style: text.labelMedium?.copyWith(color: BrovialColors.grey700),
-                    ),
-                  ),
-                  const Icon(Icons.arrow_forward_rounded, size: 20),
-                ],
-              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ServiceIconTile(icon: service.icon),
+            Gap.h16,
+            Text(service.name, style: text.titleMedium),
+            if (service.shortDescription != null) ...[
+              Gap.h8,
+              Text(service.shortDescription!, style: text.bodyMedium?.copyWith(color: p.textMuted, height: 1.5)),
             ],
-          ),
+            const Spacer(),
+            Gap.h16,
+            Row(
+              children: [
+                Flexible(
+                  child: Text(context.l10n.serviceCardAction, style: text.labelLarge?.copyWith(color: p.text)),
+                ),
+                Gap.w4,
+                Icon(Icons.arrow_forward_rounded, size: 18, color: p.text),
+              ],
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-/// Yellow rounded square with the service icon in black.
+/// Yellow rounded square with the service icon in black (same in both modes).
 class ServiceIconTile extends StatelessWidget {
   const ServiceIconTile({super.key, required this.icon, this.size = 48});
 

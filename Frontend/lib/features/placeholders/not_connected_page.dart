@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/not_connected_badge.dart';
 import '../../core/widgets/page_header.dart';
 
@@ -34,7 +34,7 @@ class NotConnectedPage extends StatelessWidget {
             maxWidth: 720,
             child: Column(
               children: [
-                Icon(icon, size: 56, color: BrovialColors.grey500),
+                Icon(icon, size: 56, color: context.palette.textSubtle),
                 const SizedBox(height: 16),
                 Text(
                   l10n.notConnectedText,
@@ -42,7 +42,7 @@ class NotConnectedPage extends StatelessWidget {
                   style: Theme.of(context)
                       .textTheme
                       .bodyLarge
-                      ?.copyWith(color: BrovialColors.grey700),
+                      ?.copyWith(color: context.palette.textMuted),
                 ),
               ],
             ),

@@ -6,6 +6,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/admin.dart';
 import '../../services/admin_api.dart';
@@ -88,8 +89,8 @@ class _AdminCustomersPageState extends State<AdminCustomersPage> {
                 key: ValueKey('admin-customer-${c.id}'),
                 minTileHeight: 64,
                 leading: CircleAvatar(
-                  backgroundColor: c.isActive ? BrovialColors.yellow : BrovialColors.grey200,
-                  foregroundColor: BrovialColors.black,
+                  backgroundColor: c.isActive ? BrovialColors.yellow : context.palette.border,
+                  foregroundColor: c.isActive ? BrovialColors.black : context.palette.textMuted,
                   child: Text(c.name.isEmpty ? '?' : c.name.characters.first.toUpperCase()),
                 ),
                 title: Text(c.isGuest ? '${c.name} (${l10n.adminGuestBadge})' : c.name),
@@ -128,7 +129,7 @@ class _AdminCustomersPageState extends State<AdminCustomersPage> {
             ],
           ),
           const SizedBox(height: 8),
-          if (_items.isNotEmpty) Text(l10n.adminCustomersCount(_total), style: const TextStyle(color: BrovialColors.grey700)),
+          if (_items.isNotEmpty) Text(l10n.adminCustomersCount(_total), style: TextStyle(color: context.palette.textMuted)),
           const SizedBox(height: 8),
           list,
           if (_hasMore && _items.isNotEmpty) ...[
@@ -154,7 +155,7 @@ class AdminCustomerDetailPage extends StatelessWidget {
       load: () => api.customer(customerId),
       builder: (context, c, _) {
         final text = Theme.of(context).textTheme;
-        final muted = text.bodyMedium?.copyWith(color: BrovialColors.grey700);
+        final muted = text.bodyMedium?.copyWith(color: context.palette.textMuted);
         return AdminScaffold(
           section: AdminSection.customers,
           title: c.contact.fullName,
@@ -172,7 +173,7 @@ class AdminCustomerDetailPage extends StatelessWidget {
                     if (c.contact.address != null) Text(c.contact.address!),
                     const SizedBox(height: 8),
                     Text(l10n.adminCustomerSince(formatDate(c.createdAt)), style: muted),
-                    if (!c.isActive) Text(l10n.adminInactive, style: const TextStyle(color: BrovialColors.error)),
+                    if (!c.isActive) Text(l10n.adminInactive, style: TextStyle(color: context.palette.error)),
                   ],
                 ),
               ),
@@ -197,7 +198,7 @@ class AdminCustomerDetailPage extends StatelessWidget {
                               contentPadding: EdgeInsets.zero,
                               title: Text(r.title),
                               subtitle: Text('${r.number} · ${formatDate(r.createdAt)}'),
-                              trailing: StatusChip(status: r.status),
+                              trailing: RequestStatusChip(status: r.status),
                               onTap: () => context.go('/admin/anfragen/${r.id}'),
                             ),
                         ],

@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../models/admin.dart';
 import '../../models/admin_calendar.dart';
@@ -136,11 +136,14 @@ class _ScheduleFields extends StatelessWidget {
   }
 }
 
+/// Calendar color of an assigned employee whose color is unknown (neutral grey).
+const _noEmployeeColor = Color(0xFF8A8A84);
+
 List<({int id, String name, Color color})> _employeeOptions(List<Employee> active, AdminAppointment? current) {
   final options = [for (final e in active) (id: e.id, name: e.fullName, color: e.color)];
   // Keep an (inactive) employee that is already assigned selectable.
   if (current?.employeeId != null && options.every((o) => o.id != current!.employeeId)) {
-    options.add((id: current!.employeeId!, name: current.employeeName ?? '#${current.employeeId}', color: current.employeeColor ?? BrovialColors.grey500));
+    options.add((id: current!.employeeId!, name: current.employeeName ?? '#${current.employeeId}', color: current.employeeColor ?? _noEmployeeColor));
   }
   return options;
 }
@@ -242,7 +245,7 @@ class _AppointmentEditorState extends State<_AppointmentEditor> {
               Text(confirmText ?? ''),
               if (warning != null) ...[
                 const SizedBox(height: 8),
-                Text(warning, style: const TextStyle(color: BrovialColors.error, fontWeight: FontWeight.w600)),
+                Text(warning, style: TextStyle(color: context.palette.error, fontWeight: FontWeight.w600)),
               ],
             ],
           ),
@@ -280,7 +283,7 @@ class _AppointmentEditorState extends State<_AppointmentEditor> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodyMedium?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodyMedium?.copyWith(color: context.palette.textMuted);
     final when = formatTimeRange(_at(_date, _start), _at(_date, _end));
     final changes = _changes;
     final canComplete = a.canCompleteAt(DateTime.now());
@@ -351,7 +354,7 @@ class _AppointmentEditorState extends State<_AppointmentEditor> {
                 const SizedBox(height: 16),
                 notesField,
                 const SizedBox(height: 8),
-                Text(l10n.adminRescheduleHint, style: text.bodySmall?.copyWith(color: BrovialColors.grey700)),
+                Text(l10n.adminRescheduleHint, style: text.bodySmall?.copyWith(color: context.palette.textMuted)),
                 const SizedBox(height: 12),
                 Align(
                   alignment: Alignment.centerRight,
@@ -418,7 +421,7 @@ class _AppointmentEditorState extends State<_AppointmentEditor> {
       if (a.isOpen)
         OutlinedButton(
           key: const ValueKey('appt-cancel'),
-          style: OutlinedButton.styleFrom(foregroundColor: BrovialColors.error, side: const BorderSide(color: BrovialColors.error)),
+          style: OutlinedButton.styleFrom(foregroundColor: context.palette.error, side: BorderSide(color: context.palette.error)),
           onPressed: _busy
               ? null
               : () => _run(
@@ -455,7 +458,7 @@ class _AppointmentEditorState extends State<_AppointmentEditor> {
             Wrap(alignment: WrapAlignment.end, spacing: 12, runSpacing: 12, children: actions),
             if (a.status == AppointmentStatus.bestaetigt && !canComplete) ...[
               const SizedBox(height: 8),
-              Text(l10n.adminCompleteNotYet, textAlign: TextAlign.right, style: text.bodySmall?.copyWith(color: BrovialColors.grey700)),
+              Text(l10n.adminCompleteNotYet, textAlign: TextAlign.right, style: text.bodySmall?.copyWith(color: context.palette.textMuted)),
             ],
           ],
         ],

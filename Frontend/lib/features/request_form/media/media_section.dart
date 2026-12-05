@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/formatting.dart';
 import '../../../core/l10n/l10n.dart';
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/info_banner.dart';
 import '../../../models/media_attachment.dart';
 import '../request_form_controller.dart';
@@ -68,7 +68,7 @@ class _MediaSectionState extends State<MediaSection> {
               MediaLimits.maxImageBytes ~/ (1024 * 1024),
               MediaLimits.maxVideoBytes ~/ (1024 * 1024),
             ),
-            style: text.bodyMedium?.copyWith(color: BrovialColors.grey700),
+            style: text.bodyMedium?.copyWith(color: context.palette.textMuted),
           ),
           const SizedBox(height: 16),
           Wrap(
@@ -89,7 +89,7 @@ class _MediaSectionState extends State<MediaSection> {
                 ),
               Text(
                 l10n.mediaCount(media.length, MediaLimits.maxFiles),
-                style: text.bodySmall?.copyWith(color: BrovialColors.grey700),
+                style: text.bodySmall?.copyWith(color: context.palette.textMuted),
               ),
             ],
           ),
@@ -138,10 +138,10 @@ class MediaThumbnail extends StatelessWidget {
         child: thumbnail != null
             ? RawImage(image: thumbnail, fit: BoxFit.cover)
             : ColoredBox(
-                color: BrovialColors.grey100,
+                color: context.palette.surfaceMuted,
                 child: Icon(
                   attachment.kind == MediaKind.image ? Icons.image_outlined : Icons.videocam_outlined,
-                  color: BrovialColors.black,
+                  color: context.palette.text,
                 ),
               ),
       ),

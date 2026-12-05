@@ -40,9 +40,44 @@ void main() {
 
     expect(contrast(BrovialColors.black, BrovialColors.yellow), greaterThan(4.5));
     expect(contrast(BrovialColors.white, BrovialColors.black), greaterThan(4.5));
-    expect(contrast(BrovialColors.grey700, BrovialColors.white), greaterThan(4.5));
     expect(contrast(BrovialColors.onDarkMuted, BrovialColors.black), greaterThan(4.5));
     // The pair the theme avoids on purpose:
     expect(contrast(BrovialColors.yellow, BrovialColors.white), lessThan(3));
+  });
+
+  double ratio(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final (hi, lo) = la > lb ? (la, lb) : (lb, la);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  for (final (name, p) in [('light', BrovialPalette.light), ('dark', BrovialPalette.dark)]) {
+    test('$name palette: text and tones meet WCAG AA', () {
+      for (final bg in [p.surface, p.surfaceSubtle, p.surfaceRaised]) {
+        expect(ratio(p.text, bg), greaterThan(4.5));
+        expect(ratio(p.textMuted, bg), greaterThan(4.5));
+        expect(ratio(p.textSubtle, bg), greaterThan(4.5));
+        expect(ratio(p.error, bg), greaterThan(4.5));
+        expect(ratio(p.borderStrong, bg), greaterThan(3));
+      }
+      expect(ratio(p.onInk, p.ink), greaterThan(4.5));
+      expect(ratio(p.onInkMuted, p.ink), greaterThan(4.5));
+      expect(ratio(p.onAccent, p.accent), greaterThan(4.5));
+      for (final t in StatusTone.values) {
+        final c = p.tone(t);
+        expect(ratio(c.foreground, c.background), greaterThan(4.5), reason: '$name $t');
+      }
+    });
+  }
+
+  test('dark theme keeps the brand yellow and black app bar', () {
+    final dark = AppTheme.dark();
+    expect(dark.brightness, Brightness.dark);
+    expect(dark.colorScheme.primary, BrovialColors.yellow);
+    expect(dark.colorScheme.onPrimary, BrovialColors.black);
+    expect(dark.extension<BrovialPalette>(), BrovialPalette.dark);
+    expect(theme.extension<BrovialPalette>(), BrovialPalette.light);
+    expect(dark.textTheme.bodyMedium!.fontFamily, 'Inter');
   });
 }

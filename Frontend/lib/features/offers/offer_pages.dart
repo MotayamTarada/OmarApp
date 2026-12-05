@@ -7,6 +7,7 @@ import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/offer.dart';
@@ -16,11 +17,11 @@ import '../shared/async_view.dart';
 import '../shared/billing_widgets.dart';
 
 StatusPill offerStatusPill(AppLocalizations l10n, OfferStatus status) => switch (status) {
-      OfferStatus.gesendet => StatusPill(label: l10n.offerStatusGesendet, background: BrovialColors.yellow, foreground: BrovialColors.black),
-      OfferStatus.angenommen => StatusPill(label: l10n.offerStatusAngenommen, background: BrovialColors.black, foreground: BrovialColors.white),
-      OfferStatus.abgelehnt => StatusPill(label: l10n.offerStatusAbgelehnt, background: BrovialColors.grey200, foreground: BrovialColors.grey700),
-      OfferStatus.entwurf => StatusPill(label: l10n.offerStatusEntwurf, background: BrovialColors.white, foreground: BrovialColors.black),
-      _ => StatusPill(label: l10n.offerStatusAbgelaufen, background: BrovialColors.grey200, foreground: BrovialColors.grey700),
+      OfferStatus.gesendet => StatusPill(label: l10n.offerStatusGesendet, tone: StatusTone.brand),
+      OfferStatus.angenommen => StatusPill(label: l10n.offerStatusAngenommen, tone: StatusTone.success),
+      OfferStatus.abgelehnt => StatusPill(label: l10n.offerStatusAbgelehnt, tone: StatusTone.neutral),
+      OfferStatus.entwurf => StatusPill(label: l10n.offerStatusEntwurf, tone: StatusTone.neutral),
+      _ => StatusPill(label: l10n.offerStatusAbgelaufen, tone: StatusTone.neutral),
     };
 
 /// "Angebote": all offers the customer received.
@@ -69,7 +70,7 @@ class _OfferCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodySmall?.copyWith(color: context.palette.textMuted);
     return Card(
       child: InkWell(
         onTap: () => context.go('/angebote/${offer.id}'),
@@ -182,7 +183,7 @@ class _OfferDetailState extends State<_OfferDetail> {
     final l10n = context.l10n;
     final offer = widget.offer;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodyMedium?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodyMedium?.copyWith(color: context.palette.textMuted);
 
     return SingleChildScrollView(
       child: Column(
@@ -289,7 +290,7 @@ class _DeclineDialogState extends State<_DeclineDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
-          style: FilledButton.styleFrom(backgroundColor: BrovialColors.black, foregroundColor: BrovialColors.white),
+          style: FilledButton.styleFrom(backgroundColor: context.palette.text, foregroundColor: context.palette.surface),
           onPressed: () => Navigator.pop(context, _reason.text),
           child: Text(l10n.offerDecline),
         ),

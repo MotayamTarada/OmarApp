@@ -6,14 +6,22 @@ import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
+import '../../core/theme/app_radius.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/app_footer.dart';
+import '../../core/widgets/brovial_button.dart';
+import '../../core/widgets/brovial_card.dart';
+import '../../core/widgets/section_header.dart';
 import '../../providers/catalog_provider.dart';
 import '../catalog/widgets/service_grid.dart';
 import '../catalog/widgets/service_icon.dart';
 import '../contact/contact_section.dart';
 import '../references/reference_pages.dart' show HomeReferencesSection;
 
-/// Startseite: hero, how it works, service grid, references, call to action, contact.
+/// Start page: hero, how it works, services, trust, references, call to
+/// action, contact, footer.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -22,35 +30,47 @@ class HomePage extends StatelessWidget {
     return const SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [_Hero(), _Steps(), _ServicesSection(), HomeReferencesSection(), _CtaBanner(), ContactSection(), AppFooter()],
+        children: [
+          _Hero(),
+          _Steps(),
+          _ServicesSection(),
+          _TrustSection(),
+          HomeReferencesSection(),
+          _CtaBanner(),
+          ContactSection(),
+          AppFooter(),
+        ],
       ),
     );
   }
 }
 
+/// Dark band with the promise, one primary action (start a request) and a
+/// quiet link to the references. Wide screens add the service mosaic.
 class _Hero extends StatelessWidget {
   const _Hero();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
+    final text = context.textStyles;
+    final p = context.palette;
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= Breakpoints.expanded;
     final compact = width < Breakpoints.medium;
 
-    // "Alle Gewerke.\nEine App.": last line in yellow.
+    // "Alle Gewerke.\nEine App.": the last line in yellow (on black: 11:1).
     final titleLines = l10n.homeHeroTitle.split('\n');
-    final titleStyle = (compact ? text.displaySmall : text.displayMedium)?.copyWith(color: BrovialColors.white);
+    final titleStyle = (compact ? text.displaySmall : text.displayMedium)?.copyWith(color: p.onInk);
 
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           l10n.homeHeroEyebrow.toUpperCase(),
-          style: text.labelLarge?.copyWith(color: BrovialColors.yellow, letterSpacing: 1.6, fontWeight: FontWeight.w800),
+          style: text.labelLarge?.copyWith(color: BrovialColors.yellow, letterSpacing: 1.6, fontWeight: FontWeight.w700),
         ),
-        const SizedBox(height: 16),
+        Gap.h16,
         Semantics(
           header: true,
           child: Text.rich(
@@ -66,55 +86,44 @@ class _Hero extends StatelessWidget {
             style: titleStyle,
           ),
         ),
-        const SizedBox(height: 20),
+        Gap.h24,
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
-          child: Text(
-            l10n.homeHeroSubtitle,
-            style: text.titleMedium?.copyWith(color: BrovialColors.onDarkMuted, fontWeight: FontWeight.w400, height: 1.5),
-          ),
+          child: Text(l10n.homeHeroSubtitle, style: text.bodyLarge?.copyWith(color: p.onInkMuted, fontSize: compact ? 16 : 18, height: 1.55)),
         ),
-        const SizedBox(height: 32),
+        Gap.h32,
         Wrap(
-          spacing: 12,
-          runSpacing: 12,
+          spacing: AppSpacing.s16,
+          runSpacing: AppSpacing.s12,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            FilledButton.icon(onPressed: () => context.go(AppRoutes.newRequest), icon: const Icon(Icons.add_rounded), label: Text(l10n.homeCtaStartRequest)),
-            OutlinedButton(
-              onPressed: () => context.go(AppRoutes.services),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: BrovialColors.white,
-                side: const BorderSide(color: BrovialColors.white, width: 1.5),
-              ),
-              child: Text(l10n.homeCtaBrowseServices),
+            BrovialButton(
+              label: l10n.homeCtaStartRequest,
+              icon: Icons.arrow_forward_rounded,
+              onPressed: () => context.go(AppRoutes.newRequest),
             ),
-            OutlinedButton.icon(
+            TextButton.icon(
               key: const ValueKey('hero-our-work'),
               onPressed: () => context.go(AppRoutes.references),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: BrovialColors.yellow,
-                side: const BorderSide(color: BrovialColors.yellow, width: 1.5),
-              ),
-              icon: const Icon(Icons.photo_library_outlined),
+              style: TextButton.styleFrom(foregroundColor: p.onInk),
+              icon: const Icon(Icons.photo_library_rounded, size: 20),
               label: Text(l10n.navReferences),
             ),
           ],
         ),
-        const SizedBox(height: 28),
+        Gap.h32,
         Wrap(
-          spacing: 20,
-          runSpacing: 10,
+          spacing: AppSpacing.s24,
+          runSpacing: AppSpacing.s12,
           children: [
             for (final bullet in [l10n.homeHeroBullet1, l10n.homeHeroBullet2, l10n.homeHeroBullet3])
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.check_circle_rounded, color: BrovialColors.yellow, size: 20),
-                  const SizedBox(width: 8),
+                  Gap.w8,
                   // Flexible: long bullets wrap on narrow phones instead of overflowing.
-                  Flexible(
-                    child: Text(bullet, style: text.bodyMedium?.copyWith(color: BrovialColors.white)),
-                  ),
+                  Flexible(child: Text(bullet, style: text.bodyMedium?.copyWith(color: p.onInk))),
                 ],
               ),
           ],
@@ -123,14 +132,14 @@ class _Hero extends StatelessWidget {
     );
 
     return ColoredBox(
-      color: BrovialColors.black,
+      color: p.ink,
       child: ContentWidth(
-        verticalPadding: compact ? 40 : 72,
+        verticalPadding: compact ? AppSpacing.s48 : 88,
         child: wide
             ? Row(
                 children: [
                   Expanded(flex: 6, child: copy),
-                  const SizedBox(width: 48),
+                  Gap.w48,
                   const Expanded(flex: 5, child: _HeroMosaic()),
                 ],
               )
@@ -140,24 +149,24 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// The first 9 services of the catalog as a tile mosaic (wide screens only):
-/// icon and name, each tile opens its service. While the catalog loads (or
-/// if it can't be loaded) decorative icons fill the grid.
+/// The first 9 services as a tile mosaic (wide screens only): icon and name,
+/// each tile opens its service. While the catalog loads (or if it can't be
+/// loaded) decorative icons fill the grid.
 class _HeroMosaic extends StatefulWidget {
   const _HeroMosaic();
 
   static const maxTiles = 9;
 
   static const _placeholderIcons = [
-    Icons.electrical_services,
-    Icons.grid_on,
-    Icons.bathtub,
-    Icons.construction,
-    Icons.door_front_door,
-    Icons.view_quilt,
-    Icons.foundation,
-    Icons.cleaning_services,
-    Icons.yard,
+    'electrical_services',
+    'grid_on',
+    'bathtub',
+    'construction',
+    'door_front',
+    'view_quilt',
+    'foundation',
+    'cleaning_services',
+    'yard',
   ];
 
   @override
@@ -183,18 +192,15 @@ class _HeroMosaicState extends State<_HeroMosaic> {
       aspectRatio: 1,
       child: GridView.count(
         crossAxisCount: 3,
-        mainAxisSpacing: 14,
-        crossAxisSpacing: 14,
+        mainAxisSpacing: AppSpacing.s12,
+        crossAxisSpacing: AppSpacing.s12,
         physics: const NeverScrollableScrollPhysics(),
         children: [
           for (var i = 0; i < count; i++)
             services.isEmpty
-                ? ExcludeSemantics(
-                    child: _MosaicTile(index: i, icon: _HeroMosaic._placeholderIcons[i]),
-                  )
+                ? ExcludeSemantics(child: _MosaicTile(icon: serviceIcon(_HeroMosaic._placeholderIcons[i])))
                 : _MosaicTile(
                     key: ValueKey('hero-service-${services[i].id}'),
-                    index: i,
                     icon: serviceIcon(services[i].icon),
                     label: services[i].name,
                     onTap: () => context.go(AppRoutes.service(services[i].id)),
@@ -205,111 +211,160 @@ class _HeroMosaicState extends State<_HeroMosaic> {
   }
 }
 
-class _MosaicTile extends StatelessWidget {
-  const _MosaicTile({super.key, required this.index, required this.icon, this.label, this.onTap});
+class _MosaicTile extends StatefulWidget {
+  const _MosaicTile({super.key, required this.icon, this.label, this.onTap});
 
-  final int index;
   final IconData icon;
   final String? label;
   final VoidCallback? onTap;
 
   @override
+  State<_MosaicTile> createState() => _MosaicTileState();
+}
+
+class _MosaicTileState extends State<_MosaicTile> {
+  bool _active = false;
+
+  @override
   Widget build(BuildContext context) {
-    final yellow = index.isEven;
-    final foreground = yellow ? BrovialColors.black : BrovialColors.yellow;
-    final tile = Material(
-      color: yellow ? BrovialColors.yellow : BrovialColors.graphite,
-      borderRadius: BorderRadius.circular(20),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        hoverColor: (yellow ? BrovialColors.black : BrovialColors.yellow).withValues(alpha: 0.08),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 44, color: foreground),
-              if (label != null) ...[
-                const SizedBox(height: 10),
-                Text(
-                  label!,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(color: foreground, fontWeight: FontWeight.w700, height: 1.2),
+    final p = context.palette;
+    final duration = AppMotion.of(context, AppMotion.fast);
+    final tile = AnimatedContainer(
+      duration: duration,
+      curve: AppMotion.curve,
+      decoration: BoxDecoration(
+        color: p.inkRaised,
+        borderRadius: AppRadius.lgAll,
+        border: Border.all(color: _active ? BrovialColors.yellow : Colors.transparent, width: 2),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: AppRadius.lgAll,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onTap,
+          onHover: (v) => setState(() => _active = v),
+          onFocusChange: (v) => setState(() => _active = v),
+          focusColor: Colors.transparent,
+          hoverColor: Colors.white.withValues(alpha: 0.04),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.s12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: const BoxDecoration(color: BrovialColors.yellow, borderRadius: AppRadius.mdAll),
+                  child: Icon(widget.icon, size: 28, color: BrovialColors.black),
                 ),
+                if (widget.label != null) ...[
+                  Gap.h12,
+                  Text(
+                    widget.label!,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textStyles.titleSmall?.copyWith(color: p.onInk, height: 1.25),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
     );
-    if (label == null) return tile;
+    if (widget.label == null) return tile;
     return Semantics(link: true, child: tile);
   }
 }
 
+/// "So funktioniert's": three numbered steps, connected on wide screens.
 class _Steps extends StatelessWidget {
   const _Steps();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
+    final compact = Breakpoints.isCompact(context);
     final steps = [
       (l10n.homeStep1Title, l10n.homeStep1Text, Icons.edit_note_rounded),
-      (l10n.homeStep2Title, l10n.homeStep2Text, Icons.request_quote_outlined),
-      (l10n.homeStep3Title, l10n.homeStep3Text, Icons.event_available_outlined),
+      (l10n.homeStep2Title, l10n.homeStep2Text, Icons.request_quote_rounded),
+      (l10n.homeStep3Title, l10n.homeStep3Text, Icons.event_available_rounded),
     ];
 
-    Widget step(int index) {
-      final (title, body, icon) = steps[index];
-      return Column(
+    return ContentWidth(
+      verticalPadding: AppSpacing.section(compact),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final row = constraints.maxWidth >= 760;
+          final cards = [for (var i = 0; i < steps.length; i++) _StepCard(number: i + 1, title: steps[i].$1, body: steps[i].$2, icon: steps[i].$3)];
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionHeader(title: l10n.homeStepsTitle, subtitle: l10n.homeStepsSubtitle),
+              Gap.h32,
+              if (row)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < cards.length; i++) ...[if (i > 0) Gap.w16, Expanded(child: cards[i])],
+                    ],
+                  ),
+                )
+              else
+                for (var i = 0; i < cards.length; i++) ...[if (i > 0) Gap.h16, cards[i]],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _StepCard extends StatelessWidget {
+  const _StepCard({required this.number, required this.title, required this.body, required this.icon});
+
+  final int number;
+  final String title;
+  final String body;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = context.textStyles;
+    final p = context.palette;
+    return BrovialCard(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: BrovialColors.yellow,
-                foregroundColor: BrovialColors.black,
-                child: Text('${index + 1}', style: const TextStyle(fontWeight: FontWeight.w900)),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: const BoxDecoration(color: BrovialColors.yellow, borderRadius: AppRadius.mdAll),
+                child: Icon(icon, color: BrovialColors.black, size: 26),
               ),
-              const SizedBox(width: 12),
-              Icon(icon, color: BrovialColors.black),
+              const Spacer(),
+              // Big step number as a quiet watermark; the title carries the meaning.
+              ExcludeSemantics(
+                child: Text(
+                  number.toString().padLeft(2, '0'),
+                  style: text.headlineLarge?.copyWith(color: p.border, fontWeight: FontWeight.w800),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 14),
-          Text(title, style: text.titleLarge),
-          const SizedBox(height: 6),
-          Text(body, style: text.bodyLarge?.copyWith(color: BrovialColors.grey700)),
+          Gap.h24,
+          Semantics(
+            label: '$number.',
+            child: Text(title, style: text.titleLarge),
+          ),
+          Gap.h8,
+          Text(body, style: text.bodyMedium?.copyWith(color: p.textMuted, height: 1.55)),
         ],
-      );
-    }
-
-    return ContentWidth(
-      verticalPadding: 56,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final row = constraints.maxWidth >= 760;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.homeStepsTitle, style: text.headlineMedium),
-              const SizedBox(height: 28),
-              if (row)
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (var i = 0; i < steps.length; i++) ...[if (i > 0) const SizedBox(width: 32), Expanded(child: step(i))],
-                  ],
-                )
-              else
-                for (var i = 0; i < steps.length; i++) ...[if (i > 0) const SizedBox(height: 28), step(i)],
-            ],
-          );
-        },
       ),
     );
   }
@@ -321,18 +376,16 @@ class _ServicesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
+    final compact = Breakpoints.isCompact(context);
     return ColoredBox(
-      color: BrovialColors.grey50,
+      color: context.palette.surfaceSubtle,
       child: ContentWidth(
-        verticalPadding: 56,
+        verticalPadding: AppSpacing.section(compact),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.homeServicesTitle, style: text.headlineMedium),
-            const SizedBox(height: 8),
-            Text(l10n.homeServicesSubtitle, style: text.bodyLarge?.copyWith(color: BrovialColors.grey700)),
-            const SizedBox(height: 28),
+            SectionHeader(title: l10n.homeServicesTitle, subtitle: l10n.homeServicesSubtitle),
+            Gap.h32,
             const ServiceGrid(),
           ],
         ),
@@ -341,43 +394,101 @@ class _ServicesSection extends StatelessWidget {
   }
 }
 
+/// Four promises that follow from how the app works (offer before work, one
+/// contact, everything in one place, no location data).
+class _TrustSection extends StatelessWidget {
+  const _TrustSection();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final text = context.textStyles;
+    final p = context.palette;
+    final compact = Breakpoints.isCompact(context);
+    final items = [
+      (Icons.request_quote_rounded, l10n.homeTrust1Title, l10n.homeTrust1Text),
+      (Icons.support_agent_rounded, l10n.homeTrust2Title, l10n.homeTrust2Text),
+      (Icons.dashboard_rounded, l10n.homeTrust3Title, l10n.homeTrust3Text),
+      (Icons.shield_rounded, l10n.homeTrust4Title, l10n.homeTrust4Text),
+    ];
+
+    Widget item((IconData, String, String) e) => Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
+              child: Icon(e.$1, color: p.onAccentSoft, size: 24),
+            ),
+            Gap.w16,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(e.$2, style: text.titleMedium),
+                  Gap.h4,
+                  Text(e.$3, style: text.bodyMedium?.copyWith(color: p.textMuted, height: 1.55)),
+                ],
+              ),
+            ),
+          ],
+        );
+
+    return ContentWidth(
+      key: const ValueKey('home-trust'),
+      verticalPadding: AppSpacing.section(compact),
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final columns = c.maxWidth >= 900 ? 4 : (c.maxWidth >= 560 ? 2 : 1);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SectionHeader(eyebrow: l10n.homeTrustEyebrow, title: l10n.homeTrustTitle),
+              Gap.h32,
+              ResponsiveGrid(columns: columns, spacing: AppSpacing.s32, children: [for (final e in items) item(e)]),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Yellow band: one more invitation to start a request (black button).
 class _CtaBanner extends StatelessWidget {
   const _CtaBanner();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final wide = MediaQuery.sizeOf(context).width >= Breakpoints.expanded;
+    final text = context.textStyles;
+    final width = MediaQuery.sizeOf(context).width;
+    final wide = width >= Breakpoints.expanded;
+    const ink = BrovialColors.black;
 
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.homeBannerTitle, style: text.headlineSmall),
-        const SizedBox(height: 8),
-        Text(l10n.homeBannerText, style: text.bodyLarge),
+        Semantics(header: true, child: Text(l10n.homeBannerTitle, style: text.headlineMedium?.copyWith(color: ink))),
+        Gap.h8,
+        Text(l10n.homeBannerText, style: text.bodyLarge?.copyWith(color: ink, height: 1.5)),
       ],
     );
-    final button = FilledButton.icon(
+    final button = BrovialButton(
+      label: l10n.homeCtaStartRequest,
+      icon: Icons.arrow_forward_rounded,
+      variant: BrovialButtonVariant.inverse,
       onPressed: () => context.go(AppRoutes.newRequest),
-      style: FilledButton.styleFrom(backgroundColor: BrovialColors.black, foregroundColor: BrovialColors.white),
-      icon: const Icon(Icons.arrow_forward_rounded),
-      label: Text(l10n.homeCtaStartRequest),
     );
 
     return ColoredBox(
       color: BrovialColors.yellow,
       child: ContentWidth(
-        verticalPadding: 48,
+        verticalPadding: width < Breakpoints.medium ? AppSpacing.s48 : AppSpacing.s64,
         child: wide
-            ? Row(
-                children: [
-                  Expanded(child: copy),
-                  const SizedBox(width: 32),
-                  button,
-                ],
-              )
-            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, const SizedBox(height: 24), button]),
+            ? Row(children: [Expanded(child: copy), Gap.w32, button])
+            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, Gap.h24, button]),
       ),
     );
   }

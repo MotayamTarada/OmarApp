@@ -26,7 +26,7 @@ void main() {
     final backend = FakeBackend()..failServicesTimes = 1;
     await pumpBrovialApp(tester, backend: backend, size: desktopSize);
     expect(find.byKey(const ValueKey('hero-service-1')), findsNothing);
-    expect(find.byIcon(Icons.electrical_services), findsOneWidget);
+    expect(find.byIcon(Icons.electrical_services_rounded), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

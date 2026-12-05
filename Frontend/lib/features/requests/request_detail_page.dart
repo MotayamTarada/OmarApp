@@ -10,6 +10,7 @@ import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/service_request.dart';
@@ -73,7 +74,7 @@ class _Detail extends StatelessWidget {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final s = request.summary;
-    final muted = text.bodyMedium?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodyMedium?.copyWith(color: context.palette.textMuted);
     final address = [request.street, [request.zip, s.city].whereType<String>().join(' ')]
         .whereType<String>()
         .where((p) => p.trim().isNotEmpty)
@@ -86,7 +87,7 @@ class _Detail extends StatelessWidget {
           PageHeader(
             title: s.title,
             subtitle: s.number,
-            trailing: StatusChip(status: s.status),
+            trailing: RequestStatusChip(status: s.status),
           ),
           ContentWidth(
             verticalPadding: 32,
@@ -187,7 +188,7 @@ class AnswerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final labelWidget = Text(label, style: text.bodyMedium?.copyWith(color: BrovialColors.grey700));
+    final labelWidget = Text(label, style: text.bodyMedium?.copyWith(color: context.palette.textMuted));
     final valueWidget = Text(value, style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w600));
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
@@ -238,7 +239,7 @@ class _RequestMediaTileState extends State<RequestMediaTile> {
           borderRadius: BorderRadius.circular(12),
           child: SizedBox.square(
             dimension: size,
-            child: ColoredBox(color: BrovialColors.grey100, child: child),
+            child: ColoredBox(color: context.palette.surfaceMuted, child: child),
           ),
         );
 
@@ -253,7 +254,7 @@ class _RequestMediaTileState extends State<RequestMediaTile> {
               const Icon(Icons.videocam_outlined, size: 36),
               const SizedBox(height: 6),
               Text(m.originalName, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: text.bodySmall),
-              Text(formatBytes(m.sizeBytes), style: text.bodySmall?.copyWith(color: BrovialColors.grey700)),
+              Text(formatBytes(m.sizeBytes), style: text.bodySmall?.copyWith(color: context.palette.textMuted)),
             ],
           ),
         ),

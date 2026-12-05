@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_footer.dart';
 import '../../core/widgets/page_header.dart';
 import 'widgets/service_grid.dart';
@@ -17,7 +18,7 @@ class ServicesPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PageHeader(title: l10n.servicesTitle, subtitle: l10n.servicesSubtitle),
-          const ContentWidth(verticalPadding: 40, child: ServiceGrid()),
+          const ContentWidth(verticalPadding: AppSpacing.s48, child: ServiceGrid()),
           const AppFooter(),
         ],
       ),

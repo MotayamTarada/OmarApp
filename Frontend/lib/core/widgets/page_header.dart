@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../layout/breakpoints.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../theme/theme_context.dart';
 
-/// Black title band at the top of inner pages.
+/// Dark title band at the top of inner pages (ink in both themes).
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
@@ -21,34 +22,33 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final p = context.palette;
     final compact = Breakpoints.isCompact(context);
     return ColoredBox(
-      color: BrovialColors.black,
+      color: p.ink,
       child: ContentWidth(
-        verticalPadding: compact ? 28 : 44,
+        verticalPadding: compact ? AppSpacing.s32 : AppSpacing.s48,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (leading != null) ...[leading!, const SizedBox(width: 16)],
+            if (leading != null) ...[leading!, Gap.w16],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: (compact ? text.headlineSmall : text.headlineMedium)
-                        ?.copyWith(color: BrovialColors.white),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: (compact ? text.headlineSmall : text.headlineLarge)?.copyWith(color: p.onInk),
+                    ),
                   ),
                   if (subtitle != null) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      subtitle!,
-                      style: text.bodyLarge
-                          ?.copyWith(color: BrovialColors.onDarkMuted),
-                    ),
+                    Gap.h8,
+                    Text(subtitle!, style: text.bodyLarge?.copyWith(color: p.onInkMuted)),
                   ],
                   if (trailing != null) ...[
-                    const SizedBox(height: 16),
+                    Gap.h24,
                     trailing!,
                   ],
                 ],

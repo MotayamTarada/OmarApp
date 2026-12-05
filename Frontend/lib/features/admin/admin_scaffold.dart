@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 
 /// Admin sections. More are added with the later parts of step 8.
 enum AdminSection {
@@ -77,7 +78,7 @@ class AdminScaffold extends StatelessWidget {
         children: [
           NavigationRail(
             extended: MediaQuery.sizeOf(context).width >= 1280,
-            backgroundColor: BrovialColors.grey50,
+            backgroundColor: context.palette.surfaceSubtle,
             indicatorColor: BrovialColors.yellow,
             selectedIndex: section.index,
             labelType: MediaQuery.sizeOf(context).width >= 1280 ? NavigationRailLabelType.none : NavigationRailLabelType.all,
@@ -97,7 +98,7 @@ class AdminScaffold extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Material(
-          color: BrovialColors.grey50,
+          color: context.palette.surfaceSubtle,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

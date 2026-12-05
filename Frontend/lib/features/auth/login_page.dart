@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/router/app_routes.dart';
+import '../../core/widgets/brovial_button.dart';
 import '../../providers/auth_provider.dart';
 import '../request_form/pending_request.dart';
 import 'auth_form_layout.dart';
@@ -83,7 +84,7 @@ class _LoginPageState extends State<LoginPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (_error != null) ...[InfoBanner(message: _error!, icon: Icons.error_outline, isError: true), const SizedBox(height: 16)],
+              if (_error != null) ...[InfoBanner(message: _error!, icon: Icons.error_outline_rounded, isError: true), const SizedBox(height: 16)],
               TextFormField(
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
@@ -106,10 +107,7 @@ class _LoginPageState extends State<LoginPage> {
                 onSubmitted: (_) => _busy ? null : _submit(),
               ),
               const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2.5)) : Text(l10n.loginButton),
-              ),
+              BrovialButton(label: l10n.loginButton, loading: _busy, expand: true, onPressed: _submit),
               const SizedBox(height: 16),
               Wrap(
                 alignment: WrapAlignment.center,

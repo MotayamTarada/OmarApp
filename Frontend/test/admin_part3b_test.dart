@@ -7,6 +7,8 @@ import 'helpers/fake_backend.dart';
 
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
+  // A confirmation snackbar from the previous step must not cover the target.
+  ScaffoldMessenger.maybeOf(tester.element(finder))?.clearSnackBars();
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();

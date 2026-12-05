@@ -6,6 +6,7 @@ import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/chat_message.dart';
@@ -62,7 +63,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
               ListTile(
                 key: ValueKey('notification-${n.id}'),
                 minTileHeight: 64,
-                leading: Icon(_icon(n.type), color: BrovialColors.black),
+                leading: Icon(_icon(n.type), color: context.palette.text),
                 title: Text(n.title, style: TextStyle(fontWeight: n.isRead ? FontWeight.w400 : FontWeight.w800)),
                 subtitle: Text(
                   [if (n.body != null) n.body!, '${formatDate(n.createdAt)} ${formatTime(n.createdAt)}'].join('\n'),

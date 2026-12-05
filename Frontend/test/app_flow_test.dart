@@ -204,6 +204,9 @@ void main() {
       expect(find.text('kunde@brovial.de'), findsOneWidget);
       expect(find.text('Beispielweg 12, 10437 Berlin'), findsOneWidget);
 
+      // The appearance card pushed the button below the fold.
+      await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Abmelden'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, 'Abmelden'));
       await tester.pumpAndSettle();
 

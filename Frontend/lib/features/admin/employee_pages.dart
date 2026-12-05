@@ -7,6 +7,7 @@ import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/money.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/admin_calendar.dart';
@@ -34,8 +35,8 @@ class _EmployeeAvatar extends StatelessWidget {
     final fg = ThemeData.estimateBrightnessForColor(e.color) == Brightness.dark ? BrovialColors.white : BrovialColors.black;
     final initials = '${e.firstName.characters.firstOrNull ?? ''}${e.lastName.characters.firstOrNull ?? ''}'.toUpperCase();
     return CircleAvatar(
-      backgroundColor: e.isActive ? e.color : BrovialColors.grey200,
-      foregroundColor: e.isActive ? fg : BrovialColors.grey700,
+      backgroundColor: e.isActive ? e.color : context.palette.border,
+      foregroundColor: e.isActive ? fg : context.palette.textMuted,
       child: Text(initials),
     );
   }
@@ -115,7 +116,7 @@ class _AdminEmployeesPageState extends State<AdminEmployeesPage> {
                           children: [
                             if (e.hasLogin) Tooltip(message: l10n.employeeHasLogin, child: const Icon(Icons.key_outlined, size: 18)),
                             if (!e.isActive)
-                              StatusPill(label: l10n.employeesFilterInactive, background: BrovialColors.grey200, foreground: BrovialColors.grey700),
+                              StatusPill(label: l10n.employeesFilterInactive, tone: StatusTone.neutral),
                           ],
                         ),
                         onTap: () => context.go('/admin/mitarbeiter/${e.id}'),
@@ -272,7 +273,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
                                     decoration: BoxDecoration(
                                       color: c,
                                       shape: BoxShape.circle,
-                                      border: Border.all(color: c == _color ? BrovialColors.black : BrovialColors.grey200, width: c == _color ? 3 : 1),
+                                      border: Border.all(color: c == _color ? context.palette.text : context.palette.border, width: c == _color ? 3 : 1),
                                     ),
                                     child: c == _color
                                         ? Icon(Icons.check, color: ThemeData.estimateBrightnessForColor(c) == Brightness.dark ? BrovialColors.white : BrovialColors.black)
@@ -285,7 +286,7 @@ class _EmployeeFormState extends State<_EmployeeForm> {
                         if (_errors['calendar_color'] != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
-                            child: Text(_errors['calendar_color']!, style: const TextStyle(color: BrovialColors.error)),
+                            child: Text(_errors['calendar_color']!, style: TextStyle(color: context.palette.error)),
                           ),
                       ],
                     ),
@@ -385,7 +386,7 @@ class _EmployeeDetailBodyState extends State<_EmployeeDetailBody> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
           FilledButton(
-            style: danger ? FilledButton.styleFrom(backgroundColor: BrovialColors.error, foregroundColor: BrovialColors.white) : null,
+            style: danger ? FilledButton.styleFrom(backgroundColor: context.palette.error, foregroundColor: context.colors.onError) : null,
             onPressed: () => Navigator.pop(context, true),
             child: Text(action),
           ),
@@ -445,15 +446,15 @@ class _EmployeeDetailBodyState extends State<_EmployeeDetailBody> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodyMedium?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodyMedium?.copyWith(color: context.palette.textMuted);
     final upcoming = widget.detail.upcoming;
 
     return AdminScaffold(
       section: AdminSection.employees,
       title: e.fullName,
       actions: [
-        if (!e.isActive) StatusPill(label: l10n.employeesFilterInactive, background: BrovialColors.grey200, foreground: BrovialColors.grey700),
-        if (e.hasLogin) StatusPill(label: l10n.employeeHasLogin, background: BrovialColors.white, foreground: BrovialColors.black),
+        if (!e.isActive) StatusPill(label: l10n.employeesFilterInactive, tone: StatusTone.neutral),
+        if (e.hasLogin) StatusPill(label: l10n.employeeHasLogin, tone: StatusTone.neutral),
       ],
       child: AdminBody(
         children: [
@@ -496,7 +497,7 @@ class _EmployeeDetailBodyState extends State<_EmployeeDetailBody> {
                     if (e.canDelete)
                       OutlinedButton(
                         key: const ValueKey('employee-delete'),
-                        style: OutlinedButton.styleFrom(foregroundColor: BrovialColors.error, side: const BorderSide(color: BrovialColors.error)),
+                        style: OutlinedButton.styleFrom(foregroundColor: context.palette.error, side: BorderSide(color: context.palette.error)),
                         onPressed: _busy ? null : _delete,
                         child: Text(l10n.employeeDelete),
                       ),
@@ -504,7 +505,7 @@ class _EmployeeDetailBodyState extends State<_EmployeeDetailBody> {
                 ),
                 if (!e.canDelete) ...[
                   const SizedBox(height: 8),
-                  Text(l10n.employeeCannotDelete, style: text.bodySmall?.copyWith(color: BrovialColors.grey700)),
+                  Text(l10n.employeeCannotDelete, style: text.bodySmall?.copyWith(color: context.palette.textMuted)),
                 ],
               ],
             ),

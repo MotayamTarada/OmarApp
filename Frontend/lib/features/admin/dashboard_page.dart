@@ -6,6 +6,7 @@ import '../../core/formatting.dart';
 import '../../core/l10n/enum_labels.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../models/admin.dart';
 import '../../models/service_request.dart';
 import '../../services/admin_api.dart';
@@ -118,7 +119,7 @@ class _Kpi extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final bg = alert ? const Color(0xFFFDECEA) : (highlight ? BrovialColors.yellowLight : BrovialColors.white);
+    final bg = alert ? context.palette.errorSoft : (highlight ? context.palette.accentSoft : context.palette.surfaceRaised);
     return Card(
       color: bg,
       child: InkWell(
@@ -128,7 +129,7 @@ class _Kpi extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: alert ? BrovialColors.error : BrovialColors.black),
+              Icon(icon, color: alert ? context.palette.error : (highlight ? context.palette.onAccentSoft : context.palette.text)),
               const SizedBox(height: 8),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -136,7 +137,7 @@ class _Kpi extends StatelessWidget {
                 child: Text(value, style: text.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
               ),
               Text(label, style: text.bodyMedium),
-              if (detail != null) Text(detail!, style: text.bodySmall?.copyWith(color: BrovialColors.grey700)),
+              if (detail != null) Text(detail!, style: text.bodySmall?.copyWith(color: context.palette.textMuted)),
             ],
           ),
         ),
@@ -172,8 +173,8 @@ class _StatusBars extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: count / max,
                           minHeight: 10,
-                          color: status == RequestStatus.neu ? BrovialColors.yellow : BrovialColors.black,
-                          backgroundColor: BrovialColors.grey100,
+                          color: status == RequestStatus.neu ? BrovialColors.yellow : context.palette.text,
+                          backgroundColor: context.palette.surfaceMuted,
                         ),
                       ),
                     ),
@@ -196,7 +197,7 @@ class _Upcoming extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: BrovialColors.grey700);
+    final muted = Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.textMuted);
     return FormSection(
       title: l10n.adminUpcoming,
       child: d.upcoming.isEmpty
@@ -234,7 +235,7 @@ class _Recent extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               title: Text(r.title, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text('${r.number} · ${r.customerName} · ${formatDate(r.createdAt)}'),
-              trailing: StatusChip(status: r.status),
+              trailing: RequestStatusChip(status: r.status),
               onTap: () => context.go('/admin/anfragen/${r.id}'),
             ),
         ],

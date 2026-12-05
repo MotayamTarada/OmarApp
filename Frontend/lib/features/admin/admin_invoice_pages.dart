@@ -7,7 +7,7 @@ import '../../core/external_links.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/money.dart';
-import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/admin.dart';
@@ -77,7 +77,7 @@ class _AdminInvoicesPageState extends State<AdminInvoicesPage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
-    final muted = text.bodySmall?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodySmall?.copyWith(color: context.palette.textMuted);
     final filters = <(String, InvoiceStatus?)>[
       (l10n.adminInvoicesAll, null),
       (l10n.invoiceStatusOffen, InvoiceStatus.offen),
@@ -265,7 +265,7 @@ class _AdminInvoiceBodyState extends State<_AdminInvoiceBody> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: BrovialColors.grey700);
+    final muted = Theme.of(context).textTheme.bodyMedium?.copyWith(color: context.palette.textMuted);
     return AdminScaffold(
       section: AdminSection.invoices,
       title: i.isStorno ? '${l10n.invoiceStatusStorno} ${i.number}' : i.number,
@@ -308,7 +308,7 @@ class _AdminInvoiceBodyState extends State<_AdminInvoiceBody> {
               if (i.canCancel)
                 OutlinedButton(
                   key: const ValueKey('invoice-cancel'),
-                  style: OutlinedButton.styleFrom(foregroundColor: BrovialColors.error, side: const BorderSide(color: BrovialColors.error)),
+                  style: OutlinedButton.styleFrom(foregroundColor: context.palette.error, side: BorderSide(color: context.palette.error)),
                   onPressed: _busy ? null : _cancel,
                   child: Text(l10n.adminInvoiceCancel),
                 ),
@@ -360,7 +360,7 @@ class _CancelDialogState extends State<_CancelDialog> {
             Text(l10n.adminInvoiceCancelText(widget.invoice.number)),
             if (widget.invoice.status == InvoiceStatus.bezahlt) ...[
               const SizedBox(height: 8),
-              Text(l10n.adminInvoiceCancelPaid, style: const TextStyle(color: BrovialColors.error, fontWeight: FontWeight.w600)),
+              Text(l10n.adminInvoiceCancelPaid, style: TextStyle(color: context.palette.error, fontWeight: FontWeight.w600)),
             ],
             const SizedBox(height: 12),
             TextField(
@@ -378,7 +378,7 @@ class _CancelDialogState extends State<_CancelDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           key: const ValueKey('cancel-confirm'),
-          style: FilledButton.styleFrom(backgroundColor: BrovialColors.error, foregroundColor: BrovialColors.white),
+          style: FilledButton.styleFrom(backgroundColor: context.palette.error, foregroundColor: context.colors.onError),
           onPressed: () => Navigator.pop(context, _reason.text),
           child: Text(l10n.adminInvoiceCancel),
         ),
@@ -590,7 +590,7 @@ class _NewInvoiceFormState extends State<_NewInvoiceForm> {
           ),
           if (widget.offers.isEmpty) ...[
             const SizedBox(height: 8),
-            Text(l10n.adminInvoiceNoOffer, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: BrovialColors.grey700)),
+            Text(l10n.adminInvoiceNoOffer, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.palette.textMuted)),
           ],
           const SizedBox(height: 16),
           if (_fromOffer && _offer != null)
@@ -618,7 +618,7 @@ class _NewInvoiceFormState extends State<_NewInvoiceForm> {
               ),
             )
           else ...[
-            if (_errors['items'] != null) Text(_errors['items']!, style: const TextStyle(color: BrovialColors.error)),
+            if (_errors['items'] != null) Text(_errors['items']!, style: TextStyle(color: context.palette.error)),
             for (var i = 0; i < _items.length; i++) ...[
               LineItemEditor(
                 key: _items[i].key,

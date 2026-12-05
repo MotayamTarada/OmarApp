@@ -2492,4 +2492,69 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get legalOnlyEnglish => 'Dieser Text liegt nur auf Englisch vor.';
+
+  @override
+  String get loadingLabel => 'Wird geladen …';
+
+  @override
+  String get accountAppearance => 'Darstellung';
+
+  @override
+  String get accountAppearanceHint =>
+      'Hell, dunkel oder wie auf Ihrem Gerät eingestellt.';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Hell';
+
+  @override
+  String get themeDark => 'Dunkel';
+
+  @override
+  String get homeStepsSubtitle => 'In drei Schritten von der Idee zum Termin.';
+
+  @override
+  String get homeTrustEyebrow => 'Darauf können Sie sich verlassen';
+
+  @override
+  String get homeTrustTitle => 'Klar geregelt, von Anfang an';
+
+  @override
+  String get homeTrust1Title => 'Angebot vor Arbeitsbeginn';
+
+  @override
+  String get homeTrust1Text =>
+      'Sie erhalten ein individuelles, schriftliches Angebot und entscheiden in Ruhe, bevor gearbeitet wird.';
+
+  @override
+  String get homeTrust2Title => 'Ein Ansprechpartner';
+
+  @override
+  String get homeTrust2Text =>
+      'Wir koordinieren alle Gewerke Ihres Projekts. Sie müssen niemanden einzeln beauftragen.';
+
+  @override
+  String get homeTrust3Title => 'Alles im Blick';
+
+  @override
+  String get homeTrust3Text =>
+      'Anfragen, Angebote, Termine, Nachrichten und Rechnungen finden Sie gesammelt in der App.';
+
+  @override
+  String get homeTrust4Title => 'Datensparsam';
+
+  @override
+  String get homeTrust4Text =>
+      'Fotos speichern wir ohne Standortdaten, und die App fragt nie nach Ihrem Standort.';
+
+  @override
+  String get serviceCardAction => 'Jetzt anfragen';
+
+  @override
+  String get footerExplore => 'Entdecken';
+
+  @override
+  String get footerLegal => 'Rechtliches';
 }

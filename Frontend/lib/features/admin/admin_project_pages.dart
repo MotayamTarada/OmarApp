@@ -7,6 +7,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/admin_catalog.dart' show mentionsPainting, movedIds;
@@ -29,8 +30,8 @@ const projectMaxImageMb = 10;
 const _photoExtensions = {'jpg', 'jpeg', 'png', 'webp'};
 
 StatusPill _publishedPill(AppLocalizations l10n, bool published) => published
-    ? StatusPill(label: l10n.refPublished, background: BrovialColors.yellow, foreground: BrovialColors.black)
-    : StatusPill(label: l10n.refDraft, background: BrovialColors.grey200, foreground: BrovialColors.grey700);
+    ? StatusPill(label: l10n.refPublished, tone: StatusTone.success)
+    : StatusPill(label: l10n.refDraft, tone: StatusTone.neutral);
 
 // ---------------------------------------------------------------- list
 
@@ -92,9 +93,9 @@ class AdminProjectsPage extends StatelessWidget {
                             width: 64,
                             height: 48,
                             child: p.cover == null
-                                ? const ColoredBox(
-                                    color: BrovialColors.grey100,
-                                    child: Icon(Icons.photo_outlined, color: BrovialColors.grey500),
+                                ? ColoredBox(
+                                    color: context.palette.surfaceMuted,
+                                    child: Icon(Icons.photo_outlined, color: context.palette.textSubtle),
                                   )
                                 : ApiImage(path: p.cover!.thumbUrl),
                           ),
@@ -472,7 +473,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: BrovialColors.error, foregroundColor: BrovialColors.white),
+            style: FilledButton.styleFrom(backgroundColor: context.palette.error, foregroundColor: context.colors.onError),
             onPressed: () => Navigator.pop(context, true),
             child: Text(action),
           ),
@@ -487,7 +488,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
     final l10n = context.l10n;
     final api = context.read<AdminApi>();
     final text = Theme.of(context).textTheme;
-    final muted = text.bodyMedium?.copyWith(color: BrovialColors.grey700);
+    final muted = text.bodyMedium?.copyWith(color: context.palette.textMuted);
     final imageIds = [for (final i in p.images) i.id];
     final upload = _upload;
 
@@ -510,7 +511,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.refPhotosHint(projectMaxImageMb, projectMaxImages), style: text.bodySmall?.copyWith(color: BrovialColors.grey700)),
+                Text(l10n.refPhotosHint(projectMaxImageMb, projectMaxImages), style: text.bodySmall?.copyWith(color: context.palette.textMuted)),
                 if (upload != null) ...[
                   const SizedBox(height: 12),
                   Text(l10n.refUploading(upload.done, upload.total), key: const ValueKey('project-uploading')),
@@ -550,7 +551,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                                       Positioned(
                                         left: 6,
                                         top: 6,
-                                        child: StatusPill(label: l10n.refCover, background: BrovialColors.yellow, foreground: BrovialColors.black),
+                                        child: StatusPill(label: l10n.refCover, tone: StatusTone.brand),
                                       ),
                                   ],
                                 ),
@@ -587,7 +588,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                                                 await _run(() => api.deleteProjectImage(p.id, image.id), l10n.refPhotoDeleted);
                                               }
                                             },
-                                      icon: const Icon(Icons.delete_outline, color: BrovialColors.error),
+                                      icon: Icon(Icons.delete_outline, color: context.palette.error),
                                     ),
                                     IconButton(
                                       key: ValueKey('photo-${image.id}-back'),
@@ -620,7 +621,7 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                   Text(
                     l10n.refNeedPhoto,
                     key: const ValueKey('project-need-photo'),
-                    style: text.bodySmall?.copyWith(color: BrovialColors.error),
+                    style: text.bodySmall?.copyWith(color: context.palette.error),
                   ),
                 ],
                 const SizedBox(height: 12),
@@ -644,8 +645,8 @@ class _ProjectEditorState extends State<_ProjectEditor> {
                     OutlinedButton(
                       key: const ValueKey('project-delete'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: BrovialColors.error,
-                        side: const BorderSide(color: BrovialColors.error),
+                        foregroundColor: context.palette.error,
+                        side: BorderSide(color: context.palette.error),
                       ),
                       onPressed: _busy
                           ? null
