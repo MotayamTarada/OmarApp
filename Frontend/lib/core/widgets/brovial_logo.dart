@@ -12,7 +12,7 @@ class BrovialLogo extends StatelessWidget {
     this.handwerk = false,
   });
 
-  static const String markAsset = 'assets/images/brovial_bv_ocean.png';
+  static const String markAsset = 'assets/images/brovial_bv_gold.png';
 
   final bool onDark;
   final double size;
@@ -32,12 +32,20 @@ class BrovialLogo extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(
-              markAsset,
-              width: size * 2.45,
-              height: size * 1.4,
-              color: p.accent,
-              filterQuality: FilterQuality.medium,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: onDark ? Colors.transparent : p.ink,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Padding(
+                padding: onDark ? EdgeInsets.zero : const EdgeInsets.all(4),
+                child: Image.asset(
+                  markAsset,
+                  width: size * 2.45,
+                  height: size * 1.4,
+                  filterQuality: FilterQuality.medium,
+                ),
+              ),
             ),
             const SizedBox(width: 8),
             Column(

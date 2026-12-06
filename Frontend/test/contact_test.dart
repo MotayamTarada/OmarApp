@@ -25,6 +25,7 @@ void main() {
     expect(logos, isNotEmpty);
     for (final image in logos) {
       expect((image.image as AssetImage).assetName, BrovialLogo.markAsset);
+      expect(image.color, isNull, reason: 'the original white and gold are retained');
     }
     expect(find.text('Brovial'), findsOneWidget);
     expect(tester.widget<BrovialLogo>(find.byType(BrovialLogo).first).size, 33);

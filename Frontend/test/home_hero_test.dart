@@ -48,9 +48,9 @@ void main() {
     expect(tester.getSize(action).height, greaterThanOrEqualTo(78));
     expect(find.byKey(const ValueKey('hero-our-work')), findsNothing);
     expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFF111111));
-    const introBlue = Color(0xFFF7F7F4);
-    const actionBlue = Color(0xFF2A2A2A);
-    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, const Color(0xFF111111));
+    const introBlack = Color(0xFF111111);
+    const actionGraphite = Color(0xFF2A2A2A);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, introBlack);
     expect(
       find.ancestor(of: find.text("So funktioniert's"), matching: find.byWidgetPredicate(
         (widget) => widget is ColoredBox && widget.color == const Color(0xFFEFEFEB),
@@ -59,7 +59,7 @@ void main() {
     );
     expect(
       tester.widget<Material>(find.descendant(of: inspection, matching: find.byType(Material))).color,
-      actionBlue,
+      actionGraphite,
     );
     expect(find.text('Öffnungszeiten'), findsOneWidget);
     final imprint = find.byKey(const ValueKey('footer-imprint'));
@@ -75,13 +75,12 @@ void main() {
     expect(find.byKey(const ValueKey('footer-legal')), findsNothing);
     final steps = find.byKey(const ValueKey('home-steps-action'));
     expect(steps, findsOneWidget);
-    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, introBlue);
-    expect(
-      find.ancestor(of: steps, matching: find.byWidgetPredicate(
-        (widget) => widget is ColoredBox && widget.color == introBlue,
-      )),
-      findsOneWidget,
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, introBlack);
+    final introBackground = find.byWidgetPredicate(
+      (widget) => widget is ColoredBox && widget.color == introBlack,
     );
+    expect(find.ancestor(of: action, matching: introBackground), findsOneWidget);
+    expect(find.ancestor(of: steps, matching: introBackground), findsNothing);
   });
 
   for (final language in ['de', 'en']) {

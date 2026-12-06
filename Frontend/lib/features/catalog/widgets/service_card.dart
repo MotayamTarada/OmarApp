@@ -37,16 +37,7 @@ class ServiceCard extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: p.ink,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Icon(serviceIcon(service.icon), color: p.accent, size: 26),
-                      ),
-                    ),
+                    ServiceIconTile(icon: service.icon, size: 38),
                     Gap.h8,
                     if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
                       FittedBox(
@@ -114,10 +105,10 @@ class ServiceIconTile extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: context.palette.accentSoft,
+        color: context.palette.accent,
         borderRadius: BorderRadius.circular(size * 0.25),
       ),
-      child: Icon(serviceIcon(icon), color: context.palette.onAccentSoft, size: size * 0.55),
+      child: Icon(serviceIcon(icon), color: context.palette.onAccent, size: size * 0.55),
     );
   }
 }

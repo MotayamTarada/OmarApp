@@ -35,14 +35,13 @@ class AppShell extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= fullNavBarWidth(auth);
     final l10n = context.l10n;
     final home = location == AppRoutes.home;
-    final darkHeader = home && Breakpoints.isExpanded(context);
     final palette = context.palette;
 
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 76,
-        backgroundColor: darkHeader ? palette.ink : (home ? context.homeIntroSurface : palette.surface),
-        foregroundColor: darkHeader ? palette.onInk : palette.text,
+        backgroundColor: home ? palette.ink : palette.surface,
+        foregroundColor: home ? palette.onInk : palette.text,
         surfaceTintColor: Colors.transparent,
         titleSpacing: wide ? 32 : 16,
         title: Semantics(
@@ -53,12 +52,12 @@ class AppShell extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: BrovialLogo(onDark: darkHeader || context.isDark, size: 33, handwerk: true),
+              child: BrovialLogo(onDark: home || context.isDark, size: 33, handwerk: true),
             ),
           ),
         ),
         actions: [
-          if (!home || !Breakpoints.isCompact(context)) LanguageSwitch(onDark: darkHeader),
+          if (!home || !Breakpoints.isCompact(context)) LanguageSwitch(onDark: home),
           if (auth.isAuthenticated)
             const _NotificationBell()
           else if (home && !wide)
@@ -314,7 +313,7 @@ class _NavDrawer extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const BrovialLogo(onDark: false, handwerk: true),
+                BrovialLogo(onDark: context.isDark, handwerk: true),
                 const SizedBox(height: 8),
                 Text(auth.user?.fullName ?? l10n.appTagline, style: TextStyle(color: context.palette.textMuted)),
                 if (location == AppRoutes.home && Breakpoints.isCompact(context))

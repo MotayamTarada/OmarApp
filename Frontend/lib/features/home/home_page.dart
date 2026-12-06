@@ -45,11 +45,12 @@ class _HomePageState extends State<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ColoredBox(
-            color: context.homeIntroSurface,
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [_Hero(), _Steps()],
-            ),
+            color: context.palette.ink,
+            child: const _Hero(),
+          ),
+          ColoredBox(
+            color: context.isDark ? context.palette.inkRaised : context.palette.surfaceSubtle,
+            child: const _Steps(),
           ),
           const ContentWidth(child: ServiceGrid(compact: true)),
           const HomeReferencesSection(),
@@ -110,21 +111,21 @@ class _Hero extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.location_on_outlined, color: palette.text, size: 20),
+                  Icon(Icons.location_on_outlined, color: palette.accent, size: 20),
                   Gap.w8,
                   Flexible(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(german ? 'Dein Standort' : 'Your location',
-                            style: text.bodySmall?.copyWith(color: palette.text)),
+                            style: text.bodySmall?.copyWith(color: palette.onInkMuted)),
                         Text(location?.city ?? (german ? 'Standort auswählen' : 'Choose location'),
-                            style: text.titleSmall),
+                            style: text.titleSmall?.copyWith(color: palette.onInk)),
                       ],
                     ),
                   ),
                   Gap.w8,
-                  const Icon(Icons.keyboard_arrow_down, size: 16),
+                  Icon(Icons.keyboard_arrow_down, size: 16, color: palette.onInk),
                 ],
               ),
             ),
@@ -135,17 +136,17 @@ class _Hero extends StatelessWidget {
           TextSpan(children: [
             TextSpan(text: german ? 'Handwerker\n' : 'Tradespeople\n'),
             TextSpan(text: german ? 'in deiner Nähe.' : 'near you.',
-                style: TextStyle(backgroundColor: palette.accentSoft, color: palette.onAccentSoft)),
+                style: TextStyle(color: palette.accent)),
           ]),
           style: text.displaySmall?.copyWith(
             fontSize: compact ? 36 : 48,
             height: 1.16,
-            color: palette.text,
+            color: palette.onInk,
           ),
         ),
         Gap.h4,
         Text(german ? 'Alle Gewerke. Ein Ansprechpartner.' : 'Every trade. One point of contact.',
-            style: text.bodyMedium),
+            style: text.bodyMedium?.copyWith(color: palette.onInkMuted)),
       ],
     );
     final actions = Column(
@@ -219,7 +220,6 @@ class _HomeAction extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.primary = false,
-    this.onDark = false,
     this.minimumHeight = 0,
   });
 
@@ -228,23 +228,15 @@ class _HomeAction extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final bool primary;
-  final bool onDark;
   final double minimumHeight;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final background = onDark
-        ? (primary ? p.accent : p.inkRaised)
-        : (primary ? p.accent : p.surfaceRaised);
-    final foreground = onDark
-        ? (primary ? p.onAccent : p.onInk)
-        : (primary ? p.onAccent : p.text);
-    final subtitleColor = onDark
-        ? (primary ? p.onAccent : p.onInkMuted)
-        : (primary ? p.onAccent : p.textMuted);
+    final foreground = primary ? p.onAccent : p.onInk;
+    final subtitleColor = primary ? p.onAccent : p.onInkMuted;
     return Material(
-      color: background,
+      color: primary ? p.accent : p.inkRaised,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

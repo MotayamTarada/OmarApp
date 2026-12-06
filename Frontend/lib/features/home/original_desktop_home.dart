@@ -84,7 +84,6 @@ class _OriginalHero extends StatelessWidget {
                         subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
                         icon: Icons.description_outlined,
                         primary: true,
-                        onDark: true,
                         minimumHeight: 78,
                         onTap: () => context.go(AppRoutes.newRequest),
                       ),
@@ -94,7 +93,6 @@ class _OriginalHero extends StatelessWidget {
                         title: german ? 'Besichtigung buchen' : 'Book an inspection',
                         subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
                         icon: Icons.calendar_month_outlined,
-                        onDark: true,
                         minimumHeight: 78,
                         onTap: () => context.go(context.read<AuthProvider>().isCustomer
                             ? AppRoutes.standaloneInspection
