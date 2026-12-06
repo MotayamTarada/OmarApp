@@ -43,6 +43,10 @@ void main() {
     expect(tester.getTopLeft(heroTile).dx, greaterThan(tester.getTopLeft(action).dx));
     expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(heroTile).dy));
     expect(find.text('Alle Gewerke.\nEine App.', findRichText: true), findsOneWidget);
+    final banner = find.text('Mehrere Gewerke? Eine Anfrage.');
+    expect(find.ancestor(of: banner, matching: find.byWidgetPredicate(
+      (widget) => widget is ColoredBox && widget.color == const Color(0xFF111111),
+    )), findsOneWidget);
     final inspection = find.byKey(const ValueKey('desktop-inspection-action'));
     expect(tester.getTopLeft(inspection).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(tester.getSize(action).height, greaterThanOrEqualTo(78));
@@ -80,7 +84,28 @@ void main() {
       (widget) => widget is ColoredBox && widget.color == introBlack,
     );
     expect(find.ancestor(of: action, matching: introBackground), findsOneWidget);
-    expect(find.ancestor(of: steps, matching: introBackground), findsNothing);
+    expect(find.ancestor(of: steps, matching: introBackground), findsOneWidget);
+    expect(tester.widget<OutlinedButton>(steps).style?.backgroundColor?.resolve({}), introBlack);
+    for (final label in ['In 3 Schritten zum Handwerker', '01', '02', '03']) {
+      expect(find.descendant(of: steps, matching: find.text(label)), findsOneWidget);
+    }
+    await tester.ensureVisible(steps);
+    await tester.tap(steps);
+    await tester.pumpAndSettle();
+    expect(find.text('Schritt 1 von 3 · Leistungen'), findsOneWidget);
+  });
+
+  testWidgets('phone services button opens the full catalog', (tester) async {
+    await pumpBrovialApp(tester, size: phoneSize);
+    final services = find.byKey(const ValueKey('home-services-action'));
+    final tile = find.byKey(const ValueKey('service-card-1'));
+    expect(find.descendant(of: services, matching: find.text('Leistungen')), findsOneWidget);
+    expect(tester.getBottomRight(services).dy, lessThan(tester.getTopLeft(tile).dy));
+    await tester.ensureVisible(services);
+    await tester.tap(services);
+    await tester.pumpAndSettle();
+    expect(services, findsNothing);
+    expect(tile, findsOneWidget);
   });
 
   for (final language in ['de', 'en']) {

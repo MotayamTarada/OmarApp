@@ -221,17 +221,18 @@ class _FormHeader extends StatelessWidget {
     final compact = Breakpoints.isCompact(context);
 
     return ColoredBox(
-      color: palette.surface,
+      key: const ValueKey('request-form-header'),
+      color: palette.ink,
       child: ContentWidth(
         maxWidth: 960,
         verticalPadding: compact ? 16 : 24,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.requestFormTitle, style: (compact ? text.titleLarge : text.headlineSmall)?.copyWith(color: palette.text)),
+            Text(l10n.requestFormTitle, style: (compact ? text.titleLarge : text.headlineSmall)?.copyWith(color: palette.onInk)),
             const SizedBox(height: 12),
             if (compact)
-              Text('${l10n.formStepOf(step.index + 1, labels.length)} · ${labels[step.index]}', style: text.bodyMedium?.copyWith(color: palette.textMuted))
+              Text('${l10n.formStepOf(step.index + 1, labels.length)} · ${labels[step.index]}', style: text.bodyMedium?.copyWith(color: palette.onInkMuted))
             else
               Row(
                 children: [
@@ -241,7 +242,7 @@ class _FormHeader extends StatelessWidget {
                         child: Container(
                           height: 2,
                           margin: const EdgeInsets.symmetric(horizontal: 12),
-                          color: i <= step.index ? palette.accent : palette.accentSoft,
+                          color: i <= step.index ? palette.accent : palette.onInkMuted.withValues(alpha: 0.3),
                         ),
                       ),
                     _StepDot(index: i, current: step.index, label: labels[i]),
@@ -253,7 +254,7 @@ class _FormHeader extends StatelessWidget {
               LinearProgressIndicator(
                 value: (step.index + 1) / labels.length,
                 color: palette.accent,
-                backgroundColor: palette.accentSoft,
+                backgroundColor: palette.onInkMuted.withValues(alpha: 0.3),
                 minHeight: 4,
                 borderRadius: BorderRadius.circular(2),
               ),
@@ -284,14 +285,14 @@ class _StepDot extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 14,
-            backgroundColor: done || active ? palette.ink : palette.accentSoft,
-            foregroundColor: done || active ? palette.onInk : palette.onAccentSoft,
+            backgroundColor: done || active ? palette.accent : palette.inkRaised,
+            foregroundColor: done || active ? palette.onAccent : palette.onInk,
             child: done ? const Icon(Icons.check_rounded, size: 16) : Text('${index + 1}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
           ),
           const SizedBox(width: 8),
           Text(
             label,
-            style: TextStyle(color: active ? palette.text : palette.textMuted, fontWeight: active ? FontWeight.w700 : FontWeight.w500),
+            style: TextStyle(color: active ? palette.onInk : palette.onInkMuted, fontWeight: active ? FontWeight.w700 : FontWeight.w500),
           ),
         ],
       ),

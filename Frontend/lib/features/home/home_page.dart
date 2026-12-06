@@ -46,13 +46,27 @@ class _HomePageState extends State<HomePage> {
         children: [
           ColoredBox(
             color: context.palette.ink,
-            child: const _Hero(),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [_Hero(), _Steps()],
+            ),
           ),
-          ColoredBox(
-            color: context.isDark ? context.palette.inkRaised : context.palette.surfaceSubtle,
-            child: const _Steps(),
+          ContentWidth(
+            verticalPadding: 16,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BrovialButton(
+                  key: const ValueKey('home-services-action'),
+                  label: context.l10n.navServices,
+                  expand: true,
+                  onPressed: () => context.go(AppRoutes.services),
+                ),
+                Gap.h12,
+                const ServiceGrid(compact: true),
+              ],
+            ),
           ),
-          const ContentWidth(child: ServiceGrid(compact: true)),
           const HomeReferencesSection(),
           _TrustStrip(onTap: () {
             final target = _trustDetails.currentContext;
@@ -383,45 +397,49 @@ class _Steps extends StatelessWidget {
         : ['Send a request', 'Get a quote', 'Book a date'];
     final p = context.palette;
     return ContentWidth(
-      child: Column(
-        children: [
-          Text(german ? 'In 3 Schritten zum Handwerker' : 'Find a tradesperson in 3 steps',
-              textAlign: TextAlign.center, style: context.textStyles.titleLarge?.copyWith(fontSize: 20)),
-          Gap.h16,
-          Material(
-            color: p.surfaceMuted,
-            borderRadius: BorderRadius.circular(16),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              key: const ValueKey('home-steps-action'),
-              onTap: () => context.go(AppRoutes.newRequest),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final (index, label) in labels.indexed)
-                      Expanded(
-                        child: Column(
-                          children: [
-                            CircleAvatar(
-                              radius: 18,
-                              backgroundColor: index == 0 ? p.ink : p.surfaceRaised,
-                              foregroundColor: index == 0 ? p.onInk : p.text,
-                              child: Text('0${index + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                            ),
-                            Gap.h8,
-                            Text(label, textAlign: TextAlign.center, style: context.textStyles.bodySmall),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+      verticalPadding: 12,
+      child: OutlinedButton(
+        key: const ValueKey('home-steps-action'),
+        onPressed: () => context.go(AppRoutes.newRequest),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: p.ink,
+          foregroundColor: p.onInk,
+          padding: const EdgeInsets.all(14),
+          side: BorderSide(color: p.onInkMuted),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              german ? 'In 3 Schritten zum Handwerker' : 'Find a tradesperson in 3 steps',
+              textAlign: TextAlign.center,
+              style: context.textStyles.titleLarge?.copyWith(fontSize: 20, color: p.onInk),
             ),
-          ),
-          Gap.h16,
-        ],
+            Gap.h16,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (index, label) in labels.indexed)
+                  Expanded(
+                    child: Column(
+                      children: [
+                        CircleAvatar(
+                          radius: 18,
+                          backgroundColor: index == 0 ? p.accent : p.inkRaised,
+                          foregroundColor: index == 0 ? p.onAccent : p.onInk,
+                          child: Text('0${index + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                        ),
+                        Gap.h8,
+                        Text(label, textAlign: TextAlign.center,
+                            style: context.textStyles.bodySmall?.copyWith(color: p.onInk)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -534,7 +552,7 @@ class _TrustSection extends StatelessWidget {
   }
 }
 
-/// Yellow band: one more invitation to start a request (black button).
+/// One more invitation to start a request, with a dark band on desktop.
 class _CtaBanner extends StatelessWidget {
   const _CtaBanner();
 
@@ -545,24 +563,25 @@ class _CtaBanner extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= Breakpoints.expanded;
     final p = context.palette;
+    final foreground = wide ? p.onInk : p.onAccent;
 
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(l10n.homeBannerTitle, style: text.headlineMedium?.copyWith(color: p.onAccent))),
+        Semantics(header: true, child: Text(l10n.homeBannerTitle, style: text.headlineMedium?.copyWith(color: foreground))),
         Gap.h8,
-        Text(l10n.homeBannerText, style: text.bodyLarge?.copyWith(color: p.onAccent, height: 1.5)),
+        Text(l10n.homeBannerText, style: text.bodyLarge?.copyWith(color: foreground, height: 1.5)),
       ],
     );
     final button = BrovialButton(
       label: l10n.homeCtaStartRequest,
       icon: Icons.arrow_forward_rounded,
-      variant: BrovialButtonVariant.inverse,
+      variant: wide ? BrovialButtonVariant.primary : BrovialButtonVariant.inverse,
       onPressed: () => context.go(AppRoutes.newRequest),
     );
 
     return ColoredBox(
-      color: p.accent,
+      color: wide ? p.ink : p.accent,
       child: ContentWidth(
         verticalPadding: width < Breakpoints.medium ? AppSpacing.s48 : AppSpacing.s64,
         child: wide

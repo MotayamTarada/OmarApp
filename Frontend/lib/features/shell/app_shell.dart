@@ -35,13 +35,14 @@ class AppShell extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= fullNavBarWidth(auth);
     final l10n = context.l10n;
     final home = location == AppRoutes.home;
+    final darkHeader = _usesDarkHeader(location);
     final palette = context.palette;
 
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 76,
-        backgroundColor: home ? palette.ink : palette.surface,
-        foregroundColor: home ? palette.onInk : palette.text,
+        backgroundColor: darkHeader ? palette.ink : palette.surface,
+        foregroundColor: darkHeader ? palette.onInk : palette.text,
         surfaceTintColor: Colors.transparent,
         titleSpacing: wide ? 32 : 16,
         title: Semantics(
@@ -52,12 +53,12 @@ class AppShell extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: BrovialLogo(onDark: home || context.isDark, size: 33, handwerk: true),
+              child: BrovialLogo(onDark: darkHeader || context.isDark, size: 33, handwerk: true),
             ),
           ),
         ),
         actions: [
-          if (!home || !Breakpoints.isCompact(context)) LanguageSwitch(onDark: home),
+          if (!home || !Breakpoints.isCompact(context)) LanguageSwitch(onDark: darkHeader),
           if (auth.isAuthenticated)
             const _NotificationBell()
           else if (home && !wide)
@@ -125,6 +126,9 @@ Future<void> logoutAndGoHome(BuildContext context) async {
 /// From this width the app bar shows its links instead of the menu button.
 /// Customers have more entries ("Meine Anfragen", "Anfrage starten").
 double fullNavBarWidth(AuthProvider auth) => auth.isCustomer ? 1360 : 1200;
+
+bool _usesDarkHeader(String location) =>
+    location == AppRoutes.home || location == AppRoutes.newRequest;
 
 bool _isActive(String location, String path) => path == AppRoutes.home ? location == AppRoutes.home : location == path || location.startsWith('$path/');
 
@@ -198,7 +202,7 @@ class _BarLink extends StatelessWidget {
       child: TextButton(
         onPressed: () => context.go(path),
         style: TextButton.styleFrom(
-          foregroundColor: location == AppRoutes.home ? p.onInk : p.text,
+          foregroundColor: _usesDarkHeader(location) ? p.onInk : p.text,
           padding: const EdgeInsets.symmetric(horizontal: 14),
         ),
         child: Column(
@@ -211,7 +215,10 @@ class _BarLink extends StatelessWidget {
               duration: AppMotion.of(context, AppMotion.fast),
               height: 2,
               width: active ? 20 : 0,
-              decoration: BoxDecoration(color: p.text, borderRadius: BorderRadius.circular(1)),
+              decoration: BoxDecoration(
+                color: _usesDarkHeader(location) ? p.onInk : p.text,
+                borderRadius: BorderRadius.circular(1),
+              ),
             ),
           ],
         ),
