@@ -46,10 +46,10 @@ void main() {
     api = ApiClient(baseUrl: liveUrl, tokenStorage: storage);
   });
 
-  test('catalog: 16 services, no painting, questions parse', () async {
+  test('catalog: 15 public services, no painting or garden work, questions parse', () async {
     final catalog = CatalogApi(api);
     final services = await catalog.fetchServices();
-    expect(services, hasLength(16));
+    expect(services, hasLength(15));
     expect(
       services.where((s) => RegExp('maler|streich', caseSensitive: false).hasMatch(s.name)),
       isEmpty,

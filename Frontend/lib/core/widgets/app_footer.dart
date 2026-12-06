@@ -7,13 +7,12 @@ import '../external_links.dart';
 import '../l10n/l10n.dart';
 import '../layout/breakpoints.dart';
 import '../router/app_routes.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../theme/theme_context.dart';
 import 'brovial_logo.dart';
 
-/// Dark footer (same in both modes): brand and Brovial GmbH contact details,
+/// Ocean Blue footer with the brand and Brovial GmbH contact details,
 /// page links, legal links with the CHECK24 badge, then copyright and the
 /// developer credit.
 class AppFooter extends StatelessWidget {
@@ -24,24 +23,41 @@ class AppFooter extends StatelessWidget {
     final l10n = context.l10n;
     final p = context.palette;
     final text = context.textStyles;
-    final muted = text.bodyMedium?.copyWith(color: p.onInkMuted, height: 1.6);
+    final muted = text.bodyMedium?.copyWith(color: p.textMuted, height: 1.6);
 
     final brand = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const BrovialLogo(size: 18),
+        const BrovialLogo(size: 18, onDark: false),
         Gap.h16,
         Column(
           key: const ValueKey('footer-contact'),
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(CompanyInfo.name, style: text.titleSmall?.copyWith(color: p.onInk)),
+            Text(CompanyInfo.name, style: text.titleSmall?.copyWith(color: p.text)),
             Gap.h4,
-            Text(CompanyInfo.address, style: muted),
-            Text('${l10n.contactPhone}: ${CompanyInfo.phone}', style: muted),
-            Text('${l10n.contactEmail}: ${CompanyInfo.email}', style: muted),
+            for (final (label, value, uri) in [
+              (CompanyInfo.address, CompanyInfo.address, CompanyInfo.mapsUri),
+              ('${l10n.contactPhone}: ${CompanyInfo.phone}', CompanyInfo.phone, CompanyInfo.phoneUri),
+              ('${l10n.contactEmail}: ${CompanyInfo.email}', CompanyInfo.email, CompanyInfo.emailUri),
+            ])
+              Semantics(
+                link: true,
+                child: InkWell(
+                  borderRadius: AppRadius.smAll,
+                  onTap: () => openContactLink(context, uri, value),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: 1,
+                      child: Text(label, style: muted?.copyWith(color: p.accent)),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ],
@@ -80,13 +96,13 @@ class AppFooter extends StatelessWidget {
       spacing: AppSpacing.s24,
       runSpacing: AppSpacing.s8,
       children: [
-        Text(l10n.footerText(DateTime.now().year.toString()), style: text.bodySmall?.copyWith(color: p.onInkMuted)),
+        Text(l10n.footerText(DateTime.now().year.toString()), style: text.bodySmall?.copyWith(color: p.textMuted)),
         const _DeveloperCredit(),
       ],
     );
 
     return ColoredBox(
-      color: p.ink,
+      color: p.surface,
       child: ContentWidth(
         verticalPadding: AppSpacing.s48,
         child: LayoutBuilder(
@@ -115,7 +131,7 @@ class AppFooter extends StatelessWidget {
               children: [
                 top,
                 Gap.h32,
-                Divider(height: 1, color: p.onInk.withValues(alpha: 0.14)),
+                Divider(height: 1, color: p.text.withValues(alpha: 0.14)),
                 Gap.h24,
                 bottom,
               ],
@@ -144,7 +160,7 @@ class _LinkColumn extends StatelessWidget {
           header: true,
           child: Text(
             title.toUpperCase(),
-            style: context.textStyles.labelMedium?.copyWith(color: p.onInkMuted, letterSpacing: 1.2, fontWeight: FontWeight.w700),
+            style: context.textStyles.labelMedium?.copyWith(color: p.textMuted, letterSpacing: 1.2, fontWeight: FontWeight.w700),
           ),
         ),
         Gap.h4,
@@ -179,9 +195,9 @@ class _FooterLink extends StatelessWidget {
             child: Text(
               label,
               style: context.textStyles.bodyMedium?.copyWith(
-                color: p.onInk,
+                color: p.text,
                 decoration: TextDecoration.underline,
-                decorationColor: p.onInk.withValues(alpha: 0.4),
+                decorationColor: p.text.withValues(alpha: 0.4),
               ),
             ),
           ),
@@ -202,7 +218,7 @@ class _DeveloperCredit extends StatelessWidget {
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Text('${l10n.footerDevelopedBy} ', style: small?.copyWith(color: context.palette.onInkMuted)),
+        Text('${l10n.footerDevelopedBy} ', style: small?.copyWith(color: context.palette.textMuted)),
         Semantics(
           link: true,
           label: l10n.footerDeveloperLink,
@@ -216,10 +232,10 @@ class _DeveloperCredit extends StatelessWidget {
               child: Text(
                 CompanyInfo.developerName,
                 style: small?.copyWith(
-                  color: BrovialColors.yellow,
+                  color: context.palette.accent,
                   fontWeight: FontWeight.w700,
                   decoration: TextDecoration.underline,
-                  decorationColor: BrovialColors.yellow,
+                  decorationColor: context.palette.accent,
                 ),
               ),
             ),

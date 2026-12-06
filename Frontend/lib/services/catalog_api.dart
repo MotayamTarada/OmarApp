@@ -11,7 +11,10 @@ class CatalogApi {
 
   Future<List<Service>> fetchServices() async {
     final data = await _api.get('/services');
-    return readObjectList(data, 'services').map(Service.fromJson).toList();
+    return readObjectList(data, 'services')
+        .map(Service.fromJson)
+        .where((service) => service.slug != 'gartenarbeiten')
+        .toList();
   }
 
   Future<Service> fetchService(int id) async {

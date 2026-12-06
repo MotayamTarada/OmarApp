@@ -11,6 +11,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/brovial_logo.dart';
+import '../../models/project_location.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/locale_provider.dart';
 import '../../providers/notifications_provider.dart';
@@ -33,10 +34,15 @@ class AppShell extends StatelessWidget {
     final auth = context.watch<AuthProvider>();
     final wide = MediaQuery.sizeOf(context).width >= fullNavBarWidth(auth);
     final l10n = context.l10n;
+    final home = location == AppRoutes.home;
+    final palette = context.palette;
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 68,
+        toolbarHeight: home ? 60 : 68,
+        backgroundColor: palette.surface,
+        foregroundColor: palette.text,
+        surfaceTintColor: Colors.transparent,
         titleSpacing: wide ? 32 : 16,
         title: Semantics(
           button: true,
@@ -44,23 +50,36 @@ class AppShell extends StatelessWidget {
           child: InkWell(
             onTap: () => context.go(AppRoutes.home),
             borderRadius: BorderRadius.circular(8),
-            child: const Padding(padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4), child: BrovialLogo()),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              child: const BrovialLogo(onDark: false, size: 24, handwerk: true),
+            ),
           ),
         ),
         actions: [
-          const LanguageSwitch(),
-          if (auth.isAuthenticated) const _NotificationBell(),
+          if (!home || !Breakpoints.isCompact(context)) const LanguageSwitch(),
+          if (auth.isAuthenticated)
+            const _NotificationBell()
+          else if (home && !wide)
+            IconButton(
+              tooltip: l10n.navNotifications,
+              onPressed: () => context.go(AppRoutes.notifications),
+              icon: const Icon(Icons.notifications_none_rounded),
+            ),
           if (wide) ..._wideActions(context, auth),
           if (!wide)
             Builder(
               builder: (context) =>
-                  IconButton(tooltip: l10n.navMenu, icon: const Icon(Icons.menu_rounded), onPressed: () => Scaffold.of(context).openEndDrawer()),
+                  IconButton(tooltip: l10n.navMenu, icon: Icon(home ? Icons.account_circle_outlined : Icons.menu_rounded), onPressed: () => Scaffold.of(context).openEndDrawer()),
             ),
           SizedBox(width: wide ? 24 : 8),
         ],
       ),
       endDrawer: wide ? null : _NavDrawer(location: location),
       body: child,
+      bottomNavigationBar: home && Breakpoints.isCompact(context) && !auth.isAdmin
+          ? const _HomeNavigation()
+          : null,
     );
   }
 
@@ -96,6 +115,7 @@ Future<void> logoutAndGoHome(BuildContext context) async {
   final message = context.l10n.loggedOut;
   context.read<PendingRequestStore>().clear();
   context.read<GuestRequestSession>().clear();
+  context.read<ProjectLocation>().value = null;
 
   router.go(AppRoutes.home);
   await auth.logout();
@@ -107,6 +127,60 @@ Future<void> logoutAndGoHome(BuildContext context) async {
 double fullNavBarWidth(AuthProvider auth) => auth.isCustomer ? 1360 : 1200;
 
 bool _isActive(String location, String path) => path == AppRoutes.home ? location == AppRoutes.home : location == path || location.startsWith('$path/');
+
+class _HomeNavigation extends StatelessWidget {
+  const _HomeNavigation();
+
+  @override
+  Widget build(BuildContext context) {
+    final german = Localizations.localeOf(context).languageCode == 'de';
+    final p = context.palette;
+    final entries = [
+      (Icons.home_outlined, 'Home', AppRoutes.home),
+      (Icons.assignment_outlined, german ? 'Aufträge' : 'Orders', AppRoutes.requests),
+      (Icons.add, german ? 'Anfrage' : 'Request', AppRoutes.newRequest),
+      (Icons.chat_bubble_outline, 'Chat', AppRoutes.messages),
+      (Icons.person_outline, german ? 'Profil' : 'Profile', AppRoutes.account),
+    ];
+    return ColoredBox(
+      color: p.surface,
+      child: SafeArea(
+        top: false,
+        child: DecoratedBox(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: p.accentSoft))),
+          child: Row(
+            children: [
+              for (final (icon, label, route) in entries)
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => context.go(route),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      foregroundColor: p.text,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (route == AppRoutes.newRequest)
+                          CircleAvatar(
+                            radius: 16, backgroundColor: p.ink, foregroundColor: p.onInk,
+                            child: Icon(icon, size: 18),
+                          )
+                        else
+                          SizedBox(height: 32, child: Icon(icon, size: 20)),
+                        Text(label, textAlign: TextAlign.center,
+                            style: context.textStyles.labelSmall?.copyWith(fontSize: 10)),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _BarLink extends StatelessWidget {
   const _BarLink({required this.label, required this.path, required this.location});
@@ -124,7 +198,7 @@ class _BarLink extends StatelessWidget {
       child: TextButton(
         onPressed: () => context.go(path),
         style: TextButton.styleFrom(
-          foregroundColor: active ? BrovialColors.yellow : p.onInk,
+          foregroundColor: active ? p.accent : p.text,
           padding: const EdgeInsets.symmetric(horizontal: 14),
         ),
         child: Column(
@@ -137,7 +211,7 @@ class _BarLink extends StatelessWidget {
               duration: AppMotion.of(context, AppMotion.fast),
               height: 2,
               width: active ? 20 : 0,
-              decoration: BoxDecoration(color: BrovialColors.yellow, borderRadius: BorderRadius.circular(1)),
+              decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(1)),
             ),
           ],
         ),
@@ -190,7 +264,7 @@ class _AccountMenu extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         child: CircleAvatar(
           radius: 20,
-          backgroundColor: BrovialColors.yellow,
+          backgroundColor: BrovialColors.highlight,
           foregroundColor: BrovialColors.black,
           child: Text(name.isEmpty ? '?' : name.characters.first.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800)),
         ),
@@ -234,14 +308,19 @@ class _NavDrawer extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: AppSpacing.s16),
         children: [
           Container(
-            color: context.palette.ink,
+            color: context.palette.surface,
             padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 24, 20, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const BrovialLogo(),
+                const BrovialLogo(onDark: false, handwerk: true),
                 const SizedBox(height: 8),
-                Text(auth.user?.fullName ?? l10n.appTagline, style: TextStyle(color: context.palette.onInkMuted)),
+                Text(auth.user?.fullName ?? l10n.appTagline, style: TextStyle(color: context.palette.textMuted)),
+                if (location == AppRoutes.home && Breakpoints.isCompact(context))
+                  DefaultTextStyle.merge(
+                    style: TextStyle(color: context.palette.text),
+                    child: const LanguageSwitch(),
+                  ),
               ],
             ),
           ),
@@ -302,7 +381,7 @@ class _NotificationBell extends StatelessWidget {
       icon: Badge(
         isLabelVisible: unread > 0,
         label: Text(unread > 99 ? '99+' : '$unread'),
-        backgroundColor: BrovialColors.yellow,
+        backgroundColor: BrovialColors.highlight,
         textColor: BrovialColors.black,
         child: const Icon(Icons.notifications_none_rounded),
       ),

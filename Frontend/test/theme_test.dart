@@ -38,11 +38,10 @@ void main() {
       return (hi + 0.05) / (lo + 0.05);
     }
 
-    expect(contrast(BrovialColors.black, BrovialColors.yellow), greaterThan(4.5));
+    expect(contrast(BrovialColors.black, BrovialColors.highlight), greaterThan(4.5));
     expect(contrast(BrovialColors.white, BrovialColors.black), greaterThan(4.5));
     expect(contrast(BrovialColors.onDarkMuted, BrovialColors.black), greaterThan(4.5));
-    // The pair the theme avoids on purpose:
-    expect(contrast(BrovialColors.yellow, BrovialColors.white), lessThan(3));
+
   });
 
   double ratio(Color a, Color b) {
@@ -71,10 +70,10 @@ void main() {
     });
   }
 
-  test('dark theme keeps the brand yellow and black app bar', () {
+  test('dark theme uses Ocean Blue', () {
     final dark = AppTheme.dark();
     expect(dark.brightness, Brightness.dark);
-    expect(dark.colorScheme.primary, BrovialColors.yellow);
+    expect(dark.colorScheme.primary, BrovialColors.highlight);
     expect(dark.colorScheme.onPrimary, BrovialColors.black);
     expect(dark.extension<BrovialPalette>(), BrovialPalette.dark);
     expect(theme.extension<BrovialPalette>(), BrovialPalette.light);

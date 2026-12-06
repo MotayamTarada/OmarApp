@@ -13,6 +13,7 @@ import 'core/theme/app_theme.dart';
 import 'features/request_form/guest_request_session.dart';
 import 'features/request_form/media/media_picker_service.dart';
 import 'features/request_form/pending_request.dart';
+import 'models/project_location.dart';
 import 'providers/auth_provider.dart';
 import 'providers/catalog_provider.dart';
 import 'providers/locale_provider.dart';
@@ -100,6 +101,7 @@ class _BrovialAppState extends State<BrovialApp> {
     final api = widget.api;
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => ProjectLocation()),
         ChangeNotifierProvider<AuthProvider>.value(value: widget.auth),
         ChangeNotifierProvider<CatalogProvider>.value(value: _catalog),
         ChangeNotifierProvider<NotificationsProvider>.value(value: _notifications),

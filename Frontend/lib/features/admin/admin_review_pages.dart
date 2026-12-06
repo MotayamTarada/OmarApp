@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/review.dart';
@@ -64,7 +63,7 @@ class AdminReviewsPage extends StatelessWidget {
                               child: Row(
                                 children: [
                                   SizedBox(width: 24, child: Text('$stars', textAlign: TextAlign.right)),
-                                  const Icon(Icons.star_rounded, size: 16, color: BrovialColors.yellow),
+                                  Icon(Icons.star_rounded, size: 16, color: context.palette.accent),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: ClipRRect(
@@ -72,7 +71,7 @@ class AdminReviewsPage extends StatelessWidget {
                                       child: LinearProgressIndicator(
                                         value: s.distribution[stars]! / max,
                                         minHeight: 10,
-                                        color: BrovialColors.yellow,
+                                        color: context.palette.accent,
                                         backgroundColor: context.palette.surfaceMuted,
                                       ),
                                     ),

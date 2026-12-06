@@ -4,7 +4,7 @@ import '../layout/breakpoints.dart';
 import '../theme/app_spacing.dart';
 import '../theme/theme_context.dart';
 
-/// Dark title band at the top of inner pages (ink in both themes).
+/// Compact Ocean Blue header shared by inner pages.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
@@ -25,9 +25,9 @@ class PageHeader extends StatelessWidget {
     final p = context.palette;
     final compact = Breakpoints.isCompact(context);
     return ColoredBox(
-      color: p.ink,
+      color: p.surface,
       child: ContentWidth(
-        verticalPadding: compact ? AppSpacing.s32 : AppSpacing.s48,
+        verticalPadding: compact ? AppSpacing.s24 : AppSpacing.s32,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -40,15 +40,15 @@ class PageHeader extends StatelessWidget {
                     header: true,
                     child: Text(
                       title,
-                      style: (compact ? text.headlineSmall : text.headlineLarge)?.copyWith(color: p.onInk),
+                      style: (compact ? text.headlineSmall : text.headlineLarge)?.copyWith(color: p.text),
                     ),
                   ),
                   if (subtitle != null) ...[
                     Gap.h8,
-                    Text(subtitle!, style: text.bodyLarge?.copyWith(color: p.onInkMuted)),
+                    Text(subtitle!, style: text.bodyLarge?.copyWith(color: p.textMuted)),
                   ],
                   if (trailing != null) ...[
-                    Gap.h24,
+                    Gap.h16,
                     trailing!,
                   ],
                 ],

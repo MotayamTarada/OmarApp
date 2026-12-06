@@ -13,25 +13,26 @@ void main() {
       ('tablet', tabletSize),
       ('desktop', desktopSize),
     ]) {
-      testWidgets('renders hero, steps and all 16 services ($label)', (tester) async {
+      testWidgets('renders hero, steps and all 15 public services ($label)', (tester) async {
         await pumpBrovialApp(tester, size: size);
 
         expect(find.byType(HomePage), findsOneWidget);
-        expect(find.text('HANDWERK AUS EINER HAND'), findsOneWidget);
+        expect(find.text('Handwerker\nin deiner Nähe.', findRichText: true), findsOneWidget);
         expect(find.textContaining('Alle Gewerke.'), findsWidgets);
-        expect(find.text("So funktioniert's"), findsOneWidget);
-        expect(find.text('Unsere Leistungen'), findsOneWidget);
-        expect(find.byType(ServiceCard), findsNWidgets(16));
-        for (final name in seededServiceNames) {
+        expect(find.text('In 3 Schritten zum Handwerker'), findsOneWidget);
+        expect(find.text('Besichtigung buchen'), findsOneWidget);
+        expect(find.byType(ServiceCard), findsNWidgets(15));
+        for (final name in seededServiceNames.where((name) => name != 'Gartenarbeiten')) {
           expect(find.descendant(of: find.byType(ServiceCard), matching: find.text(name)), findsOneWidget, reason: name);
         }
+        expect(find.text('Gartenarbeiten'), findsNothing);
         // No layout overflow or other exceptions at this size.
         expect(tester.takeException(), isNull);
       });
     }
 
     testWidgets('a project location opens the existing request flow', (tester) async {
-      await pumpBrovialApp(tester, size: phoneSize);
+      final app = await pumpBrovialApp(tester, size: phoneSize);
 
       final action = find.text('Standort auswählen');
       await tester.ensureVisible(action);
@@ -39,12 +40,23 @@ void main() {
       await tester.pumpAndSettle();
       final dialog = find.byType(AlertDialog);
       final fields = find.descendant(of: dialog, matching: find.byType(TextFormField));
-      await tester.enterText(fields.at(0), '10115');
-      await tester.enterText(fields.at(1), 'Berlin');
-      await tester.tap(find.descendant(of: dialog, matching: find.byType(FilledButton)));
+      await tester.enterText(fields.at(0), 'Musterstraße 7');
+      await tester.enterText(fields.at(1), '10115');
+      await tester.enterText(fields.at(2), 'Berlin');
+      final map = find.text('In Google Maps prüfen');
+      await tester.ensureVisible(map);
+      await tester.tap(map);
+      await tester.pumpAndSettle();
+      expect(app.links.opened.single.queryParameters['query'], 'Musterstraße 7, 10115 Berlin');
+      final apply = find.text('Übernehmen');
+      await tester.ensureVisible(apply);
+      await tester.tap(apply);
       await tester.pumpAndSettle();
 
       expect(dialog, findsNothing);
+      expect(find.text('Berlin'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('home-start-request')));
+      await tester.pumpAndSettle();
       expect(find.text('Welche Leistungen benötigen Sie?'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -87,7 +99,7 @@ void main() {
       await tester.ensureVisible(find.text('Erneut versuchen'));
       await tester.tap(find.text('Erneut versuchen'));
       await tester.pumpAndSettle();
-      expect(find.byType(ServiceCard), findsNWidgets(16));
+      expect(find.byType(ServiceCard), findsNWidgets(15));
     });
 
     testWidgets('offline shows the network message', (tester) async {
@@ -139,7 +151,7 @@ void main() {
   group('Login und geschützte Seiten', () {
     testWidgets('"Anfrage starten" opens the form for guests too (no login needed)', (tester) async {
       await pumpBrovialApp(tester);
-      await tester.tap(find.widgetWithText(FilledButton, 'Anfrage starten').first);
+      await tester.tap(find.byKey(const ValueKey('home-start-request')));
       await tester.pumpAndSettle();
       expect(find.text('Neue Anfrage'), findsOneWidget);
       expect(find.text('Welche Leistungen benötigen Sie?'), findsOneWidget);
@@ -176,10 +188,10 @@ void main() {
     testWidgets('home hero: „Referenzen“ button opens our work', (tester) async {
       await pumpBrovialApp(tester, size: phoneSize);
       final button = find.byKey(const ValueKey('hero-our-work'));
-      expect(find.descendant(of: button, matching: find.text('Referenzen')), findsOneWidget);
+      expect(find.descendant(of: button, matching: find.text('Unsere Referenzen')), findsOneWidget);
       await tester.tap(button);
       await tester.pumpAndSettle();
-      expect(find.text("So funktioniert's"), findsNothing, reason: 'left the start page');
+      expect(find.text('In 3 Schritten zum Handwerker'), findsNothing, reason: 'left the start page');
       expect(tester.takeException(), isNull);
     });
 

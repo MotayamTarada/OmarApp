@@ -47,22 +47,32 @@ void main() {
           final theme = ThemeModeProvider(InMemoryThemeStorage(dark ? 'dark' : 'light'));
           await theme.restore();
           await pumpBrovialApp(tester, size: size, themeProvider: theme);
-          expect(find.text("So funktioniert's"), findsOneWidget);
-          expect(find.text('Unsere Leistungen'), findsOneWidget);
+          expect(find.text('In 3 Schritten zum Handwerker'), findsOneWidget);
+          expect(find.text('Besichtigung buchen'), findsOneWidget);
           expect(find.byKey(const ValueKey('home-trust')), findsOneWidget);
           expect(find.text('Angebot vor Arbeitsbeginn'), findsOneWidget);
-          expect(find.text('Jetzt anfragen'), findsWidgets, reason: 'service cards');
+          expect(find.byKey(const ValueKey('service-card-1')), findsOneWidget);
           await tester.scrollUntilVisible(find.byKey(const ValueKey('footer-check24')), 400, scrollable: find.byType(Scrollable).first);
           expect(tester.takeException(), isNull);
         });
       }
     }
 
-    testWidgets('hero has a single primary button', (tester) async {
+    testWidgets('home shows all three actions before the steps and catalog', (tester) async {
       await pumpBrovialApp(tester, size: phoneSize);
-      final hero = find.ancestor(of: find.byKey(const ValueKey('hero-our-work')), matching: find.byType(Wrap)).first;
-      expect(find.descendant(of: hero, matching: find.byType(FilledButton)), findsOneWidget);
-      expect(find.descendant(of: hero, matching: find.byType(OutlinedButton)), findsNothing);
+      final request = find.byKey(const ValueKey('home-start-request'));
+      final inspection = find.text('Besichtigung buchen');
+      final references = find.byKey(const ValueKey('hero-our-work'));
+      final steps = find.text('In 3 Schritten zum Handwerker');
+      final catalog = find.byKey(const ValueKey('service-card-1'));
+      final top = [request, inspection, references, steps, catalog]
+          .map((item) => tester.getTopLeft(item).dy).toList();
+      expect(top, orderedEquals([...top]..sort()));
+      await tester.ensureVisible(inspection);
+      await tester.tap(inspection);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Meine Anfragen'), findsOneWidget);
     });
 
     testWidgets('text scaled to 200 % still fits on a phone', (tester) async {

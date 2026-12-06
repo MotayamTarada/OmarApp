@@ -1,45 +1,52 @@
 import 'package:flutter/material.dart';
 
 import '../company_info.dart';
-import '../theme/app_colors.dart';
+import '../theme/theme_context.dart';
 
-/// The Brovial GmbH logo (BV mark + „Brovial GmbH“).
-///
-/// Yellow/white version (`brovial_logo_on_dark_2026.png`) for the black app bar,
-/// drawer and footer; yellow/black version (`brovial_logo_2026.png`) for light
-/// backgrounds. Sources: `design/logo/*.svg`.
+/// Ocean Blue BV mark with the product or company wordmark.
 class BrovialLogo extends StatelessWidget {
-  const BrovialLogo({super.key, this.onDark = true, this.size = 22});
+  const BrovialLogo({
+    super.key,
+    this.onDark = true,
+    this.size = 22,
+    this.handwerk = false,
+  });
 
-  static const String assetOnDark = 'assets/images/brovial_logo_on_dark_2026.png';
-  static const String assetOnLight = 'assets/images/brovial_logo_2026.png';
+  static const String oceanMark = 'assets/images/brovial_bv_ocean.png';
 
-  /// Logo version for dark backgrounds.
   final bool onDark;
-
-  /// Scale; the logo is `size * 2.2` pixels high (app bar: about 48).
   final double size;
+  final bool handwerk;
 
   @override
   Widget build(BuildContext context) {
-    final height = size * 2.2;
+    final p = context.palette;
+    final foreground = onDark ? p.onInk : p.text;
     return Semantics(
-      label: CompanyInfo.name,
+      label: handwerk ? 'Brovial Handwerk' : CompanyInfo.name,
       image: true,
       excludeSemantics: true,
-      child: Image.asset(
-        onDark ? assetOnDark : assetOnLight,
-        height: height,
-        filterQuality: FilterQuality.medium,
-        // Never an empty space where the logo should be.
-        errorBuilder: (_, _, _) => Text(
-          'Brovial',
-          style: TextStyle(
-            color: onDark ? BrovialColors.white : BrovialColors.black,
-            fontWeight: FontWeight.w900,
-            fontSize: size,
-            height: 1,
-          ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(oceanMark, width: size * 2.45, height: size * 1.4,
+                color: onDark ? p.onInk : null),
+            const SizedBox(width: 8),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Brovial', style: context.textStyles.titleLarge?.copyWith(
+                    color: foreground, fontSize: size, height: 1.05, letterSpacing: 0)),
+                const SizedBox(height: 3),
+                Text(handwerk ? 'HANDWERK' : 'GMBH', style: TextStyle(
+                    color: onDark ? p.onInkMuted : p.accent, fontSize: 8, letterSpacing: 2)),
+              ],
+            ),
+          ],
         ),
       ),
     );

@@ -21,5 +21,6 @@ abstract final class CompanyInfo {
   static Uri get phoneUri => Uri(scheme: 'tel', path: phone.replaceAll(' ', ''));
   static Uri get emailUri => Uri(scheme: 'mailto', path: email);
   static Uri get check24Uri => Uri.parse(check24ProfileUrl);
-  static Uri get mapsUri => Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': '$name, $address'});
+  static Uri get mapsUri => mapSearch('$name, $address');
+  static Uri mapSearch(String query) => Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': query});
 }

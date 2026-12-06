@@ -19,23 +19,23 @@ final section = find.byKey(const ValueKey('contact-section'));
 Finder inSection(String text) => find.descendant(of: section, matching: find.text(text));
 
 void main() {
-  testWidgets('Brovial GmbH logo in the app bar (dark version) and footer', (tester) async {
+  testWidgets('Ocean Blue brand in the app bar and Brovial GmbH logo in the footer', (tester) async {
     await pumpBrovialApp(tester);
     final logos = tester.widgetList<Image>(find.descendant(of: find.byType(BrovialLogo), matching: find.byType(Image)));
     expect(logos, isNotEmpty);
     for (final image in logos) {
-      expect((image.image as AssetImage).assetName, BrovialLogo.assetOnDark);
+      expect((image.image as AssetImage).assetName, BrovialLogo.oceanMark);
     }
     expect(find.text('BROVIAL'), findsNothing, reason: 'the old text logo is gone');
-    final inBar = find.descendant(of: find.byType(AppBar), matching: find.byType(BrovialLogo));
-    expect(tester.getSize(inBar).height, closeTo(48, 1));
+    final inBar = find.descendant(of: find.byType(AppBar), matching: find.text('Brovial'));
+    expect(inBar, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('the logo and badge files are bundled', (tester) async {
-    for (final asset in [BrovialLogo.assetOnDark, BrovialLogo.assetOnLight, CompanyInfo.check24BadgeAsset]) {
+    for (final asset in [BrovialLogo.oceanMark, CompanyInfo.check24BadgeAsset]) {
       final data = await rootBundle.load(asset);
-      expect(data.lengthInBytes, greaterThan(10000), reason: asset);
+      expect(data.lengthInBytes, greaterThan(1000), reason: asset);
     }
   });
 
@@ -79,7 +79,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Kontakt').first);
     await tester.pumpAndSettle();
     expect(find.text('Kontaktieren Sie uns'), findsWidgets);
-    expect(find.text("So funktioniert's"), findsNothing, reason: 'left the start page');
+    expect(find.text('In 3 Schritten zum Handwerker'), findsNothing, reason: 'left the start page');
     expect(tester.takeException(), isNull);
   });
 

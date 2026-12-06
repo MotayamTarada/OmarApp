@@ -12,14 +12,44 @@ import 'service_icon.dart';
 /// One trade in the catalog grid. The whole card opens the request form for
 /// this service.
 class ServiceCard extends StatelessWidget {
-  const ServiceCard({super.key, required this.service});
+  const ServiceCard({super.key, required this.service, this.compact = false});
 
   final Service service;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final text = context.textStyles;
     final p = context.palette;
+    if (compact) {
+      return Semantics(
+        link: true,
+        child: Material(
+          color: p.surfaceRaised,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => context.go(AppRoutes.service(service.id)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 62),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(serviceIcon(service.icon), color: p.text, size: 29),
+                    Gap.h8,
+                    Text(service.name,
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall?.copyWith(color: p.text)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       link: true,
       child: BrovialCard(

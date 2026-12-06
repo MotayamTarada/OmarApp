@@ -373,7 +373,7 @@ class _ProjectGalleryState extends State<ProjectGallery> {
                     width: 96,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: i == _index ? BrovialColors.yellow : context.palette.border, width: i == _index ? 3 : 1),
+                      border: Border.all(color: i == _index ? context.palette.accent : context.palette.border, width: i == _index ? 3 : 1),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: ApiImage(path: images[i].thumbUrl),

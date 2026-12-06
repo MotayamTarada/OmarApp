@@ -79,9 +79,6 @@ GoRouter createRouter(AuthProvider auth, {String initialLocation = '/'}) {
             (state) => _requestForm(() => request_form.RequestFormPage(
                   preselectedServiceId: int.tryParse(state.uri.queryParameters['leistung'] ?? ''),
                   sendPending: state.uri.queryParameters['senden'] == '1',
-                  location: state.extra is ({String zip, String city})
-                      ? state.extra as ({String zip, String city})
-                      : null,
                 )),
           ),
           _route(AppRoutes.login, (state) => LoginPage(from: state.uri.queryParameters['from'])),

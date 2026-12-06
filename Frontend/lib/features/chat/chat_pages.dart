@@ -52,7 +52,7 @@ class MessagesPage extends StatelessWidget {
                           trailing: r.unreadMessages > 0
                               ? Badge(
                                   label: Text('${r.unreadMessages}'),
-                                  backgroundColor: BrovialColors.yellow,
+                                  backgroundColor: BrovialColors.highlight,
                                   textColor: BrovialColors.black,
                                   child: const Icon(Icons.chevron_right),
                                 )
@@ -260,7 +260,7 @@ class _Bubble extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 4),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: own ? BrovialColors.yellow : context.palette.surfaceMuted,
+            color: own ? BrovialColors.highlight : context.palette.surfaceMuted,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(16),
               topRight: const Radius.circular(16),

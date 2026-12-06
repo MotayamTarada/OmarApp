@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_context.dart';
@@ -94,7 +93,7 @@ class AuthFormLayout extends StatelessWidget {
   }
 }
 
-/// Dark panel next to the form on wide screens: tagline and three promises.
+/// Ocean Blue panel next to the account form.
 class _BrandPanel extends StatelessWidget {
   const _BrandPanel();
 
@@ -105,24 +104,24 @@ class _BrandPanel extends StatelessWidget {
     final text = context.textStyles;
     return Container(
       padding: const EdgeInsets.all(40),
-      decoration: BoxDecoration(color: p.ink, borderRadius: AppRadius.lgAll),
+      decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.lgAll),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // No second logo: the app bar right above already shows it.
           Text(
             l10n.homeHeroEyebrow.toUpperCase(),
-            style: text.labelLarge?.copyWith(color: BrovialColors.yellow, letterSpacing: 1.6, fontWeight: FontWeight.w700),
+            style: text.labelLarge?.copyWith(color: p.onAccentSoft, letterSpacing: 1.6, fontWeight: FontWeight.w700),
           ),
           const Spacer(),
-          Text(l10n.appTagline, style: text.headlineMedium?.copyWith(color: p.onInk)),
+          Text(l10n.appTagline, style: text.headlineMedium?.copyWith(color: p.onAccentSoft)),
           Gap.h24,
           for (final bullet in [l10n.homeHeroBullet1, l10n.homeHeroBullet2, l10n.homeHeroBullet3]) ...[
             Row(
               children: [
-                const Icon(Icons.check_circle_rounded, color: BrovialColors.yellow, size: 20),
+                Icon(Icons.check_circle_rounded, color: p.onAccentSoft, size: 20),
                 Gap.w12,
-                Expanded(child: Text(bullet, style: text.bodyLarge?.copyWith(color: p.onInkMuted))),
+                Expanded(child: Text(bullet, style: text.bodyLarge?.copyWith(color: p.onAccentSoft))),
               ],
             ),
             Gap.h12,

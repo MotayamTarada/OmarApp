@@ -537,7 +537,7 @@ class _WeekView extends StatelessWidget {
               Expanded(
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 6),
-                  color: _sameDay(day, now) ? BrovialColors.yellow : null,
+                  color: _sameDay(day, now) ? BrovialColors.highlight : null,
                   child: Text(
                     '${weekdayShortNames[day.weekday - 1]} ${formatDayMonth(day)}',
                     textAlign: TextAlign.center,

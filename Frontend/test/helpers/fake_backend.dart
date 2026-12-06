@@ -156,7 +156,7 @@ class FakeBackend {
   static Map<String, Object?> serviceJson(int id) => {
         'id': id,
         'name': seededServiceNames[id - 1],
-        'slug': 'service-$id',
+        'slug': id == 15 ? 'gartenarbeiten' : 'service-$id',
         'icon': _icons[id - 1],
         'short_description': 'Kurzbeschreibung $id',
         'description': 'Beschreibung von ${seededServiceNames[id - 1]}.',

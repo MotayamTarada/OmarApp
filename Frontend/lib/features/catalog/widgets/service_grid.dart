@@ -12,7 +12,9 @@ import 'service_card.dart';
 /// The service catalog as a responsive grid (1–4 columns), with loading,
 /// error/retry and empty states. Loads the catalog on first build.
 class ServiceGrid extends StatefulWidget {
-  const ServiceGrid({super.key});
+  const ServiceGrid({super.key, this.compact = false});
+
+  final bool compact;
 
   @override
   State<ServiceGrid> createState() => _ServiceGridState();
@@ -51,7 +53,7 @@ class _ServiceGridState extends State<ServiceGrid> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
-        final columns = width < 520
+        final columns = widget.compact ? (width >= 900 ? 6 : width >= 580 ? 4 : width >= 276 ? 3 : 2) : width < 520
             ? 1
             : width < 860
                 ? 2
@@ -60,8 +62,9 @@ class _ServiceGridState extends State<ServiceGrid> {
                     : 4;
         return ResponsiveGrid(
           columns: columns,
+          spacing: widget.compact ? 8 : 16,
           children: [
-            for (final service in catalog.services) ServiceCard(service: service),
+            for (final service in catalog.services) ServiceCard(key: ValueKey('service-card-${service.id}'), service: service, compact: widget.compact),
           ],
         );
       },
