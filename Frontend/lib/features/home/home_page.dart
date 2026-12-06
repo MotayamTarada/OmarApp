@@ -45,8 +45,8 @@ class _HomePageState extends State<HomePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ColoredBox(
-            color: context.palette.ink,
+          DecoratedBox(
+            decoration: BoxDecoration(color: context.palette.ink, borderRadius: AppRadius.xlAll),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [_Hero(), _Steps()],
@@ -173,14 +173,14 @@ class _Hero extends StatelessWidget {
             subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
             icon: Icons.description_outlined,
             onTap: () => _startRequest(context),
-            highlight: palette.accent,
+            highlighted: true,
           ),
           _HomeAction(
             key: const ValueKey('home-inspection-action'),
             title: german ? 'Besichtigung buchen' : 'Book an inspection',
             subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
             icon: Icons.calendar_month_outlined,
-            highlight: palette.accent,
+            highlighted: true,
             onTap: () => context.go(context.read<AuthProvider>().isCustomer
                 ? AppRoutes.standaloneInspection
                 : AppRoutes.guestInspection),
@@ -217,7 +217,7 @@ class _HomeAction extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.onTap,
-    this.highlight,
+    this.highlighted = false,
     this.minimumHeight = 0,
   });
 
@@ -225,16 +225,22 @@ class _HomeAction extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final VoidCallback onTap;
-  final Color? highlight;
+  final bool highlighted;
   final double minimumHeight;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final foreground = highlight != null ? BrovialColors.black : p.onInk;
-    final subtitleColor = highlight != null ? foreground : p.onInkMuted;
+    final foreground = highlighted ? BrovialColors.black : p.onInk;
+    final whiteSubtitle = highlighted && !Breakpoints.isExpanded(context);
+    final subtitleText = Text(
+      subtitle,
+      style: context.textStyles.bodySmall?.copyWith(
+        color: whiteSubtitle ? p.onInk : (highlighted ? foreground : p.onInkMuted),
+      ),
+    );
     return Material(
-      color: highlight ?? p.inkRaised,
+      color: highlighted ? p.accent : p.inkRaised,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -255,8 +261,19 @@ class _HomeAction extends StatelessWidget {
                       Text(title, style: context.textStyles.titleSmall?.copyWith(
                       color: foreground, fontSize: minimumHeight > 0 ? 17 : null)),
                       Gap.h4,
-                      Text(subtitle, style: context.textStyles.bodySmall?.copyWith(
-                          color: subtitleColor)),
+                      if (whiteSubtitle)
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Color.alphaBlend(BrovialColors.black.withValues(alpha: 0.54), p.accent),
+                            borderRadius: AppRadius.smAll,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            child: subtitleText,
+                          ),
+                        )
+                      else
+                        subtitleText,
                     ],
                   ),
                 ),
@@ -413,7 +430,7 @@ class _Steps extends StatelessWidget {
                   Expanded(
                     child: Column(
                       children: [
-                        Text('0${index + 1}', style: context.textStyles.titleSmall?.copyWith(color: p.accent)),
+                        Text('${index + 1}', style: context.textStyles.titleSmall?.copyWith(color: p.accent)),
                         Gap.h8,
                         Text(label, textAlign: TextAlign.center,
                             style: context.textStyles.bodySmall?.copyWith(color: p.onInk)),
@@ -563,8 +580,8 @@ class _CtaBanner extends StatelessWidget {
       onPressed: () => context.go(AppRoutes.newRequest),
     );
 
-    return ColoredBox(
-      color: p.ink,
+    return DecoratedBox(
+      decoration: BoxDecoration(color: p.ink, borderRadius: AppRadius.xlAll),
       child: ContentWidth(
         verticalPadding: wide ? AppSpacing.s24 : AppSpacing.s16,
         child: wide

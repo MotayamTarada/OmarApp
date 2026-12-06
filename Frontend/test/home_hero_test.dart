@@ -6,6 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/fake_backend.dart';
 
+Finder roundedPanel(Color color) => find.byWidgetPredicate((widget) {
+  if (widget is! DecoratedBox || widget.decoration is! BoxDecoration) return false;
+  final decoration = widget.decoration as BoxDecoration;
+  return decoration.color == color && decoration.borderRadius != null;
+});
+
 void main() {
   testWidgets('home grid shows the full catalog and opens a trade', (tester) async {
     await pumpBrovialApp(tester, size: desktopSize);
@@ -45,18 +51,30 @@ void main() {
     expect(tester.getTopLeft(heroTile).dx, greaterThan(tester.getTopLeft(action).dx));
     expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(heroTile).dy));
     expect(find.text('Alle Gewerke.\nEine App.', findRichText: true), findsOneWidget);
+    const introBlack = Color(0xFF111111);
     final banner = find.text('Mehrere Gewerke? Eine Anfrage.');
-    expect(find.ancestor(of: banner, matching: find.byWidgetPredicate(
-      (widget) => widget is ColoredBox && widget.color == const Color(0xFF111111),
-    )), findsOneWidget);
+    expect(find.ancestor(of: banner, matching: roundedPanel(introBlack)), findsOneWidget);
+    for (final (label, icon) in [
+      ('Anfrage stellen', Icons.edit_note_rounded),
+      ('Angebot erhalten', Icons.request_quote_rounded),
+      ('Termin buchen', Icons.event_available_rounded),
+    ]) {
+      final card = find.ancestor(of: find.text(label), matching: find.byType(BrovialCard));
+      final symbol = find.descendant(of: card, matching: find.byIcon(icon));
+      expect(tester.getCenter(symbol).dx, closeTo(tester.getCenter(card).dx, 0.01));
+    }
+    for (final number in ['01', '02', '03', '1', '2', '3']) {
+      expect(find.text(number), findsNothing);
+    }
     final inspection = find.byKey(const ValueKey('desktop-inspection-action'));
     expect(tester.getTopLeft(inspection).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(tester.getSize(action).height, greaterThanOrEqualTo(78));
     expect(find.byKey(const ValueKey('hero-our-work')), findsNothing);
     expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFF111111));
-    const introBlack = Color(0xFF111111);
-    const actionYellow = Color(0xFFF9D86F);
-    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, introBlack);
+    const actionGold = Color(0xFFE0A800);
+    final desktopBar = tester.widget<AppBar>(find.byType(AppBar));
+    expect(desktopBar.backgroundColor, introBlack);
+    expect(desktopBar.shape, isA<RoundedRectangleBorder>());
     expect(
       find.ancestor(of: find.text("So funktioniert's"), matching: find.byWidgetPredicate(
         (widget) => widget is ColoredBox && widget.color == const Color(0xFFEFEFEB),
@@ -66,12 +84,10 @@ void main() {
     Color? cardColor(Finder card) => tester.widget<Material>(
       find.descendant(of: card, matching: find.byType(Material)),
     ).color;
-    expect(cardColor(action), actionYellow);
-    expect(cardColor(inspection), actionYellow);
+    expect(cardColor(action), actionGold);
+    expect(cardColor(inspection), actionGold);
     final hours = find.text('Öffnungszeiten');
-    expect(find.ancestor(of: hours, matching: find.byWidgetPredicate(
-      (widget) => widget is ColoredBox && widget.color == introBlack,
-    )), findsOneWidget);
+    expect(find.ancestor(of: hours, matching: roundedPanel(introBlack)), findsOneWidget);
     final imprint = find.byKey(const ValueKey('footer-imprint'));
     final privacy = find.byKey(const ValueKey('footer-privacy'));
     final legalSpacing = tester.getCenter(privacy).dy - tester.getCenter(imprint).dy;
@@ -80,27 +96,29 @@ void main() {
 
     await pumpBrovialApp(tester, size: phoneSize);
     expect(heroTile, findsNothing);
-    const mobileGold = Color(0xFFE0A800);
-    expect(cardColor(action), mobileGold);
-    expect(cardColor(find.byKey(const ValueKey('home-inspection-action'))), mobileGold);
+    expect(cardColor(action), actionGold);
+    expect(cardColor(find.byKey(const ValueKey('home-inspection-action'))), actionGold);
+    for (final label in ['Kostenloses Angebot erhalten', 'Kostenloser Termin vor Ort']) {
+      expect(tester.widget<Text>(find.text(label)).style?.color, Colors.white);
+    }
     expect(find.byKey(const ValueKey('hero-our-work')), findsOneWidget);
     expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(find.text('Öffnungszeiten'), findsNothing);
     expect(find.byKey(const ValueKey('footer-legal')), findsNothing);
     final steps = find.byKey(const ValueKey('home-steps-action'));
     expect(steps, findsOneWidget);
-    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, introBlack);
-    final introBackground = find.byWidgetPredicate(
-      (widget) => widget is ColoredBox && widget.color == introBlack,
-    );
+    final phoneBar = tester.widget<AppBar>(find.byType(AppBar));
+    expect(phoneBar.backgroundColor, introBlack);
+    expect(phoneBar.shape, desktopBar.shape);
+    final introBackground = roundedPanel(introBlack);
     expect(find.ancestor(of: action, matching: introBackground), findsOneWidget);
     expect(find.ancestor(of: steps, matching: introBackground), findsOneWidget);
     final stepsStyle = tester.widget<OutlinedButton>(steps).style!;
     expect(stepsStyle.backgroundColor?.resolve({}), Colors.transparent);
-    expect(stepsStyle.side?.resolve({})?.color, mobileGold);
+    expect(stepsStyle.side?.resolve({})?.color, actionGold);
     expect(find.descendant(of: steps, matching: find.byIcon(Icons.arrow_forward_rounded)), findsNWidgets(2));
     expect(find.text('Kostenlos & unverbindlich'), findsNothing);
-    for (final label in ['In 3 Schritten zum Handwerker', '01', '02', '03']) {
+    for (final label in ['In 3 Schritten zum Handwerker', '1', '2', '3']) {
       expect(find.descendant(of: steps, matching: find.text(label)), findsOneWidget);
     }
     await tester.ensureVisible(steps);
@@ -127,7 +145,7 @@ void main() {
     expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, black);
     final titleBackground = find.descendant(
       of: find.byType(PageHeader),
-      matching: find.byWidgetPredicate((widget) => widget is ColoredBox && widget.color == black),
+      matching: roundedPanel(black),
     );
     expect(titleBackground, findsOneWidget);
   });

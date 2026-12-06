@@ -9,8 +9,8 @@ class _OriginalDesktopHome extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ColoredBox(
-            color: context.palette.ink,
+          DecoratedBox(
+            decoration: BoxDecoration(color: context.palette.ink, borderRadius: AppRadius.xlAll),
             child: const _OriginalHero(),
           ),
           ColoredBox(
@@ -83,7 +83,7 @@ class _OriginalHero extends StatelessWidget {
                         title: l10n.homeCtaStartRequest,
                         subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
                         icon: Icons.description_outlined,
-                        highlight: BrovialColors.lightYellow,
+                        highlighted: true,
                         minimumHeight: 78,
                         onTap: () => context.go(AppRoutes.newRequest),
                       ),
@@ -93,7 +93,7 @@ class _OriginalHero extends StatelessWidget {
                         title: german ? 'Besichtigung buchen' : 'Book an inspection',
                         subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
                         icon: Icons.calendar_month_outlined,
-                        highlight: BrovialColors.lightYellow,
+                        highlighted: true,
                         minimumHeight: 78,
                         onTap: () => context.go(context.read<AuthProvider>().isCustomer
                             ? AppRoutes.standaloneInspection
@@ -287,7 +287,10 @@ class _OriginalSteps extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final row = constraints.maxWidth >= 760;
-          final cards = [for (var i = 0; i < steps.length; i++) _OriginalStepCard(number: i + 1, title: steps[i].$1, body: steps[i].$2, icon: steps[i].$3)];
+          final cards = [
+            for (final (title, body, icon) in steps)
+              _OriginalStepCard(title: title, body: body, icon: icon),
+          ];
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -313,9 +316,7 @@ class _OriginalSteps extends StatelessWidget {
 }
 
 class _OriginalStepCard extends StatelessWidget {
-  const _OriginalStepCard({required this.number, required this.title, required this.body, required this.icon});
-
-  final int number;
+  const _OriginalStepCard({required this.title, required this.body, required this.icon});
   final String title;
   final String body;
   final IconData icon;
@@ -326,33 +327,17 @@ class _OriginalStepCard extends StatelessWidget {
     final p = context.palette;
     return BrovialCard(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
-                child: Icon(icon, color: p.onAccentSoft, size: 26),
-              ),
-              const Spacer(),
-              // Big step number as a quiet watermark; the title carries the meaning.
-              ExcludeSemantics(
-                child: Text(
-                  number.toString().padLeft(2, '0'),
-                  style: text.headlineLarge?.copyWith(color: p.border, fontWeight: FontWeight.w800),
-                ),
-              ),
-            ],
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
+            child: Icon(icon, color: p.onAccentSoft, size: 26),
           ),
           Gap.h24,
-          Semantics(
-            label: '$number.',
-            child: Text(title, style: text.titleLarge),
-          ),
+          Text(title, textAlign: TextAlign.center, style: text.titleLarge),
           Gap.h8,
-          Text(body, style: text.bodyMedium?.copyWith(color: p.textMuted, height: 1.55)),
+          Text(body, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: p.textMuted, height: 1.55)),
         ],
       ),
     );

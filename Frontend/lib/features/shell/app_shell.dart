@@ -40,6 +40,8 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 76,
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
+        clipBehavior: Clip.antiAlias,
         backgroundColor: palette.ink,
         foregroundColor: palette.onInk,
         surfaceTintColor: Colors.transparent,

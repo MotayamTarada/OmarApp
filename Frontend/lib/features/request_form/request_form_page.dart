@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
+import '../../core/theme/app_radius.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../models/project_location.dart';
@@ -220,9 +221,9 @@ class _FormHeader extends StatelessWidget {
     final labels = [l10n.formStepServices, l10n.formStepQuestions, l10n.formStepDetails];
     final compact = Breakpoints.isCompact(context);
 
-    return ColoredBox(
+    return DecoratedBox(
       key: const ValueKey('request-form-header'),
-      color: palette.ink,
+      decoration: BoxDecoration(color: palette.ink, borderRadius: AppRadius.xlAll),
       child: ContentWidth(
         maxWidth: 960,
         verticalPadding: compact ? 16 : 24,

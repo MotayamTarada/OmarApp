@@ -6,6 +6,7 @@ import '../external_links.dart';
 import '../l10n/l10n.dart';
 import '../layout/breakpoints.dart';
 import '../router/app_routes.dart';
+import '../theme/app_radius.dart';
 import '../theme/theme_context.dart';
 
 class AppFooter extends StatelessWidget {
@@ -57,8 +58,8 @@ class AppFooter extends StatelessWidget {
     final german = Localizations.localeOf(context).languageCode == 'de';
     final text = context.textStyles;
     final detailStyle = text.bodyMedium?.copyWith(color: p.onInkMuted);
-    return ColoredBox(
-      color: p.ink,
+    return DecoratedBox(
+      decoration: BoxDecoration(color: p.ink, borderRadius: AppRadius.xlAll),
       child: ContentWidth(
         verticalPadding: 28,
         child: Row(

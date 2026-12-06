@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../layout/breakpoints.dart';
+import '../theme/app_radius.dart';
 import '../theme/app_spacing.dart';
 import '../theme/theme_context.dart';
 
@@ -26,8 +27,11 @@ class PageHeader extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final p = context.palette;
     final compact = Breakpoints.isCompact(context);
-    return ColoredBox(
-      color: onDark ? p.ink : p.surface,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: onDark ? p.ink : p.surface,
+        borderRadius: onDark ? AppRadius.xlAll : null,
+      ),
       child: ContentWidth(
         verticalPadding: compact ? AppSpacing.s24 : AppSpacing.s32,
         child: Row(
