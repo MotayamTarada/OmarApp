@@ -35,11 +35,13 @@ class AppShell extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= fullNavBarWidth(auth);
     final l10n = context.l10n;
     final home = location == AppRoutes.home;
+    final compact = Breakpoints.isCompact(context);
+    final compactRequest = compact && location == AppRoutes.newRequest;
     final palette = context.palette;
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: 76,
+        toolbarHeight: compactRequest ? 60 : 76,
         shape: const RoundedRectangleBorder(),
         clipBehavior: Clip.antiAlias,
         backgroundColor: palette.ink,
@@ -54,12 +56,12 @@ class AppShell extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: const BrovialLogo(size: 33, handwerk: true),
+              child: BrovialLogo(size: compact ? 29 : 33, handwerk: true),
             ),
           ),
         ),
         actions: [
-          if (!home || !Breakpoints.isCompact(context)) const LanguageSwitch(onDark: true),
+          if (!home || !compact) const LanguageSwitch(onDark: true),
           if (auth.isAuthenticated)
             const _NotificationBell()
           else if (home && !wide)
@@ -79,7 +81,7 @@ class AppShell extends StatelessWidget {
       ),
       endDrawer: wide ? null : _NavDrawer(location: location),
       body: child,
-      bottomNavigationBar: Breakpoints.isCompact(context) && !auth.isAdmin
+      bottomNavigationBar: compact && !auth.isAdmin
           ? const _MobileNavigation(key: ValueKey('mobile-navigation'))
           : null,
     );

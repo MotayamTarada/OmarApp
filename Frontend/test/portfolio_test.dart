@@ -80,7 +80,7 @@ void main() {
       noLayoutErrors(tester, 'reference detail phone');
 
       await tapVisible(tester, find.byKey(const ValueKey('ref-request')));
-      expect(find.text('Neue Anfrage'), findsWidgets);
+      expect(find.byKey(const ValueKey('request-form-header')), findsOneWidget);
     });
 
     testWidgets('draft references are not reachable', (tester) async {

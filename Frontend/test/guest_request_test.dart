@@ -48,7 +48,7 @@ void main() {
     final app = await pumpBrovialApp(tester, size: phoneSize);
 
     await tapVisible(tester, find.widgetWithText(FilledButton, 'Anfrage starten').first);
-    expect(find.text('Neue Anfrage'), findsOneWidget, reason: 'the form opens without login');
+    expect(find.text('Welche Leistungen benötigen Sie?'), findsOneWidget);
 
     await fillRequestAsGuest(tester);
     expect(find.byKey(const ValueKey('form-guest-info')), findsOneWidget);

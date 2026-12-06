@@ -174,7 +174,7 @@ class _RequestFormPageState extends State<RequestFormPage> {
               child: SingleChildScrollView(
                 controller: _scroll,
                 child: ContentWidth(
-                  verticalPadding: 28,
+                  verticalPadding: Breakpoints.isCompact(context) ? 16 : 28,
                   maxWidth: 960,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -225,15 +225,22 @@ class _FormHeader extends StatelessWidget {
       color: palette.ink,
       child: ContentWidth(
         maxWidth: 960,
-        verticalPadding: compact ? 16 : 24,
+        verticalPadding: compact ? 6 : 24,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.requestFormTitle, style: (compact ? text.titleLarge : text.headlineSmall)?.copyWith(color: palette.onInk)),
-            const SizedBox(height: 12),
             if (compact)
-              Text('${l10n.formStepOf(step.index + 1, labels.length)} · ${labels[step.index]}', style: text.bodyMedium?.copyWith(color: palette.onInkMuted))
-            else
+              LinearProgressIndicator(
+                value: (step.index + 1) / labels.length,
+                semanticsLabel: labels[step.index],
+                color: palette.accent,
+                backgroundColor: palette.onInkMuted.withValues(alpha: 0.3),
+                minHeight: 4,
+                borderRadius: BorderRadius.circular(2),
+              )
+            else ...[
+              Text(l10n.requestFormTitle, style: text.headlineSmall?.copyWith(color: palette.onInk)),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   for (var i = 0; i < labels.length; i++) ...[
@@ -248,15 +255,6 @@ class _FormHeader extends StatelessWidget {
                     _StepDot(index: i, current: step.index, label: labels[i]),
                   ],
                 ],
-              ),
-            if (compact) ...[
-              const SizedBox(height: 10),
-              LinearProgressIndicator(
-                value: (step.index + 1) / labels.length,
-                color: palette.accent,
-                backgroundColor: palette.onInkMuted.withValues(alpha: 0.3),
-                minHeight: 4,
-                borderRadius: BorderRadius.circular(2),
               ),
             ],
           ],

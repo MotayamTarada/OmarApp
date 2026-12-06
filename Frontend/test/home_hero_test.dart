@@ -143,7 +143,7 @@ void main() {
     await tester.ensureVisible(steps);
     await tester.tap(steps);
     await tester.pumpAndSettle();
-    expect(find.text('Schritt 1 von 3 · Leistungen'), findsOneWidget);
+    expect(find.text('Welche Leistungen benötigen Sie?'), findsOneWidget);
   });
 
   testWidgets('pulling down at the top on iOS keeps the hero in place',

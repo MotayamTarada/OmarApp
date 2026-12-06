@@ -164,8 +164,10 @@ void main() {
       await tester.tap(card);
       await tester.pumpAndSettle();
 
-      expect(find.text('Neue Anfrage'), findsOneWidget, reason: 'straight into the request, no login');
-      expect(find.text('Schritt 2 von 3 · Angaben'), findsOneWidget, reason: 'the trade is chosen: its questions come first');
+      final header = find.byKey(const ValueKey('request-form-header'));
+      expect(tester.getSize(header).height, lessThan(24));
+      expect(find.text('Neue Anfrage'), findsNothing);
+      expect(find.textContaining('Schritt 2 von 3'), findsNothing);
       expect(find.byKey(const ValueKey('question-5-25')), findsOneWidget);
       expect(find.text('Q1 – Stufe'), findsOneWidget);
       expect(tester.takeException(), isNull);
