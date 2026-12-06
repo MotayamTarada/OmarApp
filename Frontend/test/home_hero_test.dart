@@ -106,7 +106,12 @@ void main() {
     expect(cardColor(find.byKey(const ValueKey('home-inspection-action'))), actionGold);
     expect(tester.widget<Text>(find.text('Kostenloses Angebot erhalten')).style?.color, introBlack);
     expect(tester.widget<Text>(find.text('Kostenloser Termin vor Ort')).style?.color, introBlack);
-    final navigation = tester.widget<Scaffold>(find.byType(Scaffold)).bottomNavigationBar!;
+    final shell = tester.widget<Scaffold>(find.byType(Scaffold));
+    expect(shell.backgroundColor, introBlack);
+    final servicesContent = find.byKey(const ValueKey('home-services-and-content'));
+    expect(tester.widget<ColoredBox>(servicesContent).color,
+        Theme.of(tester.element(servicesContent)).scaffoldBackgroundColor);
+    final navigation = shell.bottomNavigationBar!;
     final navigationBackground = find.descendant(
       of: find.byWidget(navigation),
       matching: find.byType(ColoredBox),
@@ -118,6 +123,8 @@ void main() {
     expect(find.byKey(const ValueKey('footer-legal')), findsNothing);
     final steps = find.byKey(const ValueKey('home-steps-action'));
     expect(steps, findsOneWidget);
+    expect(tester.getTopLeft(servicesContent).dy - tester.getBottomRight(steps).dy,
+        greaterThanOrEqualTo(16));
     final phoneBar = tester.widget<AppBar>(find.byType(AppBar));
     expect(phoneBar.backgroundColor, introBlack);
     expect(phoneBar.shape, const RoundedRectangleBorder());

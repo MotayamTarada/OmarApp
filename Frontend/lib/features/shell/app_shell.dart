@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -40,6 +41,7 @@ class AppShell extends StatelessWidget {
     final palette = context.palette;
 
     return Scaffold(
+      backgroundColor: home && compact ? palette.ink : null,
       appBar: AppBar(
         toolbarHeight: compactRequest ? 60 : 76,
         shape: const RoundedRectangleBorder(),
@@ -47,6 +49,7 @@ class AppShell extends StatelessWidget {
         backgroundColor: palette.ink,
         foregroundColor: palette.onInk,
         surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: home && compact ? SystemUiOverlayStyle.light : null,
         titleSpacing: wide ? 32 : 16,
         title: Semantics(
           button: true,
