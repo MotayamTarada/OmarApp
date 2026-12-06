@@ -35,7 +35,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('desktop retains the original mosaic and stacks the two blue actions', (tester) async {
+  testWidgets('desktop retains the original mosaic and stacks the two actions in the original palette', (tester) async {
     final action = find.byKey(const ValueKey('home-start-request'));
     final heroTile = find.byKey(const ValueKey('hero-service-1'));
     final catalogTile = find.byKey(const ValueKey('service-card-1'));
@@ -47,13 +47,13 @@ void main() {
     expect(tester.getTopLeft(inspection).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(tester.getSize(action).height, greaterThanOrEqualTo(78));
     expect(find.byKey(const ValueKey('hero-our-work')), findsNothing);
-    expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFF153C65));
-    const introBlue = Color(0xFFC6DAF0);
-    const actionBlue = Color(0xFF204D7B);
-    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, const Color(0xFF102D4C));
+    expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFF111111));
+    const introBlue = Color(0xFFF7F7F4);
+    const actionBlue = Color(0xFF2A2A2A);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, const Color(0xFF111111));
     expect(
       find.ancestor(of: find.text("So funktioniert's"), matching: find.byWidgetPredicate(
-        (widget) => widget is ColoredBox && widget.color == const Color(0xFFDCE9F8),
+        (widget) => widget is ColoredBox && widget.color == const Color(0xFFEFEFEB),
       )),
       findsOneWidget,
     );

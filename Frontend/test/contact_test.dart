@@ -19,24 +19,29 @@ final section = find.byKey(const ValueKey('contact-section'));
 Finder inSection(String text) => find.descendant(of: section, matching: find.text(text));
 
 void main() {
-  testWidgets('Ocean Blue brand in the app bar', (tester) async {
+  testWidgets('original Brovial logo in the app bar', (tester) async {
     await pumpBrovialApp(tester, size: phoneSize);
     final logos = tester.widgetList<Image>(find.descendant(of: find.byType(BrovialLogo), matching: find.byType(Image)));
     expect(logos, isNotEmpty);
     for (final image in logos) {
-      expect((image.image as AssetImage).assetName, BrovialLogo.oceanMark);
+      expect((image.image as AssetImage).assetName, BrovialLogo.assetOnLight);
     }
     expect(find.text('BROVIAL'), findsNothing, reason: 'the old text logo is gone');
-    final inBar = find.descendant(of: find.byType(AppBar), matching: find.text('Brovial'));
-    expect(inBar, findsOneWidget);
-    expect(tester.widget<Text>(inBar).style?.fontSize, 33);
+    expect(tester.widget<BrovialLogo>(find.byType(BrovialLogo).first).size, 33);
     final handwerk = find.descendant(of: find.byType(AppBar), matching: find.text('HANDWERK'));
     expect(tester.widget<Text>(handwerk).style?.fontSize, greaterThan(8));
+
+    await pumpBrovialApp(tester, size: desktopSize);
+    final desktopLogo = tester.widget<Image>(find.descendant(
+      of: find.byType(BrovialLogo),
+      matching: find.byType(Image),
+    ));
+    expect((desktopLogo.image as AssetImage).assetName, BrovialLogo.assetOnDark);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('the logo and badge files are bundled', (tester) async {
-    for (final asset in [BrovialLogo.oceanMark, CompanyInfo.check24BadgeAsset]) {
+    for (final asset in [BrovialLogo.assetOnLight, BrovialLogo.assetOnDark, CompanyInfo.check24BadgeAsset]) {
       final data = await rootBundle.load(asset);
       expect(data.lengthInBytes, greaterThan(1000), reason: asset);
     }

@@ -41,7 +41,7 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 76,
-        backgroundColor: darkHeader ? context.desktopHomeIntroSurface : (home ? context.homeIntroSurface : palette.surface),
+        backgroundColor: darkHeader ? palette.ink : (home ? context.homeIntroSurface : palette.surface),
         foregroundColor: darkHeader ? palette.onInk : palette.text,
         surfaceTintColor: Colors.transparent,
         titleSpacing: wide ? 32 : 16,
@@ -199,7 +199,7 @@ class _BarLink extends StatelessWidget {
       child: TextButton(
         onPressed: () => context.go(path),
         style: TextButton.styleFrom(
-          foregroundColor: location == AppRoutes.home ? p.onInk : (active ? p.accent : p.text),
+          foregroundColor: location == AppRoutes.home ? p.onInk : p.text,
           padding: const EdgeInsets.symmetric(horizontal: 14),
         ),
         child: Column(
@@ -212,7 +212,7 @@ class _BarLink extends StatelessWidget {
               duration: AppMotion.of(context, AppMotion.fast),
               height: 2,
               width: active ? 20 : 0,
-              decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(1)),
+              decoration: BoxDecoration(color: p.text, borderRadius: BorderRadius.circular(1)),
             ),
           ],
         ),

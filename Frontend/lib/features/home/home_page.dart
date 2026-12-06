@@ -95,7 +95,7 @@ class _Hero extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.location_on_outlined, color: palette.accent, size: 20),
+                  Icon(Icons.location_on_outlined, color: palette.text, size: 20),
                   Gap.w8,
                   Flexible(
                     child: Column(
@@ -120,7 +120,7 @@ class _Hero extends StatelessWidget {
           TextSpan(children: [
             TextSpan(text: german ? 'Handwerker\n' : 'Tradespeople\n'),
             TextSpan(text: german ? 'in deiner Nähe.' : 'near you.',
-                style: TextStyle(color: palette.accent)),
+                style: TextStyle(backgroundColor: palette.accentSoft, color: palette.onAccentSoft)),
           ]),
           style: text.displaySmall?.copyWith(
             fontSize: compact ? 36 : 48,
@@ -221,13 +221,13 @@ class _HomeAction extends StatelessWidget {
     final p = context.palette;
     final background = onDark
         ? (primary ? p.accent : p.inkRaised)
-        : (primary ? p.ink : p.surfaceMuted);
+        : (primary ? p.accent : p.surfaceRaised);
     final foreground = onDark
         ? (primary ? p.onAccent : p.onInk)
-        : (primary ? p.onInk : p.text);
+        : (primary ? p.onAccent : p.text);
     final subtitleColor = onDark
         ? (primary ? p.onAccent : p.onInkMuted)
-        : (primary ? p.onInkMuted : p.accent);
+        : (primary ? p.onAccent : p.textMuted);
     return Material(
       color: background,
       borderRadius: BorderRadius.circular(16),

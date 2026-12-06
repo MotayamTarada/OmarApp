@@ -231,7 +231,7 @@ class _FormHeader extends StatelessWidget {
             Text(l10n.requestFormTitle, style: (compact ? text.titleLarge : text.headlineSmall)?.copyWith(color: palette.text)),
             const SizedBox(height: 12),
             if (compact)
-              Text('${l10n.formStepOf(step.index + 1, labels.length)} · ${labels[step.index]}', style: text.bodyMedium?.copyWith(color: palette.accent))
+              Text('${l10n.formStepOf(step.index + 1, labels.length)} · ${labels[step.index]}', style: text.bodyMedium?.copyWith(color: palette.textMuted))
             else
               Row(
                 children: [

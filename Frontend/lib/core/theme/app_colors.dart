@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Brovial Ocean Blue primitives. They look the same in light
+/// BROVIAL brand primitives: black, yellow, white. They look the same in light
 /// and dark mode, so use them only where that is intended:
 ///
-/// * light blue fills (buttons, icon tiles, the CTA band) with [black] content,
+/// * yellow fills (buttons, icon tiles, the CTA band) with [black] content,
 /// * the dark "ink" bands (app bar, page headers, hero, footer) with [white]
 ///   and [onDarkMuted] text.
 ///
@@ -11,28 +11,22 @@ import 'package:flutter/material.dart';
 /// backgrounds, error text) takes its color from [BrovialPalette] via
 /// `context.palette`, which switches with the theme.
 ///
-/// Use the semantic palette to pair fills with readable foreground colors.
+/// Contrast rule: yellow is a fill or an accent on dark. Never yellow text or
+/// thin yellow lines on white (1.6:1).
 abstract final class BrovialColors {
-  static const Color oceanPrimary = Color(0xFF153C65);
-  static const Color oceanAccent = Color(0xFF2465A4);
-  static const Color oceanBackground = Color(0xFFEDF4FC);
-  static const Color oceanIntro = Color(0xFFC6DAF0);
-  static const Color oceanDesktopIntro = Color(0xFF102D4C);
-  static const Color oceanSelected = Color(0xFFDCE9F8);
-
-  static const Color black = oceanPrimary;
-  static const Color highlight = oceanSelected;
+  static const Color black = Color(0xFF111111);
+  static const Color yellow = Color(0xFFFFC400);
   static const Color white = Color(0xFFFFFFFF);
 
-  /// Hover and pressed shades of the light blue fill.
-  static const Color highlightHover = Color(0xFFE6EFFB);
-  static const Color highlightPressed = Color(0xFFC9DEF3);
+  static const Color highlight = yellow;
+  static const Color highlightHover = Color(0xFFFFD02E);
+  static const Color highlightPressed = Color(0xFFEBB400);
 
   /// Raised elements on the ink bands (hero tiles, inactive progress steps).
-  static const Color graphite = Color(0xFF24476A);
+  static const Color graphite = Color(0xFF2A2A2A);
 
   /// Secondary text on the ink bands (7.6:1 on black).
-  static const Color onDarkMuted = Color(0xFFDCE9F8);
+  static const Color onDarkMuted = Color(0xFFC2C2BC);
 }
 
 /// Colored tones for status chips, badges and banners. Every tone has a soft
@@ -41,10 +35,10 @@ enum StatusTone {
   neutral,
   info,
 
-  /// Soft blue.
+  /// Soft yellow.
   accent,
 
-  /// Light blue with navy text (same in both modes): needs attention.
+  /// Full brand yellow with black text (same in both modes): needs attention.
   brand,
   success,
   warning,
@@ -130,7 +124,7 @@ class BrovialPalette extends ThemeExtension<BrovialPalette> {
   final Color onInk;
   final Color onInkMuted;
 
-  /// Brand accent and the content on it.
+  /// Brand yellow and the content on it (black in both modes).
   final Color accent;
   final Color onAccent;
 
@@ -147,7 +141,7 @@ class BrovialPalette extends ThemeExtension<BrovialPalette> {
 
   ToneColors tone(StatusTone tone) => tones[tone]!;
 
-  /// Soft blue (selected items, highlights) and the text on it.
+  /// Soft yellow (selected items, highlights) and the text on it.
   Color get accentSoft => tone(StatusTone.accent).background;
   Color get onAccentSoft => tone(StatusTone.accent).foreground;
 
@@ -156,31 +150,31 @@ class BrovialPalette extends ThemeExtension<BrovialPalette> {
   Color get onErrorSoft => tone(StatusTone.danger).foreground;
 
   static const BrovialPalette light = BrovialPalette(
-    text: BrovialColors.oceanPrimary,
+    text: Color(0xFF111111),
     textMuted: Color(0xFF5C5C56),
     textSubtle: Color(0xFF6B6B65),
     border: Color(0xFFE3E3DF),
     borderStrong: Color(0xFF8A8A84),
-    surface: BrovialColors.oceanBackground,
-    surfaceSubtle: BrovialColors.oceanBackground,
-    surfaceMuted: BrovialColors.oceanSelected,
+    surface: Color(0xFFFFFFFF),
+    surfaceSubtle: Color(0xFFF7F7F4),
+    surfaceMuted: Color(0xFFEFEFEB),
     surfaceRaised: Color(0xFFFFFFFF),
-    ink: BrovialColors.oceanPrimary,
-    inkRaised: Color(0xFF204D7B),
+    ink: Color(0xFF111111),
+    inkRaised: Color(0xFF2A2A2A),
     onInk: Color(0xFFFFFFFF),
-    onInkMuted: BrovialColors.oceanSelected,
-    accent: BrovialColors.oceanAccent,
-    onAccent: BrovialColors.white,
+    onInkMuted: Color(0xFFC2C2BC),
+    accent: BrovialColors.yellow,
+    onAccent: BrovialColors.black,
     success: Color(0xFF1B7A3A),
     warning: Color(0xFF8A5300),
     error: Color(0xFFB3261E),
     info: Color(0xFF1D5FB0),
-    focus: BrovialColors.oceanPrimary,
+    focus: Color(0xFF111111),
     tones: {
       StatusTone.neutral: ToneColors(Color(0xFFEFEFEB), Color(0xFF4D4D48)),
       StatusTone.info: ToneColors(Color(0xFFE6EFFB), Color(0xFF164A8A)),
-      StatusTone.accent: ToneColors(BrovialColors.oceanSelected, BrovialColors.oceanPrimary),
-      StatusTone.brand: ToneColors(BrovialColors.oceanAccent, BrovialColors.white),
+      StatusTone.accent: ToneColors(Color(0xFFFFF3C4), Color(0xFF111111)),
+      StatusTone.brand: ToneColors(BrovialColors.yellow, BrovialColors.black),
       StatusTone.success: ToneColors(Color(0xFFE4F4E9), Color(0xFF145C2B)),
       StatusTone.warning: ToneColors(Color(0xFFFFF0D9), Color(0xFF6B4000)),
       StatusTone.danger: ToneColors(Color(0xFFFCE9E7), Color(0xFF8C1D18)),
@@ -195,27 +189,27 @@ class BrovialPalette extends ThemeExtension<BrovialPalette> {
     textMuted: Color(0xFFB4B4AD),
     textSubtle: Color(0xFF9A9A93),
     border: Color(0xFF2E2E2B),
-    borderStrong: Color(0xFF90A2B6),
-    surface: Color(0xFF10243A),
-    surfaceSubtle: Color(0xFF152C44),
-    surfaceMuted: Color(0xFF203950),
-    surfaceRaised: Color(0xFF1A334D),
-    ink: Color(0xFF10243A),
-    inkRaised: Color(0xFF24476A),
+    borderStrong: Color(0xFF77776F),
+    surface: Color(0xFF141414),
+    surfaceSubtle: Color(0xFF191919),
+    surfaceMuted: Color(0xFF262626),
+    surfaceRaised: Color(0xFF1C1C1C),
+    ink: Color(0xFF0B0B0B),
+    inkRaised: Color(0xFF232323),
     onInk: Color(0xFFFFFFFF),
     onInkMuted: Color(0xFFBDBDB8),
-    accent: BrovialColors.highlight,
+    accent: BrovialColors.yellow,
     onAccent: BrovialColors.black,
     success: Color(0xFF6FD08C),
     warning: Color(0xFFF2B866),
     error: Color(0xFFF2B8B5),
     info: Color(0xFF8FB8F0),
-    focus: BrovialColors.highlight,
+    focus: BrovialColors.yellow,
     tones: {
       StatusTone.neutral: ToneColors(Color(0xFF262624), Color(0xFFC8C8C2)),
       StatusTone.info: ToneColors(Color(0xFF0F2847), Color(0xFFB5D0F7)),
-      StatusTone.accent: ToneColors(Color(0xFF223D59), Color(0xFFDCE9F8)),
-      StatusTone.brand: ToneColors(BrovialColors.highlight, BrovialColors.black),
+      StatusTone.accent: ToneColors(Color(0xFF3A2F05), Color(0xFFFFE08A)),
+      StatusTone.brand: ToneColors(BrovialColors.yellow, BrovialColors.black),
       StatusTone.success: ToneColors(Color(0xFF11331D), Color(0xFF9BE3B0)),
       StatusTone.warning: ToneColors(Color(0xFF3A2706), Color(0xFFF7CE8D)),
       StatusTone.danger: ToneColors(Color(0xFF4A1714), Color(0xFFFFD0CC)),

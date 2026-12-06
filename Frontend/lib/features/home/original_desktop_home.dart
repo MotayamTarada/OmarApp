@@ -10,7 +10,7 @@ class _OriginalDesktopHome extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ColoredBox(
-            color: context.desktopHomeIntroSurface,
+            color: context.palette.ink,
             child: const _OriginalHero(),
           ),
           ColoredBox(
@@ -51,7 +51,7 @@ class _OriginalHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.homeHeroEyebrow.toUpperCase(),
-                    style: text.labelLarge?.copyWith(color: p.onInkMuted, letterSpacing: 1.6, fontWeight: FontWeight.w700)),
+                    style: text.labelLarge?.copyWith(color: p.accent, letterSpacing: 1.6, fontWeight: FontWeight.w700)),
                 Gap.h16,
                 Semantics(
                   header: true,
@@ -60,7 +60,7 @@ class _OriginalHero extends StatelessWidget {
                       for (final (index, line) in titleLines.indexed)
                         TextSpan(
                           text: index == 0 ? '$line\n' : line,
-                          style: index == 0 ? null : TextStyle(color: p.onInkMuted),
+                          style: index == 0 ? null : TextStyle(color: p.accent),
                         ),
                     ]),
                     style: text.displayMedium?.copyWith(color: p.onInk, fontSize: 48),
@@ -119,7 +119,7 @@ class _OriginalHero extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.check_circle_outline, color: p.onInkMuted, size: 18),
+                          Icon(Icons.check_circle_outline, color: p.accent, size: 18),
                           Gap.w8,
                           Flexible(child: Text(bullet, style: text.bodyMedium?.copyWith(color: p.onInk))),
                         ],
@@ -243,8 +243,8 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
-                  child: Icon(widget.icon, size: 28, color: p.onAccentSoft),
+                  decoration: BoxDecoration(color: p.accent, borderRadius: AppRadius.mdAll),
+                  child: Icon(widget.icon, size: 28, color: p.onAccent),
                 ),
                 if (widget.label != null) ...[
                   Gap.h12,
