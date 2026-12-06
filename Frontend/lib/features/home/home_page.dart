@@ -57,7 +57,7 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BrovialButton(
+                BrovialButton.secondary(
                   key: const ValueKey('home-services-action'),
                   label: context.l10n.navServices,
                   expand: true,
@@ -164,60 +164,41 @@ class _Hero extends StatelessWidget {
             style: text.bodyMedium?.copyWith(color: palette.onInkMuted)),
       ],
     );
-    final actions = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        LayoutBuilder(builder: (context, constraints) {
-          final cards = [
-            _HomeAction(
-              key: const ValueKey('home-start-request'),
-              title: german ? 'Anfrage starten' : 'Start a request',
-              subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
-              icon: Icons.description_outlined,
-              onTap: () => _startRequest(context),
-              highlighted: true,
-            ),
-            _HomeAction(
-              key: const ValueKey('home-inspection-action'),
-              title: german ? 'Besichtigung buchen' : 'Book an inspection',
-              subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
-              icon: Icons.calendar_month_outlined,
-              highlighted: true,
-              onTap: () => context.go(context.read<AuthProvider>().isCustomer
-                  ? AppRoutes.standaloneInspection
-                  : AppRoutes.guestInspection),
-            ),
-            _HomeAction(
-              key: const ValueKey('hero-our-work'),
-              title: german ? 'Unsere Referenzen' : 'Our references',
-              subtitle: german ? 'Entdecke unsere Projekte' : 'Explore our projects',
-              icon: Icons.collections_outlined,
-              onTap: () => context.go(AppRoutes.references),
-            ),
-          ];
-          return ResponsiveGrid(
-            columns: constraints.maxWidth >= 740 ? 3 : 1,
-            spacing: 8,
-            children: cards,
-          );
-        }),
-        Gap.h16,
-        DecoratedBox(
-          decoration: BoxDecoration(color: BrovialColors.lightYellow, borderRadius: BorderRadius.circular(12)),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.verified_user_outlined, color: BrovialColors.black, size: 16),
-                Gap.w8,
-                Flexible(child: Text(german ? 'Kostenlos & unverbindlich' : 'Free & no obligation',
-                    textAlign: TextAlign.center, style: const TextStyle(color: BrovialColors.black))),
-              ],
-            ),
+    final actions = LayoutBuilder(
+      builder: (context, constraints) {
+        final cards = [
+          _HomeAction(
+            key: const ValueKey('home-start-request'),
+            title: german ? 'Anfrage starten' : 'Start a request',
+            subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
+            icon: Icons.description_outlined,
+            onTap: () => _startRequest(context),
+            highlight: palette.accent,
           ),
-        ),
-      ],
+          _HomeAction(
+            key: const ValueKey('home-inspection-action'),
+            title: german ? 'Besichtigung buchen' : 'Book an inspection',
+            subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
+            icon: Icons.calendar_month_outlined,
+            highlight: palette.accent,
+            onTap: () => context.go(context.read<AuthProvider>().isCustomer
+                ? AppRoutes.standaloneInspection
+                : AppRoutes.guestInspection),
+          ),
+          _HomeAction(
+            key: const ValueKey('hero-our-work'),
+            title: german ? 'Unsere Referenzen' : 'Our references',
+            subtitle: german ? 'Entdecke unsere Projekte' : 'Explore our projects',
+            icon: Icons.collections_outlined,
+            onTap: () => context.go(AppRoutes.references),
+          ),
+        ];
+        return ResponsiveGrid(
+          columns: constraints.maxWidth >= 740 ? 3 : 1,
+          spacing: 8,
+          children: cards,
+        );
+      },
     );
     return ContentWidth(
       verticalPadding: compact ? 12 : 28,
@@ -236,7 +217,7 @@ class _HomeAction extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.onTap,
-    this.highlighted = false,
+    this.highlight,
     this.minimumHeight = 0,
   });
 
@@ -244,16 +225,16 @@ class _HomeAction extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final VoidCallback onTap;
-  final bool highlighted;
+  final Color? highlight;
   final double minimumHeight;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final foreground = highlighted ? BrovialColors.black : p.onInk;
-    final subtitleColor = highlighted ? foreground : p.onInkMuted;
+    final foreground = highlight != null ? BrovialColors.black : p.onInk;
+    final subtitleColor = highlight != null ? foreground : p.onInkMuted;
     return Material(
-      color: highlighted ? BrovialColors.lightYellow : p.inkRaised,
+      color: highlight ?? p.inkRaised,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -405,10 +386,10 @@ class _Steps extends StatelessWidget {
         key: const ValueKey('home-steps-action'),
         onPressed: () => context.go(AppRoutes.newRequest),
         style: OutlinedButton.styleFrom(
-          backgroundColor: BrovialColors.lightYellow,
-          foregroundColor: BrovialColors.black,
+          backgroundColor: Colors.transparent,
+          foregroundColor: p.onInk,
           padding: const EdgeInsets.all(14),
-          side: const BorderSide(color: BrovialColors.lightYellow),
+          side: BorderSide(color: p.accent),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         child: Column(
@@ -417,28 +398,29 @@ class _Steps extends StatelessWidget {
             Text(
               german ? 'In 3 Schritten zum Handwerker' : 'Find a tradesperson in 3 steps',
               textAlign: TextAlign.center,
-              style: context.textStyles.titleLarge?.copyWith(fontSize: 20, color: BrovialColors.black),
+              style: context.textStyles.titleLarge?.copyWith(fontSize: 20, color: p.onInk),
             ),
             Gap.h16,
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final (index, label) in labels.indexed)
+                for (final (index, label) in labels.indexed) ...[
+                  if (index > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(Icons.arrow_forward_rounded, size: 16, color: p.accent),
+                    ),
                   Expanded(
                     child: Column(
                       children: [
-                        CircleAvatar(
-                          radius: 18,
-                          backgroundColor: index == 0 ? p.ink : BrovialColors.white,
-                          foregroundColor: index == 0 ? p.onInk : BrovialColors.black,
-                          child: Text('0${index + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                        ),
+                        Text('0${index + 1}', style: context.textStyles.titleSmall?.copyWith(color: p.accent)),
                         Gap.h8,
                         Text(label, textAlign: TextAlign.center,
-                            style: context.textStyles.bodySmall?.copyWith(color: BrovialColors.black)),
+                            style: context.textStyles.bodySmall?.copyWith(color: p.onInk)),
                       ],
                     ),
                   ),
+                ],
               ],
             ),
           ],

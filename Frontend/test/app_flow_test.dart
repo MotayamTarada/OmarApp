@@ -113,6 +113,19 @@ void main() {
     });
   });
 
+  testWidgets('registration and customer orders have the same black logo bar', (tester) async {
+    for (final size in [phoneSize, desktopSize]) {
+      for (final (route, token) in [('/registrieren', null), ('/anfragen', 'token-customer')]) {
+        await pumpBrovialApp(tester, size: size, initialLocation: route, storedToken: token);
+        final bar = find.byType(AppBar);
+        expect(tester.widget<AppBar>(bar).backgroundColor, const Color(0xFF111111));
+        expect(find.descendant(of: bar, matching: find.text('Brovial')), findsOneWidget);
+        expect(find.descendant(of: bar, matching: find.text('HANDWERK')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    }
+  });
+
   group('Leistungen', () {
     testWidgets('tapping a service opens the request form at the questions of that trade', (tester) async {
       await pumpBrovialApp(tester, size: phoneSize);

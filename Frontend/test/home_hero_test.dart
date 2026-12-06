@@ -80,8 +80,10 @@ void main() {
 
     await pumpBrovialApp(tester, size: phoneSize);
     expect(heroTile, findsNothing);
-    expect(cardColor(action), actionYellow);
-    expect(cardColor(find.byKey(const ValueKey('home-inspection-action'))), actionYellow);
+    const mobileGold = Color(0xFFE0A800);
+    expect(cardColor(action), mobileGold);
+    expect(cardColor(find.byKey(const ValueKey('home-inspection-action'))), mobileGold);
+    expect(find.byKey(const ValueKey('hero-our-work')), findsOneWidget);
     expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(find.text('Öffnungszeiten'), findsNothing);
     expect(find.byKey(const ValueKey('footer-legal')), findsNothing);
@@ -93,14 +95,11 @@ void main() {
     );
     expect(find.ancestor(of: action, matching: introBackground), findsOneWidget);
     expect(find.ancestor(of: steps, matching: introBackground), findsOneWidget);
-    expect(tester.widget<OutlinedButton>(steps).style?.backgroundColor?.resolve({}), actionYellow);
-    final reassurance = find.ancestor(
-      of: find.text('Kostenlos & unverbindlich'),
-      matching: find.byWidgetPredicate((widget) => widget is DecoratedBox
-          && widget.decoration is BoxDecoration
-          && (widget.decoration as BoxDecoration).color == actionYellow),
-    );
-    expect(reassurance, findsOneWidget);
+    final stepsStyle = tester.widget<OutlinedButton>(steps).style!;
+    expect(stepsStyle.backgroundColor?.resolve({}), Colors.transparent);
+    expect(stepsStyle.side?.resolve({})?.color, mobileGold);
+    expect(find.descendant(of: steps, matching: find.byIcon(Icons.arrow_forward_rounded)), findsNWidgets(2));
+    expect(find.text('Kostenlos & unverbindlich'), findsNothing);
     for (final label in ['In 3 Schritten zum Handwerker', '01', '02', '03']) {
       expect(find.descendant(of: steps, matching: find.text(label)), findsOneWidget);
     }
@@ -115,6 +114,7 @@ void main() {
     final services = find.byKey(const ValueKey('home-services-action'));
     final tile = find.byKey(const ValueKey('service-card-1'));
     expect(find.descendant(of: services, matching: find.text('Leistungen')), findsOneWidget);
+    expect(find.descendant(of: services, matching: find.byType(OutlinedButton)), findsOneWidget);
     expect(tester.getBottomRight(services).dy, lessThan(tester.getTopLeft(tile).dy));
     await tester.ensureVisible(services);
     await tester.tap(services);

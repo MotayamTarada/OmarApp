@@ -83,7 +83,7 @@ class _OriginalHero extends StatelessWidget {
                         title: l10n.homeCtaStartRequest,
                         subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
                         icon: Icons.description_outlined,
-                        highlighted: true,
+                        highlight: BrovialColors.lightYellow,
                         minimumHeight: 78,
                         onTap: () => context.go(AppRoutes.newRequest),
                       ),
@@ -93,7 +93,7 @@ class _OriginalHero extends StatelessWidget {
                         title: german ? 'Besichtigung buchen' : 'Book an inspection',
                         subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
                         icon: Icons.calendar_month_outlined,
-                        highlighted: true,
+                        highlight: BrovialColors.lightYellow,
                         minimumHeight: 78,
                         onTap: () => context.go(context.read<AuthProvider>().isCustomer
                             ? AppRoutes.standaloneInspection
