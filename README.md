@@ -71,15 +71,15 @@ All settings are in [`Backend/config/config.php`](Backend/config/config.php):
 
 | Key | Default | Notes |
 |---|---|---|
-| `db.*` | `localhost:3306`, `brovial_db`, `root` / `0000` | |
-| `jwt.secret` | random 256-bit dev key | **Set `JWT_SECRET` on any real server.** Changing it logs everyone out. |
+| `db.*` | Hostinger connection settings | Set `DB_HOST`, `DB_NAME`, `DB_USER` and `DB_PASS` for your environment. |
+| `jwt.secret` | required | Set `JWT_SECRET` to a new random key. Rotating it logs everyone out. |
 | `jwt.ttl` | 28800 (8 h) | Access token lifetime |
 | `login_limit.*` | 5 failures per email + IP, 20 per email, 15 min window | |
-| `cors.allowed_origins` | any `localhost` / `127.0.0.1` port | Add the production web origin here |
-| `app.env` | `development` | `APP_ENV=production` turns on the start check (see [Deployment](#2-configuration)) |
-| `app.debug` | off | `APP_DEBUG=1` adds exception details to 500 errors |
+| `cors.allowed_origins` | `brovial.de` and `www.brovial.de` over HTTPS | Set `CORS_ORIGIN` for a different web origin. |
+| `app.env` | `production` | Set `APP_ENV=development` only for local development. |
+| `app.debug` | off | Keep it off in production. |
 
-Each value can be overridden by an environment variable with the same name in upper case (`DB_PASS`, `JWT_SECRET`, `LOGIN_MAX_ATTEMPTS`, …). For a server, use [`config.production.example.php`](Backend/config/config.production.example.php) instead (see [Deployment](#deployment-production)).
+Set secrets in the process environment. See [production deployment](#deployment-production) for the required database and JWT settings.
 
 ### 3. Run the backend
 
@@ -1168,16 +1168,13 @@ DELETE FROM users WHERE email IN ('kunde@brovial.de', 'mitarbeiter@brovial.de');
 
 ### 2. Configuration
 
-1. Copy [`Backend/config/config.production.example.php`](Backend/config/config.production.example.php) to `Backend/config/config.php` **on the server**. Don't upload the development `config.php`.
-2. Replace every `CHANGE_ME…` value:
-   - database host, name, user and password
-   - JWT secret: `php -r "echo bin2hex(random_bytes(32));"`
-   - upload path: absolute, **outside the web root**, writable by PHP. Invoice PDFs go into its sibling folder `invoices/`.
-   - CORS origin: the HTTPS address of the web app, as a regex
-   - company details for the invoices
-3. Each value can come from an environment variable instead (`DB_PASS`, `JWT_SECRET`, `CORS_ORIGIN`, `COMPANY_IBAN`, …), e.g. `SetEnv JWT_SECRET …` in the vhost or the hosting panel. Then no secret has to be written into the file.
+1. Set `DB_PASS` to the database user's password and `JWT_SECRET` to a new random key in the server environment that PHP reads. Generate the JWT key on the server with `php -r "echo bin2hex(random_bytes(32));"`. Keep both values out of Git.
+2. Set `DB_HOST`, `DB_NAME` and `DB_USER` if the server uses different database settings. Set `CORS_ORIGIN` for the HTTPS web app, `UPLOAD_PATH` to an absolute, PHP-writable directory, and the `COMPANY_*` invoice details as required.
+3. Deploy [`Backend/config/config.php`](Backend/config/config.php) after the environment variables are in place and verify that the API can read the service catalogue.
 
-**Start check.** With `APP_ENV=production` (the template's default) the API **refuses every request with `503`** and logs the reason to the PHP error log, as long as any of these is true:
+To replace exposed credentials, plan a maintenance window, rotate the database user's password in the hosting panel and update `DB_PASS` on the server. Replace `JWT_SECRET` with a fresh random key in the same window. Existing sessions will need to sign in again.
+
+**Start check.** With `APP_ENV=production` (the default) the API **refuses every request with `503`** and logs the reason to the PHP error log, as long as any of these is true:
 - the JWT key is the development key from the repository, or shorter than 32 bytes
 - any `CHANGE_ME` placeholder is left
 - `app.debug` is on

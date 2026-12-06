@@ -1,18 +1,7 @@
 <?php
-// BROVIAL configuration for Hostinger (production, brovial.de). Upload as public_html/Backend/config/config.php.
-// Contains the database password and the JWT key: keep it private, never put it in git.
-// Company details are still the sample data: replace them before issuing real invoices.
-//
-// Based on the production TEMPLATE:
-//
-//   1. Copy this file to config/config.php on the server (replace the development file).
-//   2. Replace every CHANGE_ME value, here or with environment variables of the
-//      same name (e.g. SetEnv JWT_SECRET ... in the vhost or the hosting panel).
-//   3. Never commit the filled-in copy.
-//
-// The API refuses to start (503 for every request, reason in the PHP error log)
-// while APP_ENV is production and any CHANGE_ME is left, debug is on, or the JWT
-// key is the development key of the repository.
+// BROVIAL production configuration. Set DB_PASS and JWT_SECRET in the
+// server environment. A missing value prevents production startup.
+// Set the company details before issuing real invoices.
 
 declare(strict_types=1);
 
@@ -27,7 +16,7 @@ return [
         'port'    => (int) $env('DB_PORT', '3306'),
         'name'    => $env('DB_NAME', 'u182014959_brovial'),   // the existing database you imported DDL.sql into
         'user'    => $env('DB_USER', 'u182014959_brovial'),
-        'pass'    => $env('DB_PASS', 'Brovial@2026'),   // <-- the password of the Hostinger database user (hPanel > Databases)
+        'pass'    => $env('DB_PASS', 'CHANGE_ME'),   // <-- the password of the Hostinger database user (hPanel > Databases)
         'charset' => 'utf8mb4',
     ],
     'app' => [
@@ -37,7 +26,7 @@ return [
     'jwt' => [
         // At least 32 random bytes, e.g.:  php -r "echo bin2hex(random_bytes(32));"
         // Changing it later logs every user out.
-        'secret' => $env('JWT_SECRET', 'ad3e38057951221c1aaed7cb654f033d8fe41422b00a85dee8785454d0c38600'),
+        'secret' => $env('JWT_SECRET', 'CHANGE_ME'),
         'issuer' => 'brovial-api',
         'ttl'    => (int) $env('JWT_TTL', '28800'),             // 8 hours
     ],
