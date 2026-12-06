@@ -35,6 +35,17 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('desktop places the same service grid to the right of the actions', (tester) async {
+    final action = find.byKey(const ValueKey('home-start-request'));
+    final tile = find.byKey(const ValueKey('service-card-1'));
+    await pumpBrovialApp(tester, size: desktopSize);
+    expect(tester.getTopLeft(tile).dx, greaterThan(tester.getBottomRight(action).dx));
+    expect(tester.getTopLeft(tile).dy, lessThan(tester.getBottomRight(action).dy));
+
+    await pumpBrovialApp(tester, size: phoneSize);
+    expect(tester.getTopLeft(tile).dy, greaterThan(tester.getBottomRight(action).dy));
+  });
+
   for (final language in ['de', 'en']) {
     for (final width in [1024.0, 1200.0, 1360.0]) {
       for (final token in [null, 'token-customer', 'token-admin']) {

@@ -25,18 +25,42 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SingleChildScrollView(
+    final desktop = Breakpoints.isExpanded(context);
+    return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Hero(),
-          _Steps(),
-          ContentWidth(child: ServiceGrid(compact: true)),
-          _TrustStrip(),
-          _TrustSection(),
-          HomeReferencesSection(),
-          _CtaBanner(),
-          AppFooter(),
+          if (desktop)
+            ContentWidth(
+              verticalPadding: 28,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Expanded(flex: 4, child: _Hero(inDesktopColumn: true)),
+                  const SizedBox(width: 32),
+                  Expanded(
+                    flex: 6,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(context.l10n.homeServicesTitle, style: context.textStyles.titleLarge),
+                        const SizedBox(height: 12),
+                        const ServiceGrid(compact: true),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            const _Hero(),
+          const _Steps(),
+          if (!desktop) const ContentWidth(child: ServiceGrid(compact: true)),
+          const _TrustStrip(),
+          const _TrustSection(),
+          const HomeReferencesSection(),
+          const _CtaBanner(),
+          const AppFooter(),
         ],
       ),
     );
@@ -44,7 +68,9 @@ class HomePage extends StatelessWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero();
+  const _Hero({this.inDesktopColumn = false});
+
+  final bool inDesktopColumn;
 
   void _startRequest(BuildContext context) => context.go(AppRoutes.newRequest);
 
@@ -69,109 +95,109 @@ class _Hero extends StatelessWidget {
     final text = context.textStyles;
     final german = Localizations.localeOf(context).languageCode == 'de';
     final compact = Breakpoints.isCompact(context);
-    return ContentWidth(
-      verticalPadding: compact ? 12 : 28,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: InkWell(
-              onTap: () => _selectLocation(context),
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.location_on_outlined, color: palette.accent, size: 20),
-                    Gap.w8,
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(german ? 'Dein Standort' : 'Your location',
-                              style: text.bodySmall?.copyWith(color: palette.accent)),
-                          Text(location?.city ?? (german ? 'Standort auswählen' : 'Choose location'),
-                              style: text.titleSmall),
-                        ],
-                      ),
-                    ),
-                    Gap.w8,
-                    const Icon(Icons.keyboard_arrow_down, size: 16),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Gap.h16,
-          Text.rich(
-            TextSpan(children: [
-              TextSpan(text: german ? 'Handwerker\n' : 'Tradespeople\n'),
-              TextSpan(text: german ? 'in deiner Nähe.' : 'near you.',
-                  style: TextStyle(color: palette.accent)),
-            ]),
-            style: text.displaySmall?.copyWith(
-              fontSize: compact ? 34 : 48,
-              height: 1.16,
-              color: palette.text,
-            ),
-          ),
-          Gap.h4,
-          Text(german ? 'Alle Gewerke. Ein Ansprechpartner.' : 'Every trade. One point of contact.',
-              style: text.bodyMedium),
-          Gap.h16,
-          LayoutBuilder(builder: (context, constraints) {
-            final actions = [
-              _HomeAction(
-                key: const ValueKey('home-start-request'),
-                title: german ? 'Anfrage starten' : 'Start a request',
-                subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
-                icon: Icons.description_outlined,
-                onTap: () => _startRequest(context),
-                primary: true,
-              ),
-              _HomeAction(
-                title: german ? 'Besichtigung buchen' : 'Book an inspection',
-                subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
-                icon: Icons.calendar_month_outlined,
-                onTap: () => context.go(context.read<AuthProvider>().isCustomer
-                    ? AppRoutes.standaloneInspection
-                    : AppRoutes.guestInspection),
-              ),
-              _HomeAction(
-                key: const ValueKey('hero-our-work'),
-                title: german ? 'Unsere Referenzen' : 'Our references',
-                subtitle: german ? 'Entdecke unsere Projekte' : 'Explore our projects',
-                icon: Icons.collections_outlined,
-                onTap: () => context.go(AppRoutes.references),
-              ),
-            ];
-            return ResponsiveGrid(
-              columns: constraints.maxWidth >= 740 ? 3 : 1,
-              spacing: 8,
-              children: actions,
-            );
-          }),
-          Gap.h16,
-          DecoratedBox(
-            decoration: BoxDecoration(color: palette.accentSoft, borderRadius: BorderRadius.circular(12)),
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: InkWell(
+            onTap: () => _selectLocation(context),
+            borderRadius: BorderRadius.circular(12),
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.verified_user_outlined, color: palette.onAccentSoft, size: 16),
+                  Icon(Icons.location_on_outlined, color: palette.accent, size: 20),
                   Gap.w8,
-                  Flexible(child: Text(german ? 'Kostenlos & unverbindlich' : 'Free & no obligation',
-                      textAlign: TextAlign.center, style: TextStyle(color: palette.onAccentSoft))),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(german ? 'Dein Standort' : 'Your location',
+                            style: text.bodySmall?.copyWith(color: palette.accent)),
+                        Text(location?.city ?? (german ? 'Standort auswählen' : 'Choose location'),
+                            style: text.titleSmall),
+                      ],
+                    ),
+                  ),
+                  Gap.w8,
+                  const Icon(Icons.keyboard_arrow_down, size: 16),
                 ],
               ),
             ),
           ),
-        ],
-      ),
+        ),
+        Gap.h16,
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: german ? 'Handwerker\n' : 'Tradespeople\n'),
+            TextSpan(text: german ? 'in deiner Nähe.' : 'near you.',
+                style: TextStyle(color: palette.accent)),
+          ]),
+          style: text.displaySmall?.copyWith(
+            fontSize: compact ? 34 : 48,
+            height: 1.16,
+            color: palette.text,
+          ),
+        ),
+        Gap.h4,
+        Text(german ? 'Alle Gewerke. Ein Ansprechpartner.' : 'Every trade. One point of contact.',
+            style: text.bodyMedium),
+        Gap.h16,
+        LayoutBuilder(builder: (context, constraints) {
+          final actions = [
+            _HomeAction(
+              key: const ValueKey('home-start-request'),
+              title: german ? 'Anfrage starten' : 'Start a request',
+              subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
+              icon: Icons.description_outlined,
+              onTap: () => _startRequest(context),
+              primary: true,
+            ),
+            _HomeAction(
+              title: german ? 'Besichtigung buchen' : 'Book an inspection',
+              subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
+              icon: Icons.calendar_month_outlined,
+              onTap: () => context.go(context.read<AuthProvider>().isCustomer
+                  ? AppRoutes.standaloneInspection
+                  : AppRoutes.guestInspection),
+            ),
+            _HomeAction(
+              key: const ValueKey('hero-our-work'),
+              title: german ? 'Unsere Referenzen' : 'Our references',
+              subtitle: german ? 'Entdecke unsere Projekte' : 'Explore our projects',
+              icon: Icons.collections_outlined,
+              onTap: () => context.go(AppRoutes.references),
+            ),
+          ];
+          return ResponsiveGrid(
+            columns: constraints.maxWidth >= 740 ? 3 : 1,
+            spacing: 8,
+            children: actions,
+          );
+        }),
+        Gap.h16,
+        DecoratedBox(
+          decoration: BoxDecoration(color: palette.accentSoft, borderRadius: BorderRadius.circular(12)),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.verified_user_outlined, color: palette.onAccentSoft, size: 16),
+                Gap.w8,
+                Flexible(child: Text(german ? 'Kostenlos & unverbindlich' : 'Free & no obligation',
+                    textAlign: TextAlign.center, style: TextStyle(color: palette.onAccentSoft))),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
+    return inDesktopColumn
+        ? content
+        : ContentWidth(verticalPadding: compact ? 12 : 28, child: content);
   }
 }
 
