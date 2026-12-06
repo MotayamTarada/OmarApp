@@ -264,6 +264,11 @@ void main() {
         expect(find.text('Neue Anfrage'), findsNothing);
         expect(find.textContaining(RegExp(r'Schritt [1-3] von 3')), findsNothing);
 
+        double? progress() => tester.widget<LinearProgressIndicator>(
+          find.byKey(const ValueKey('request-form-progress')),
+        ).value;
+        expect(progress(), 1 / 3);
+
         // Step 1: nothing selected → error
         await tester.tap(next);
         await tester.pumpAndSettle();
@@ -275,6 +280,8 @@ void main() {
         noLayoutErrors(tester, 'step 1');
         await tester.tap(next);
         await tester.pumpAndSettle();
+
+        expect(progress(), 2 / 3);
 
         // Step 2: one section per service, required answers enforced
         expect(find.text('Neue Anfrage'), findsNothing);
@@ -308,6 +315,7 @@ void main() {
         await enterVisible(tester, inQuestion('question-16-162', find.byType(TextFormField)), '120');
         await tester.tap(next);
         await tester.pumpAndSettle();
+        expect(progress(), 1);
 
         // Step 3: address prefilled from the profile
         expect(find.text('Neue Anfrage'), findsNothing);

@@ -169,6 +169,13 @@ class _RequestFormPageState extends State<RequestFormPage> {
 
         return Column(
           children: [
+            LinearProgressIndicator(
+              key: const ValueKey('request-form-progress'),
+              value: (_form.step.index + 1) / RequestFormStep.values.length,
+              color: context.palette.accent,
+              backgroundColor: context.palette.inkRaised,
+              minHeight: 3,
+            ),
             Expanded(
               child: SingleChildScrollView(
                 controller: _scroll,
