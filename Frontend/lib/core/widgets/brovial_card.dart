@@ -16,6 +16,7 @@ class BrovialCard extends StatefulWidget {
     this.onTap,
     this.padding = AppSpacing.card,
     this.selected = false,
+    this.outlined = false,
     this.color,
     this.semanticLabel,
   });
@@ -26,6 +27,7 @@ class BrovialCard extends StatefulWidget {
 
   /// Yellow outline for a chosen card (e.g. a selected service).
   final bool selected;
+  final bool outlined;
   final Color? color;
 
   /// Read instead of the card's text when it is a single link (rarely needed).
@@ -48,11 +50,12 @@ class _BrovialCardState extends State<BrovialCard> {
     final lifted = interactive && (_hovered || _focused);
     final duration = AppMotion.of(context, AppMotion.fast);
 
+    final defaultBorder = widget.outlined ? p.borderStrong : p.border;
     final borderColor = _focused
         ? p.focus
         : widget.selected
             ? p.text
-            : (lifted ? p.borderStrong.withValues(alpha: 0.5) : p.border);
+            : (lifted && !widget.outlined ? p.borderStrong.withValues(alpha: 0.5) : defaultBorder);
 
     Widget content = Padding(padding: widget.padding, child: widget.child);
     if (interactive) {
@@ -68,6 +71,7 @@ class _BrovialCardState extends State<BrovialCard> {
       );
     }
 
+    final surface = lifted && context.isDark ? p.surfaceMuted : p.surfaceRaised;
     final card = AnimatedScale(
       scale: _pressed ? 0.985 : 1,
       duration: duration,
@@ -76,10 +80,10 @@ class _BrovialCardState extends State<BrovialCard> {
         duration: duration,
         curve: AppMotion.curve,
         decoration: BoxDecoration(
-          color: widget.color ?? (lifted && context.isDark ? p.surfaceMuted : p.surfaceRaised),
+          color: widget.color ?? (widget.outlined ? Colors.transparent : surface),
           borderRadius: AppRadius.lgAll,
           border: Border.all(color: borderColor, width: _focused || widget.selected ? 2 : 1),
-          boxShadow: lifted ? AppShadows.raised(brightness) : AppShadows.card(brightness),
+          boxShadow: widget.outlined ? null : (lifted ? AppShadows.raised(brightness) : AppShadows.card(brightness)),
         ),
         child: Material(
           type: MaterialType.transparency,

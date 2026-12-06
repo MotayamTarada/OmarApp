@@ -128,7 +128,7 @@ Future<void> logoutAndGoHome(BuildContext context) async {
 double fullNavBarWidth(AuthProvider auth) => auth.isCustomer ? 1360 : 1200;
 
 bool _usesDarkHeader(String location) =>
-    location == AppRoutes.home || location == AppRoutes.newRequest;
+    location == AppRoutes.home || location == AppRoutes.newRequest || location == AppRoutes.services;
 
 bool _isActive(String location, String path) => path == AppRoutes.home ? location == AppRoutes.home : location == path || location.startsWith('$path/');
 

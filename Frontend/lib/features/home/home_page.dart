@@ -203,16 +203,16 @@ class _Hero extends StatelessWidget {
         }),
         Gap.h16,
         DecoratedBox(
-          decoration: BoxDecoration(color: palette.accentSoft, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: BrovialColors.lightYellow, borderRadius: BorderRadius.circular(12)),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.verified_user_outlined, color: palette.onAccentSoft, size: 16),
+                Icon(Icons.verified_user_outlined, color: BrovialColors.black, size: 16),
                 Gap.w8,
                 Flexible(child: Text(german ? 'Kostenlos & unverbindlich' : 'Free & no obligation',
-                    textAlign: TextAlign.center, style: TextStyle(color: palette.onAccentSoft))),
+                    textAlign: TextAlign.center, style: const TextStyle(color: BrovialColors.black))),
               ],
             ),
           ),
@@ -405,10 +405,10 @@ class _Steps extends StatelessWidget {
         key: const ValueKey('home-steps-action'),
         onPressed: () => context.go(AppRoutes.newRequest),
         style: OutlinedButton.styleFrom(
-          backgroundColor: p.ink,
-          foregroundColor: p.onInk,
+          backgroundColor: BrovialColors.lightYellow,
+          foregroundColor: BrovialColors.black,
           padding: const EdgeInsets.all(14),
-          side: BorderSide(color: p.onInkMuted),
+          side: const BorderSide(color: BrovialColors.lightYellow),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         child: Column(
@@ -417,7 +417,7 @@ class _Steps extends StatelessWidget {
             Text(
               german ? 'In 3 Schritten zum Handwerker' : 'Find a tradesperson in 3 steps',
               textAlign: TextAlign.center,
-              style: context.textStyles.titleLarge?.copyWith(fontSize: 20, color: p.onInk),
+              style: context.textStyles.titleLarge?.copyWith(fontSize: 20, color: BrovialColors.black),
             ),
             Gap.h16,
             Row(
@@ -429,13 +429,13 @@ class _Steps extends StatelessWidget {
                       children: [
                         CircleAvatar(
                           radius: 18,
-                          backgroundColor: index == 0 ? p.accent : p.inkRaised,
-                          foregroundColor: index == 0 ? p.onAccent : p.onInk,
+                          backgroundColor: index == 0 ? p.ink : BrovialColors.white,
+                          foregroundColor: index == 0 ? p.onInk : BrovialColors.black,
                           child: Text('0${index + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
                         ),
                         Gap.h8,
                         Text(label, textAlign: TextAlign.center,
-                            style: context.textStyles.bodySmall?.copyWith(color: p.onInk)),
+                            style: context.textStyles.bodySmall?.copyWith(color: BrovialColors.black)),
                       ],
                     ),
                   ),
@@ -555,7 +555,7 @@ class _TrustSection extends StatelessWidget {
   }
 }
 
-/// One more invitation to start a request, with a dark band on desktop.
+/// Compact dark band with an invitation to start a request.
 class _CtaBanner extends StatelessWidget {
   const _CtaBanner();
 
@@ -566,30 +566,28 @@ class _CtaBanner extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= Breakpoints.expanded;
     final p = context.palette;
-    final foreground = wide ? p.onInk : p.onAccent;
 
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(l10n.homeBannerTitle, style: text.headlineMedium?.copyWith(color: foreground))),
+        Semantics(header: true, child: Text(l10n.homeBannerTitle, style: text.headlineSmall?.copyWith(color: p.onInk))),
         Gap.h8,
-        Text(l10n.homeBannerText, style: text.bodyLarge?.copyWith(color: foreground, height: 1.5)),
+        Text(l10n.homeBannerText, style: text.bodyMedium?.copyWith(color: p.onInkMuted, height: 1.5)),
       ],
     );
     final button = BrovialButton(
       label: l10n.homeCtaStartRequest,
       icon: Icons.arrow_forward_rounded,
-      variant: wide ? BrovialButtonVariant.primary : BrovialButtonVariant.inverse,
       onPressed: () => context.go(AppRoutes.newRequest),
     );
 
     return ColoredBox(
-      color: wide ? p.ink : p.accent,
+      color: p.ink,
       child: ContentWidth(
-        verticalPadding: width < Breakpoints.medium ? AppSpacing.s48 : AppSpacing.s64,
+        verticalPadding: wide ? AppSpacing.s24 : AppSpacing.s16,
         child: wide
             ? Row(children: [Expanded(child: copy), Gap.w32, button])
-            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, Gap.h24, button]),
+            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, Gap.h12, button]),
       ),
     );
   }

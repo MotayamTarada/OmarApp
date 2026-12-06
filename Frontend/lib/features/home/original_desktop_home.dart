@@ -220,9 +220,11 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
       duration: duration,
       curve: AppMotion.curve,
       decoration: BoxDecoration(
-        color: p.inkRaised,
         borderRadius: AppRadius.lgAll,
-        border: Border.all(color: _active ? p.onInkMuted : Colors.transparent, width: 2),
+        border: Border.all(
+          color: _active ? p.accent : p.onInkMuted.withValues(alpha: 0.65),
+          width: _active ? 2 : 1,
+        ),
       ),
       child: Material(
         type: MaterialType.transparency,

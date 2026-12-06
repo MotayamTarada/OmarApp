@@ -1,4 +1,6 @@
 import 'package:brovial/core/storage/language_storage.dart';
+import 'package:brovial/core/widgets/brovial_card.dart';
+import 'package:brovial/core/widgets/page_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -91,7 +93,14 @@ void main() {
     );
     expect(find.ancestor(of: action, matching: introBackground), findsOneWidget);
     expect(find.ancestor(of: steps, matching: introBackground), findsOneWidget);
-    expect(tester.widget<OutlinedButton>(steps).style?.backgroundColor?.resolve({}), introBlack);
+    expect(tester.widget<OutlinedButton>(steps).style?.backgroundColor?.resolve({}), actionYellow);
+    final reassurance = find.ancestor(
+      of: find.text('Kostenlos & unverbindlich'),
+      matching: find.byWidgetPredicate((widget) => widget is DecoratedBox
+          && widget.decoration is BoxDecoration
+          && (widget.decoration as BoxDecoration).color == actionYellow),
+    );
+    expect(reassurance, findsOneWidget);
     for (final label in ['In 3 Schritten zum Handwerker', '01', '02', '03']) {
       expect(find.descendant(of: steps, matching: find.text(label)), findsOneWidget);
     }
@@ -112,6 +121,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(services, findsNothing);
     expect(tile, findsOneWidget);
+    final card = find.descendant(of: tile, matching: find.byType(BrovialCard));
+    expect(tester.widget<BrovialCard>(card).outlined, isTrue);
+    const black = Color(0xFF111111);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, black);
+    final titleBackground = find.descendant(
+      of: find.byType(PageHeader),
+      matching: find.byWidgetPredicate((widget) => widget is ColoredBox && widget.color == black),
+    );
+    expect(titleBackground, findsOneWidget);
   });
 
   for (final language in ['de', 'en']) {

@@ -4,7 +4,7 @@ import '../layout/breakpoints.dart';
 import '../theme/app_spacing.dart';
 import '../theme/theme_context.dart';
 
-/// Compact Ocean Blue header shared by inner pages.
+/// Compact header shared by inner pages.
 class PageHeader extends StatelessWidget {
   const PageHeader({
     super.key,
@@ -12,12 +12,14 @@ class PageHeader extends StatelessWidget {
     this.subtitle,
     this.leading,
     this.trailing,
+    this.onDark = false,
   });
 
   final String title;
   final String? subtitle;
   final Widget? leading;
   final Widget? trailing;
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +27,7 @@ class PageHeader extends StatelessWidget {
     final p = context.palette;
     final compact = Breakpoints.isCompact(context);
     return ColoredBox(
-      color: p.surface,
+      color: onDark ? p.ink : p.surface,
       child: ContentWidth(
         verticalPadding: compact ? AppSpacing.s24 : AppSpacing.s32,
         child: Row(
@@ -40,12 +42,12 @@ class PageHeader extends StatelessWidget {
                     header: true,
                     child: Text(
                       title,
-                      style: (compact ? text.headlineSmall : text.headlineLarge)?.copyWith(color: p.text),
+                      style: (compact ? text.headlineSmall : text.headlineLarge)?.copyWith(color: onDark ? p.onInk : p.text),
                     ),
                   ),
                   if (subtitle != null) ...[
                     Gap.h8,
-                    Text(subtitle!, style: text.bodyLarge?.copyWith(color: p.textMuted)),
+                    Text(subtitle!, style: text.bodyLarge?.copyWith(color: onDark ? p.onInkMuted : p.textMuted)),
                   ],
                   if (trailing != null) ...[
                     Gap.h16,

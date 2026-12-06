@@ -105,7 +105,7 @@ void main() {
   });
 
   testWidgets('footer: Impressum, Datenschutz, AGB open the in-app legal pages', (tester) async {
-    final app = await pumpBrovialApp(tester, size: desktopSize, initialLocation: '/kontakt');
+    final app = await pumpBrovialApp(tester, size: desktopSize);
     final pages = {
       'Impressum': ('legal-imprint', 'Angaben gemäß § 5 DDG'),
       'Datenschutz': ('legal-privacy', 'Datenschutzerklärung'),
@@ -123,22 +123,25 @@ void main() {
     expect(app.links.opened, isEmpty, reason: 'the legal pages are part of the app now');
   });
 
-  for (final (label, size) in [('phone', phoneSize), ('desktop', desktopSize)]) {
-    testWidgets('footer has only the three legal links on $label', (tester) async {
-      await pumpBrovialApp(tester, size: size, initialLocation: '/kontakt');
-      final footer = find.byType(AppFooter);
-      await tester.ensureVisible(find.byKey(const ValueKey('footer-legal')));
-      final links = find.descendant(of: footer, matching: find.byType(TextButton));
-      expect(links, findsNWidgets(3));
-      for (final name in ['Impressum', 'Datenschutz', 'Allgemeine Geschäftsbedingungen']) {
-        expect(find.descendant(of: footer, matching: find.text(name)), findsOneWidget);
-      }
-      expect(tester.takeException(), isNull);
-      if (size == phoneSize) {
-        await tapVisible(tester, find.byKey(const ValueKey('footer-imprint')));
-        expect(find.byKey(const ValueKey('legal-imprint')), findsOneWidget);
-        expect(find.byKey(const ValueKey('footer-legal')), findsNothing);
-      }
-    });
-  }
+  testWidgets('phone contact footer has the three legal links', (tester) async {
+    await pumpBrovialApp(tester, size: phoneSize, initialLocation: '/kontakt');
+    final footer = find.byType(AppFooter);
+    await tester.ensureVisible(find.byKey(const ValueKey('footer-legal')));
+    final links = find.descendant(of: footer, matching: find.byType(TextButton));
+    expect(links, findsNWidgets(3));
+    for (final name in ['Impressum', 'Datenschutz', 'Allgemeine Geschäftsbedingungen']) {
+      expect(find.descendant(of: footer, matching: find.text(name)), findsOneWidget);
+    }
+    await tapVisible(tester, find.byKey(const ValueKey('footer-imprint')));
+    expect(find.byKey(const ValueKey('legal-imprint')), findsOneWidget);
+    expect(find.byKey(const ValueKey('footer-legal')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('desktop contact and references omit the legal footer', (tester) async {
+    for (final route in ['/kontakt', '/referenzen']) {
+      await pumpBrovialApp(tester, size: desktopSize, initialLocation: route);
+      expect(find.byKey(const ValueKey('footer-legal')), findsNothing);
+    }
+  });
 }

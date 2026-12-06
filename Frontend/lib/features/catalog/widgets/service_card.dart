@@ -24,33 +24,27 @@ class ServiceCard extends StatelessWidget {
     if (compact) {
       return Semantics(
         link: true,
-        child: Material(
-          color: p.surfaceRaised,
-          borderRadius: BorderRadius.circular(16),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => context.go(AppRoutes.service(service.id)),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 12),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 62),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ServiceIconTile(icon: service.icon, size: 38),
-                    Gap.h8,
-                    if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(service.name, maxLines: 1,
-                            style: text.bodySmall?.copyWith(color: p.text, fontSize: 12)),
-                      )
-                    else
-                      Text(service.name, textAlign: TextAlign.center,
-                          style: text.bodySmall?.copyWith(color: p.text)),
-                  ],
-                ),
-              ),
+        child: BrovialCard(
+          outlined: true,
+          onTap: () => context.go(AppRoutes.service(service.id)),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 62),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ServiceIconTile(icon: service.icon, size: 38),
+                Gap.h8,
+                if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(service.name, maxLines: 1,
+                        style: text.bodySmall?.copyWith(color: p.text, fontSize: 12)),
+                  )
+                else
+                  Text(service.name, textAlign: TextAlign.center,
+                      style: text.bodySmall?.copyWith(color: p.text)),
+              ],
             ),
           ),
         ),
@@ -59,6 +53,7 @@ class ServiceCard extends StatelessWidget {
     return Semantics(
       link: true,
       child: BrovialCard(
+        outlined: true,
         onTap: () => context.go(AppRoutes.service(service.id)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
