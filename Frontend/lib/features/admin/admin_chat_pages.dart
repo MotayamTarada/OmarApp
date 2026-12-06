@@ -79,7 +79,7 @@ class _AdminMessagesPageState extends State<AdminMessagesPage> {
                             key: ValueKey('conversation-${c.requestId}'),
                             minTileHeight: 72,
                             leading: CircleAvatar(
-                              backgroundColor: c.unread > 0 ? BrovialColors.yellow : context.palette.surfaceMuted,
+                              backgroundColor: c.unread > 0 ? BrovialColors.highlight : context.palette.surfaceMuted,
                               foregroundColor: c.unread > 0 ? BrovialColors.black : context.palette.text,
                               child: const Icon(Icons.chat_bubble_outline, size: 20),
                             ),
@@ -102,7 +102,7 @@ class _AdminMessagesPageState extends State<AdminMessagesPage> {
                                   Badge(
                                     key: ValueKey('unread-${c.requestId}'),
                                     label: Text(l10n.inboxUnreadBadge(c.unread)),
-                                    backgroundColor: BrovialColors.yellow,
+                                    backgroundColor: BrovialColors.highlight,
                                     textColor: BrovialColors.black,
                                   ),
                                 ],

@@ -24,7 +24,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(ServicesPage), findsOneWidget);
-    expect(find.text("So funktioniert's"), findsNothing, reason: 'the old page is gone at once');
+    expect(find.text('In 3 Schritten zum Handwerker'), findsNothing, reason: 'the old page is gone at once');
     final animated = find.ancestor(of: find.byType(ServicesPage), matching: find.byWidgetPredicate((w) => w is FadeTransition || w is SlideTransition));
     for (final widget in tester.widgetList(animated)) {
       if (widget is FadeTransition) expect(widget.opacity.value, 1);

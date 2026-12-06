@@ -79,7 +79,7 @@ class AdminScaffold extends StatelessWidget {
           NavigationRail(
             extended: MediaQuery.sizeOf(context).width >= 1280,
             backgroundColor: context.palette.surfaceSubtle,
-            indicatorColor: BrovialColors.yellow,
+            indicatorColor: BrovialColors.highlight,
             selectedIndex: section.index,
             labelType: MediaQuery.sizeOf(context).width >= 1280 ? NavigationRailLabelType.none : NavigationRailLabelType.all,
             onDestinationSelected: (i) => context.go(AdminSection.values[i].path),

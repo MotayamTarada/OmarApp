@@ -90,13 +90,13 @@ class _SelectableServiceTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return MergeSemantics(
       child: Material(
-        color: selected ? context.palette.accentSoft : context.palette.surfaceRaised,
+        color: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(
             color: errorText != null
                 ? context.palette.error
-                : (selected ? context.palette.text : context.palette.border),
+                : (selected ? context.palette.text : context.palette.borderStrong),
             width: selected || errorText != null ? 2 : 1,
           ),
         ),

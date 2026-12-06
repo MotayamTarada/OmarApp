@@ -10,10 +10,8 @@ import '../../catalog/widgets/service_card.dart';
 import '../engine/answer_validation.dart';
 import '../engine/question_field.dart';
 import '../request_form_controller.dart';
-import 'step_widgets.dart';
 
-/// Step 2: one section per selected service with its dynamic questions,
-/// grouped into Allgemein / Mengen / Material.
+/// Step 2: render each selected trade and its questions in catalog order.
 class QuestionsStep extends StatelessWidget {
   const QuestionsStep({super.key, required this.controller, required this.keyFor});
 
@@ -23,11 +21,15 @@ class QuestionsStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final german = Localizations.localeOf(context).languageCode == 'de';
+    final p = context.palette;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        StepTitle(title: l10n.formQuestionsTitle, hint: l10n.formQuestionsHint),
-        const SizedBox(height: 20),
+        if (controller.selectedServices.length > 1) ...[
+          Text(l10n.formQuestionsTitle, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 16),
+        ],
         for (final service in controller.selectedServices) ...[
           _ServiceQuestions(
             key: keyFor('service.${service.id}'),
@@ -37,6 +39,19 @@ class QuestionsStep extends StatelessWidget {
           ),
           const SizedBox(height: 16),
         ],
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(12)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.verified_user_outlined, size: 16, color: p.onAccentSoft),
+              const SizedBox(width: 8),
+              Flexible(child: Text(german ? 'Kostenlos & unverbindlich' : 'Free & no obligation',
+                  textAlign: TextAlign.center, style: TextStyle(color: p.onAccentSoft))),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -78,12 +93,24 @@ class _ServiceQuestions extends StatelessWidget {
       );
     }
 
-    return FormSection(
-      leading: ServiceIconTile(icon: service.icon, size: 40),
-      title: service.name,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+          Row(
+            children: [
+              ServiceIconTile(icon: service.icon, size: 36),
+              const SizedBox(width: 8),
+              Expanded(child: Text(service.name,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20))),
+            ],
+          ),
+          if (service.shortDescription case final description?) ...[
+            const SizedBox(height: 10),
+            Text(description, style: TextStyle(color: context.palette.textMuted)),
+          ],
+          const SizedBox(height: 12),
+          const Divider(),
+          const SizedBox(height: 12),
           if (serviceError != null && load?.questions == null) ...[
             Text(serviceError, style: TextStyle(color: context.palette.error)),
             const SizedBox(height: 8),
@@ -104,8 +131,7 @@ class _ServiceQuestions extends StatelessWidget {
               onChanged: (v) => controller.setNote(service.id, v),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -125,45 +151,22 @@ class _QuestionList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final groups = [
-      (QuestionCategory.general, l10n.formCategoryGeneral),
-      (QuestionCategory.quantity, l10n.formCategoryQuantity),
-      (QuestionCategory.material, l10n.formCategoryMaterial),
-    ]
-        .map((g) => (g.$2, questions.where((q) => q.category == g.$1).toList()))
-        .where((g) => g.$2.isNotEmpty)
-        .toList();
-    final showHeadings = groups.length > 1;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (heading, items) in groups) ...[
-          if (showHeadings)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                heading.toUpperCase(),
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: context.palette.textMuted,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
+        for (final (index, q) in questions.indexed) ...[
+          if (index > 0) ...[const Divider(height: 32)],
+          Padding(
+            key: keyFor(RequestFormController.questionKey(serviceId, q.id)),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: QuestionField(
+              key: ValueKey('question-$serviceId-${q.id}'),
+              question: q,
+              answer: controller.answer(serviceId, q.id),
+              errorText: controller.errorFor(RequestFormController.questionKey(serviceId, q.id)),
+              onChanged: (answer) => controller.setAnswer(serviceId, q.id, answer),
             ),
-          for (final q in items)
-            Padding(
-              key: keyFor(RequestFormController.questionKey(serviceId, q.id)),
-              padding: const EdgeInsets.only(bottom: 24),
-              child: QuestionField(
-                key: ValueKey('question-$serviceId-${q.id}'),
-                question: q,
-                answer: controller.answer(serviceId, q.id),
-                errorText: controller.errorFor(RequestFormController.questionKey(serviceId, q.id)),
-                onChanged: (a) => controller.setAnswer(serviceId, q.id, a),
-              ),
-            ),
+          ),
         ],
       ],
     );

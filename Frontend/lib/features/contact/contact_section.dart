@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 
 import '../../core/company_info.dart';
 import '../../core/external_links.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_context.dart';
@@ -76,33 +73,21 @@ class _ContactTile extends StatelessWidget {
   final String value;
   final Uri uri;
 
-  Future<void> _open(BuildContext context) async {
-    final links = context.read<ExternalLinks>();
-    final messenger = ScaffoldMessenger.of(context);
-    final copied = context.l10n.contactCopied(value);
-    if (await links.open(uri)) return;
-    // No phone/mail/maps app (e.g. desktop browser): copy instead.
-    await Clipboard.setData(ClipboardData(text: value));
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(copied)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Semantics(
       link: true,
       child: BrovialCard(
-        onTap: () => _open(context),
+        onTap: () => openContactLink(context, uri, value),
         padding: AppSpacing.cardCompact,
         child: Row(
             children: [
               Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(color: BrovialColors.yellow, borderRadius: AppRadius.mdAll),
-                child: Icon(icon, color: BrovialColors.black),
+                decoration: BoxDecoration(color: context.palette.accentSoft, borderRadius: AppRadius.mdAll),
+                child: Icon(icon, color: context.palette.onAccentSoft),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -129,10 +114,13 @@ class ContactPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SingleChildScrollView(
+    return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [ContactSection(), AppFooter()],
+        children: [
+          const ContactSection(),
+          if (Breakpoints.isCompact(context)) const AppFooter(showOnPhone: true),
+        ],
       ),
     );
   }

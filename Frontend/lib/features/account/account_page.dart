@@ -63,7 +63,7 @@ class AccountPage extends StatelessWidget {
                             ExcludeSemantics(
                               child: CircleAvatar(
                                 radius: 28,
-                                backgroundColor: BrovialColors.yellow,
+                                backgroundColor: BrovialColors.highlight,
                                 foregroundColor: BrovialColors.black,
                                 child: Text(
                                   user.firstName.isEmpty ? '?' : user.firstName.characters.first.toUpperCase(),

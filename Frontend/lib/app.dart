@@ -13,6 +13,7 @@ import 'core/theme/app_theme.dart';
 import 'features/request_form/guest_request_session.dart';
 import 'features/request_form/media/media_picker_service.dart';
 import 'features/request_form/pending_request.dart';
+import 'models/project_location.dart';
 import 'providers/auth_provider.dart';
 import 'providers/catalog_provider.dart';
 import 'providers/locale_provider.dart';
@@ -22,6 +23,7 @@ import 'services/admin_api.dart';
 import 'services/catalog_api.dart';
 import 'services/customer_api.dart';
 import 'services/projects_api.dart';
+import 'services/postal_code_lookup.dart';
 import 'services/requests_api.dart';
 
 class BrovialApp extends StatefulWidget {
@@ -34,6 +36,7 @@ class BrovialApp extends StatefulWidget {
     this.initialLocation = '/',
     this.localeProvider,
     this.themeProvider,
+    this.postalCodeLookup = lookupGermanPostalCode,
   });
 
   final AuthProvider auth;
@@ -43,6 +46,7 @@ class BrovialApp extends StatefulWidget {
   final MediaPickerService mediaPicker;
   final ExternalLinks links;
   final String initialLocation;
+  final PostalCodeLookup postalCodeLookup;
 
   /// App language; defaults to German without a saved choice.
   final LocaleProvider? localeProvider;
@@ -100,6 +104,8 @@ class _BrovialAppState extends State<BrovialApp> {
     final api = widget.api;
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(create: (_) => ProjectLocation()),
+        Provider<PostalCodeLookup>.value(value: widget.postalCodeLookup),
         ChangeNotifierProvider<AuthProvider>.value(value: widget.auth),
         ChangeNotifierProvider<CatalogProvider>.value(value: _catalog),
         ChangeNotifierProvider<NotificationsProvider>.value(value: _notifications),

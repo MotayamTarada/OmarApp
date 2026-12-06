@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
+import '../../models/project_location.dart';
 import '../../models/form_answer.dart';
 import '../../models/guest_request.dart';
 import '../../models/media_attachment.dart';
@@ -47,9 +48,10 @@ class RequestFormController extends ChangeNotifier {
     User? user,
     int? preselectedServiceId,
     GuestContact? guestContact,
-  })  : street = user?.street ?? '',
-        zip = user?.zip ?? '',
-        city = user?.city ?? '',
+    ProjectAddress? location,
+  })  : street = location?.street ?? user?.street ?? '',
+        zip = location?.zip ?? user?.zip ?? '',
+        city = location?.city ?? user?.city ?? '',
         firstName = guestContact?.firstName ?? '',
         lastName = guestContact?.lastName ?? '',
         email = guestContact?.email ?? '',

@@ -89,7 +89,7 @@ class _AdminCustomersPageState extends State<AdminCustomersPage> {
                 key: ValueKey('admin-customer-${c.id}'),
                 minTileHeight: 64,
                 leading: CircleAvatar(
-                  backgroundColor: c.isActive ? BrovialColors.yellow : context.palette.border,
+                  backgroundColor: c.isActive ? BrovialColors.highlight : context.palette.border,
                   foregroundColor: c.isActive ? BrovialColors.black : context.palette.textMuted,
                   child: Text(c.name.isEmpty ? '?' : c.name.characters.first.toUpperCase()),
                 ),

@@ -47,22 +47,65 @@ void main() {
           final theme = ThemeModeProvider(InMemoryThemeStorage(dark ? 'dark' : 'light'));
           await theme.restore();
           await pumpBrovialApp(tester, size: size, themeProvider: theme);
-          expect(find.text("So funktioniert's"), findsOneWidget);
-          expect(find.text('Unsere Leistungen'), findsOneWidget);
+          expect(find.text(size == desktopSize ? "So funktioniert's" : 'In 3 Schritten zum Handwerker'), findsOneWidget);
+          expect(find.text('Besichtigung buchen'), findsOneWidget);
           expect(find.byKey(const ValueKey('home-trust')), findsOneWidget);
           expect(find.text('Angebot vor Arbeitsbeginn'), findsOneWidget);
-          expect(find.text('Jetzt anfragen'), findsWidgets, reason: 'service cards');
-          await tester.scrollUntilVisible(find.byKey(const ValueKey('footer-check24')), 400, scrollable: find.byType(Scrollable).first);
+          expect(find.byKey(const ValueKey('service-card-1')), findsOneWidget);
+          final footer = find.byKey(const ValueKey('footer-legal'));
+          if (size == desktopSize) {
+            await tester.scrollUntilVisible(footer, 400, scrollable: find.byType(Scrollable).first);
+          } else {
+            expect(footer, findsNothing);
+          }
           expect(tester.takeException(), isNull);
         });
       }
     }
 
-    testWidgets('hero has a single primary button', (tester) async {
+    testWidgets('home shows all three actions before the steps and catalog', (tester) async {
       await pumpBrovialApp(tester, size: phoneSize);
-      final hero = find.ancestor(of: find.byKey(const ValueKey('hero-our-work')), matching: find.byType(Wrap)).first;
-      expect(find.descendant(of: hero, matching: find.byType(FilledButton)), findsOneWidget);
-      expect(find.descendant(of: hero, matching: find.byType(OutlinedButton)), findsNothing);
+      final request = find.byKey(const ValueKey('home-start-request'));
+      final inspection = find.text('Besichtigung buchen');
+      final references = find.byKey(const ValueKey('hero-our-work'));
+      final steps = find.text('In 3 Schritten zum Handwerker');
+      final catalog = find.byKey(const ValueKey('service-card-1'));
+      final top = [request, inspection, references, steps, catalog]
+          .map((item) => tester.getTopLeft(item).dy).toList();
+      expect(top, orderedEquals([...top]..sort()));
+      await tester.ensureVisible(inspection);
+      await tester.tap(inspection);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('guest-inspection-submit')), findsOneWidget);
+    });
+
+    testWidgets('black trade icons have gold tiles and trust labels share one action', (tester) async {
+      await pumpBrovialApp(tester, size: phoneSize);
+      final tradeIcon = find.descendant(
+        of: find.byKey(const ValueKey('service-card-1')),
+        matching: find.byType(Icon),
+      );
+      expect(tester.widget<Icon>(tradeIcon).color, const Color(0xFF111111));
+      final tile = find.ancestor(of: tradeIcon, matching: find.byWidgetPredicate(
+        (widget) => widget is Container &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration as BoxDecoration).color == const Color(0xFFE0A800),
+      ));
+      expect(tile, findsOneWidget);
+      final action = find.byKey(const ValueKey('home-trust-action'));
+      for (final label in ['Verlässlich', 'Professionell', 'Regional']) {
+        expect(find.descendant(of: action, matching: find.text(label)), findsOneWidget);
+      }
+      expect(
+        tester.widget<Text>(find.descendant(of: action, matching: find.text('Professionell'))).style?.fontSize,
+        lessThan(tester.widget<Text>(find.descendant(of: action, matching: find.text('Regional'))).style!.fontSize!),
+      );
+      await tester.ensureVisible(action);
+      final details = find.byKey(const ValueKey('home-trust'));
+      final beforeTap = tester.getTopLeft(details).dy;
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(details).dy, lessThan(beforeTap));
     });
 
     testWidgets('text scaled to 200 % still fits on a phone', (tester) async {

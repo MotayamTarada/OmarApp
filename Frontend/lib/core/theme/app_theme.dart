@@ -6,10 +6,10 @@ import 'app_spacing.dart';
 import 'app_typography.dart';
 import 'page_transitions.dart';
 
-/// Material 3 themes in BROVIAL black / yellow / white, light and dark.
+/// Material 3 themes for the original Brovial light and dark palettes.
 ///
 /// Both are built from one [BrovialPalette], so every component follows the
-/// same rules: yellow fills with black content, page text from the palette,
+/// same rules: contrast-aware fills, page text from the palette,
 /// visible focus rings for keyboard users, 48 px+ touch targets.
 abstract final class AppTheme {
   static const double radius = AppRadius.lg;
@@ -25,8 +25,8 @@ abstract final class AppTheme {
     final dark = brightness == Brightness.dark;
     return ColorScheme(
       brightness: brightness,
-      primary: p.accent,
-      onPrimary: p.onAccent,
+      primary: dark ? p.accent : p.ink,
+      onPrimary: dark ? p.onAccent : p.onInk,
       primaryContainer: p.tone(StatusTone.accent).background,
       onPrimaryContainer: p.tone(StatusTone.accent).foreground,
       secondary: p.text,
@@ -55,7 +55,7 @@ abstract final class AppTheme {
       outlineVariant: p.border,
       inverseSurface: dark ? p.text : BrovialColors.black,
       onInverseSurface: dark ? BrovialColors.black : BrovialColors.white,
-      inversePrimary: BrovialColors.yellow,
+      inversePrimary: BrovialColors.highlight,
       shadow: Colors.black,
       scrim: Colors.black,
       surfaceTint: Colors.transparent,
@@ -135,17 +135,17 @@ abstract final class AppTheme {
           backgroundColor: WidgetStateProperty.resolveWith((s) {
             if (s.contains(WidgetState.disabled)) return p.surfaceMuted;
             if (s.contains(WidgetState.pressed)) {
-              return BrovialColors.yellowPressed;
+              return BrovialColors.highlightPressed;
             }
             if (s.contains(WidgetState.hovered)) {
-              return BrovialColors.yellowHover;
+              return BrovialColors.highlightHover;
             }
-            return BrovialColors.yellow;
+            return p.accent;
           }),
           foregroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.disabled)
                 ? p.textSubtle
-                : BrovialColors.black,
+                : p.onAccent,
           ),
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           side: WidgetStateProperty.resolveWith((s) => focusSide(s)),
@@ -242,25 +242,24 @@ abstract final class AppTheme {
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: p.text,
-        selectionColor: BrovialColors.yellow.withValues(
+        selectionColor: p.accent.withValues(
           alpha: dark ? 0.35 : 0.45,
         ),
-        selectionHandleColor: BrovialColors.yellow,
+        selectionHandleColor: p.accent,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: p.surfaceMuted,
-        // Selected choice/filter chips: yellow fill, black label and check.
-        selectedColor: BrovialColors.yellow,
-        checkmarkColor: BrovialColors.black,
+        backgroundColor: p.surfaceRaised,
+        selectedColor: p.accentSoft,
+        checkmarkColor: p.onAccentSoft,
         disabledColor: p.surfaceSubtle,
-        side: BorderSide.none,
+        side: BorderSide(color: p.border),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         labelStyle: WidgetStateTextStyle.resolveWith(
           (s) => (text.labelLarge ?? const TextStyle()).copyWith(
             color: s.contains(WidgetState.selected)
-                ? BrovialColors.black
+                ? p.onAccentSoft
                 : p.text,
           ),
         ),
@@ -291,12 +290,12 @@ abstract final class AppTheme {
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? BrovialColors.yellow
+              ? BrovialColors.highlight
               : p.surfaceMuted,
         ),
         trackOutlineColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected)
-              ? BrovialColors.yellow
+              ? BrovialColors.highlight
               : p.borderStrong,
         ),
       ),
@@ -304,7 +303,7 @@ abstract final class AppTheme {
         style: ButtonStyle(
           backgroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected)
-                ? BrovialColors.yellow
+                ? BrovialColors.highlight
                 : Colors.transparent,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
@@ -319,14 +318,14 @@ abstract final class AppTheme {
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: dark ? BrovialColors.yellow : p.text,
+        color: dark ? BrovialColors.highlight : p.text,
         linearTrackColor: p.surfaceMuted,
         circularTrackColor: Colors.transparent,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: dark ? p.inkRaised : p.ink,
         contentTextStyle: text.bodyMedium?.copyWith(color: p.onInk),
-        actionTextColor: BrovialColors.yellow,
+        actionTextColor: BrovialColors.highlight,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(buttonRadius),
@@ -392,8 +391,8 @@ abstract final class AppTheme {
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: p.surfaceSubtle,
-        indicatorColor: BrovialColors.yellow,
-        selectedIconTheme: const IconThemeData(color: BrovialColors.black),
+        indicatorColor: p.accentSoft,
+        selectedIconTheme: IconThemeData(color: p.onAccentSoft),
         unselectedIconTheme: IconThemeData(color: p.textMuted),
         selectedLabelTextStyle: text.labelLarge?.copyWith(
           color: p.text,
@@ -404,11 +403,11 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: p.surfaceRaised,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: BrovialColors.yellow,
+        indicatorColor: p.accentSoft,
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(
             color: s.contains(WidgetState.selected)
-                ? BrovialColors.black
+                ? p.onAccentSoft
                 : p.textMuted,
           ),
         ),
@@ -424,7 +423,7 @@ abstract final class AppTheme {
       tabBarTheme: TabBarThemeData(
         // Black (light) / yellow (dark) indicator: a thin yellow line on white
         // would miss the 3:1 contrast for UI parts.
-        indicatorColor: dark ? BrovialColors.yellow : p.text,
+        indicatorColor: dark ? BrovialColors.highlight : p.text,
         labelColor: p.text,
         unselectedLabelColor: p.textMuted,
         labelStyle: text.labelLarge?.copyWith(fontWeight: FontWeight.w700),
@@ -449,7 +448,7 @@ abstract final class AppTheme {
         ),
       ),
       badgeTheme: const BadgeThemeData(
-        backgroundColor: BrovialColors.yellow,
+        backgroundColor: BrovialColors.highlight,
         textColor: BrovialColors.black,
       ),
       scrollbarTheme: ScrollbarThemeData(
@@ -468,15 +467,15 @@ abstract final class AppTheme {
           (s) => s.contains(WidgetState.selected) ? BrovialColors.black : null,
         ),
         dayBackgroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? BrovialColors.yellow : null,
+          (s) => s.contains(WidgetState.selected) ? BrovialColors.highlight : null,
         ),
       ),
       timePickerTheme: TimePickerThemeData(
         backgroundColor: p.surfaceRaised,
-        dialHandColor: BrovialColors.yellow,
+        dialHandColor: BrovialColors.highlight,
         dialBackgroundColor: p.surfaceMuted,
         hourMinuteColor: p.surfaceMuted,
-        dayPeriodColor: BrovialColors.yellow,
+        dayPeriodColor: BrovialColors.highlight,
       ),
     );
   }

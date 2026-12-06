@@ -56,13 +56,17 @@ void main() {
       final storage = InMemoryLanguageStorage();
       await pumpBrovialApp(tester, languageStorage: storage, size: phoneSize);
       expect(find.text('Anfrage starten'), findsWidgets);
+      await tester.tap(find.byTooltip('Menü öffnen'));
+      await tester.pumpAndSettle();
       expect(find.text('DE'), findsOneWidget);
       noLayoutErrors(tester, 'home de phone');
 
       await chooseLanguage(tester, 'en');
+      expect(find.text('EN'), findsOneWidget);
+      tester.state<ScaffoldState>(find.byType(Scaffold).first).closeEndDrawer();
+      await tester.pumpAndSettle();
       expect(find.text('Start a request'), findsWidgets);
       expect(find.text('Anfrage starten'), findsNothing);
-      expect(find.text('EN'), findsOneWidget);
       expect(storage.value, 'en');
       noLayoutErrors(tester, 'home en phone');
 
@@ -109,7 +113,9 @@ void main() {
         final b = backend();
         for (final page in customerPages) {
           await pumpBrovialApp(tester, backend: b, initialLocation: page, storedToken: 'token-customer', size: size, languageStorage: InMemoryLanguageStorage('en'));
-          expect(find.text('EN'), findsOneWidget, reason: page);
+          if (page != '/' || label != 'phone') {
+            expect(find.text('EN'), findsOneWidget, reason: page);
+          }
           noLayoutErrors(tester, '$page $label');
         }
         await pumpBrovialApp(tester, backend: b, initialLocation: '/anfragen/1', storedToken: 'token-customer', size: size, languageStorage: InMemoryLanguageStorage('en'));

@@ -69,7 +69,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   [if (n.body != null) n.body!, '${formatDate(n.createdAt)} ${formatTime(n.createdAt)}'].join('\n'),
                 ),
                 isThreeLine: n.body != null,
-                trailing: n.isRead ? null : const Icon(Icons.circle, size: 10, color: BrovialColors.yellow),
+                trailing: n.isRead ? null : Icon(Icons.circle, size: 10, color: context.palette.accent),
                 onTap: () => _open(n),
               ),
           ],

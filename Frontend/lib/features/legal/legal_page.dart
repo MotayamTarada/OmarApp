@@ -115,7 +115,7 @@ class _LegalBlockView extends StatelessWidget {
                 child: Text(block.text, style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w700)),
               ),
               const SizedBox(height: 12),
-              Container(width: 64, height: 4, color: BrovialColors.yellow),
+              Container(width: 64, height: 4, color: BrovialColors.highlight),
             ],
           ),
         );

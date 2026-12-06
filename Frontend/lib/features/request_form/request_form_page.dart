@@ -7,9 +7,9 @@ import 'package:provider/provider.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
+import '../../models/project_location.dart';
 import '../../models/media_attachment.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/catalog_provider.dart';
@@ -62,6 +62,7 @@ class _RequestFormPageState extends State<RequestFormPage> {
           user: context.read<AuthProvider>().user,
           preselectedServiceId: widget.preselectedServiceId,
           guestContact: context.read<GuestRequestSession>().contact,
+          location: context.read<ProjectLocation>().value,
         );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -213,23 +214,25 @@ class _FormHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final l10n = context.l10n;
     final text = Theme.of(context).textTheme;
     final labels = [l10n.formStepServices, l10n.formStepQuestions, l10n.formStepDetails];
     final compact = Breakpoints.isCompact(context);
 
     return ColoredBox(
-      color: context.palette.ink,
+      key: const ValueKey('request-form-header'),
+      color: palette.ink,
       child: ContentWidth(
         maxWidth: 960,
         verticalPadding: compact ? 16 : 24,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.requestFormTitle, style: (compact ? text.titleLarge : text.headlineSmall)?.copyWith(color: BrovialColors.white)),
+            Text(l10n.requestFormTitle, style: (compact ? text.titleLarge : text.headlineSmall)?.copyWith(color: palette.onInk)),
             const SizedBox(height: 12),
             if (compact)
-              Text('${l10n.formStepOf(step.index + 1, labels.length)} · ${labels[step.index]}', style: text.bodyMedium?.copyWith(color: BrovialColors.yellow))
+              Text('${l10n.formStepOf(step.index + 1, labels.length)} · ${labels[step.index]}', style: text.bodyMedium?.copyWith(color: palette.onInkMuted))
             else
               Row(
                 children: [
@@ -239,7 +242,7 @@ class _FormHeader extends StatelessWidget {
                         child: Container(
                           height: 2,
                           margin: const EdgeInsets.symmetric(horizontal: 12),
-                          color: i <= step.index ? BrovialColors.yellow : BrovialColors.graphite,
+                          color: i <= step.index ? palette.accent : palette.onInkMuted.withValues(alpha: 0.3),
                         ),
                       ),
                     _StepDot(index: i, current: step.index, label: labels[i]),
@@ -250,8 +253,8 @@ class _FormHeader extends StatelessWidget {
               const SizedBox(height: 10),
               LinearProgressIndicator(
                 value: (step.index + 1) / labels.length,
-                color: BrovialColors.yellow,
-                backgroundColor: BrovialColors.graphite,
+                color: palette.accent,
+                backgroundColor: palette.onInkMuted.withValues(alpha: 0.3),
                 minHeight: 4,
                 borderRadius: BorderRadius.circular(2),
               ),
@@ -272,6 +275,7 @@ class _StepDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     final done = index < current;
     final active = index == current;
     return Semantics(
@@ -281,14 +285,14 @@ class _StepDot extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 14,
-            backgroundColor: done || active ? BrovialColors.yellow : BrovialColors.graphite,
-            foregroundColor: done || active ? BrovialColors.black : BrovialColors.onDarkMuted,
+            backgroundColor: done || active ? palette.accent : palette.inkRaised,
+            foregroundColor: done || active ? palette.onAccent : palette.onInk,
             child: done ? const Icon(Icons.check_rounded, size: 16) : Text('${index + 1}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
           ),
           const SizedBox(width: 8),
           Text(
             label,
-            style: TextStyle(color: active ? BrovialColors.white : BrovialColors.onDarkMuted, fontWeight: active ? FontWeight.w700 : FontWeight.w500),
+            style: TextStyle(color: active ? palette.onInk : palette.onInkMuted, fontWeight: active ? FontWeight.w700 : FontWeight.w500),
           ),
         ],
       ),
@@ -420,11 +424,11 @@ class _SuccessView extends StatelessWidget {
               padding: const EdgeInsets.all(28),
               child: Column(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 32,
-                    backgroundColor: BrovialColors.yellow,
-                    foregroundColor: BrovialColors.black,
-                    child: Icon(Icons.check_rounded, size: 36),
+                    backgroundColor: context.palette.accentSoft,
+                    foregroundColor: context.palette.onAccentSoft,
+                    child: const Icon(Icons.check_rounded, size: 36),
                   ),
                   const SizedBox(height: 20),
                   Text(l10n.formSuccessTitle, style: text.headlineSmall, textAlign: TextAlign.center),
@@ -460,6 +464,14 @@ class _SuccessView extends StatelessWidget {
                         )
                       else
                         FilledButton(onPressed: () => context.go(AppRoutes.requests), child: Text(l10n.formToMyRequests)),
+                      if (!guest && form.result != null)
+                        OutlinedButton.icon(
+                          onPressed: () => context.go(AppRoutes.bookAppointment(form.result!.id, inspection: true)),
+                          icon: const Icon(Icons.home_work_outlined),
+                          label: Text(Localizations.localeOf(context).languageCode == 'de'
+                              ? 'Kostenlose Besichtigung vor Ort anfragen'
+                              : 'Request a free on-site inspection'),
+                        ),
                       OutlinedButton(onPressed: () => context.go(AppRoutes.home), child: Text(l10n.backToHome)),
                     ],
                   ),

@@ -51,10 +51,11 @@ String referenceMeta(AppLocalizations l10n, Project p) => [
     ].join(' · ');
 
 class ReferenceCard extends StatelessWidget {
-  const ReferenceCard({super.key, required this.project, this.routePrefix = AppRoutes.references});
+  const ReferenceCard({super.key, required this.project, this.routePrefix = AppRoutes.references, this.showCover = true});
 
   final Project project;
   final String routePrefix;
+  final bool showCover;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +72,7 @@ class ReferenceCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AspectRatio(
+            if (showCover) AspectRatio(
               aspectRatio: 4 / 3,
               child: p.cover == null
                   ? ColoredBox(color: context.palette.surfaceMuted, child: Center(child: Icon(Icons.photo_outlined, size: 40, color: context.palette.textSubtle)))
@@ -372,7 +373,7 @@ class _ProjectGalleryState extends State<ProjectGallery> {
                     width: 96,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: i == _index ? BrovialColors.yellow : context.palette.border, width: i == _index ? 3 : 1),
+                      border: Border.all(color: i == _index ? context.palette.accent : context.palette.border, width: i == _index ? 3 : 1),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: ApiImage(path: images[i].thumbUrl),
@@ -424,7 +425,7 @@ class _HomeReferencesSectionState extends State<HomeReferencesSection> {
                 builder: (context, c) => ResponsiveGrid(
                   columns: _columns(c.maxWidth),
                   spacing: 16,
-                  children: [for (final p in projects.take(3)) ReferenceCard(project: p)],
+                  children: [for (final p in projects.take(3)) ReferenceCard(project: p, showCover: false)],
                 ),
               ),
               const SizedBox(height: 20),

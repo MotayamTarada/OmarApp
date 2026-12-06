@@ -17,7 +17,11 @@ class ServicesPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeader(title: l10n.servicesTitle, subtitle: l10n.servicesSubtitle),
+          PageHeader(
+            title: l10n.servicesTitle,
+            subtitle: l10n.servicesSubtitle,
+            onDark: true,
+          ),
           const ContentWidth(verticalPadding: AppSpacing.s48, child: ServiceGrid()),
           const AppFooter(),
         ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -14,379 +15,524 @@ import '../../core/widgets/app_footer.dart';
 import '../../core/widgets/brovial_button.dart';
 import '../../core/widgets/brovial_card.dart';
 import '../../core/widgets/section_header.dart';
+import '../../models/project_location.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/catalog_provider.dart';
+import '../../services/postal_code_lookup.dart';
 import '../catalog/widgets/service_grid.dart';
 import '../catalog/widgets/service_icon.dart';
 import '../contact/contact_section.dart';
 import '../references/reference_pages.dart' show HomeReferencesSection;
 
+part 'original_desktop_home.dart';
+
 /// Start page: hero, how it works, services, trust, references, call to
-/// action, contact, footer.
-class HomePage extends StatelessWidget {
+/// action, footer.
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final _trustDetails = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
-    return const SingleChildScrollView(
+    if (Breakpoints.isExpanded(context)) return const _OriginalDesktopHome();
+    return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Hero(),
-          _Steps(),
-          _ServicesSection(),
-          _TrustSection(),
-          HomeReferencesSection(),
-          _CtaBanner(),
-          ContactSection(),
-          AppFooter(),
+          ColoredBox(
+            color: context.palette.ink,
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [_Hero(), _Steps()],
+            ),
+          ),
+          ContentWidth(
+            verticalPadding: 16,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                BrovialButton.secondary(
+                  key: const ValueKey('home-services-action'),
+                  label: context.l10n.navServices,
+                  expand: true,
+                  onPressed: () => context.go(AppRoutes.services),
+                ),
+                Gap.h12,
+                const ServiceGrid(compact: true),
+              ],
+            ),
+          ),
+          const HomeReferencesSection(),
+          _TrustStrip(onTap: () {
+            final target = _trustDetails.currentContext;
+            if (target != null) {
+              Scrollable.ensureVisible(
+                target,
+                duration: AppMotion.of(context, AppMotion.medium),
+              );
+            }
+          }),
+          KeyedSubtree(key: _trustDetails, child: const _TrustSection()),
+          const _CtaBanner(),
+          const AppFooter(),
         ],
       ),
     );
   }
 }
 
-/// Dark band with the promise, one primary action (start a request) and a
-/// quiet link to the references. Wide screens add the service mosaic.
+Future<void> _selectProjectLocation(BuildContext context) async {
+  final selection = context.read<ProjectLocation>();
+  final profile = context.read<AuthProvider>().user;
+  final address = await showDialog<ProjectAddress>(
+    context: context,
+    builder: (_) => _ProjectLocationDialog(
+      initial: selection.value ?? (street: profile?.street ?? '', zip: profile?.zip ?? '', city: profile?.city ?? ''),
+    ),
+  );
+  if (context.mounted && address != null) {
+    selection.value = address;
+  }
+}
+
 class _Hero extends StatelessWidget {
   const _Hero();
 
+  void _startRequest(BuildContext context) => context.go(AppRoutes.newRequest);
+
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
+    final palette = context.palette;
+    final location = context.watch<ProjectLocation>().value;
     final text = context.textStyles;
-    final p = context.palette;
-    final width = MediaQuery.sizeOf(context).width;
-    final wide = width >= Breakpoints.expanded;
-    final compact = width < Breakpoints.medium;
-
-    // "Alle Gewerke.\nEine App.": the last line in yellow (on black: 11:1).
-    final titleLines = l10n.homeHeroTitle.split('\n');
-    final titleStyle = (compact ? text.displaySmall : text.displayMedium)?.copyWith(color: p.onInk);
-
-    final copy = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final german = Localizations.localeOf(context).languageCode == 'de';
+    final compact = Breakpoints.isCompact(context);
+    final introduction = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.homeHeroEyebrow.toUpperCase(),
-          style: text.labelLarge?.copyWith(color: BrovialColors.yellow, letterSpacing: 1.6, fontWeight: FontWeight.w700),
-        ),
-        Gap.h16,
-        Semantics(
-          header: true,
-          child: Text.rich(
-            TextSpan(
-              children: [
-                for (var i = 0; i < titleLines.length; i++)
-                  TextSpan(
-                    text: i < titleLines.length - 1 ? '${titleLines[i]}\n' : titleLines[i],
-                    style: i == titleLines.length - 1 && titleLines.length > 1 ? const TextStyle(color: BrovialColors.yellow) : null,
-                  ),
-              ],
-            ),
-            style: titleStyle,
-          ),
-        ),
-        Gap.h24,
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: Text(l10n.homeHeroSubtitle, style: text.bodyLarge?.copyWith(color: p.onInkMuted, fontSize: compact ? 16 : 18, height: 1.55)),
-        ),
-        Gap.h32,
-        Wrap(
-          spacing: AppSpacing.s16,
-          runSpacing: AppSpacing.s12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            BrovialButton(
-              label: l10n.homeCtaStartRequest,
-              icon: Icons.arrow_forward_rounded,
-              onPressed: () => context.go(AppRoutes.newRequest),
-            ),
-            TextButton.icon(
-              key: const ValueKey('hero-our-work'),
-              onPressed: () => context.go(AppRoutes.references),
-              style: TextButton.styleFrom(foregroundColor: p.onInk),
-              icon: const Icon(Icons.photo_library_rounded, size: 20),
-              label: Text(l10n.navReferences),
-            ),
-          ],
-        ),
-        Gap.h32,
-        Wrap(
-          spacing: AppSpacing.s24,
-          runSpacing: AppSpacing.s12,
-          children: [
-            for (final bullet in [l10n.homeHeroBullet1, l10n.homeHeroBullet2, l10n.homeHeroBullet3])
-              Row(
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: InkWell(
+            onTap: () => _selectProjectLocation(context),
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check_circle_rounded, color: BrovialColors.yellow, size: 20),
+                  Icon(Icons.location_on_outlined, color: palette.accent, size: 20),
                   Gap.w8,
-                  // Flexible: long bullets wrap on narrow phones instead of overflowing.
-                  Flexible(child: Text(bullet, style: text.bodyMedium?.copyWith(color: p.onInk))),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(german ? 'Dein Standort' : 'Your location',
+                            style: text.bodySmall?.copyWith(color: palette.onInkMuted)),
+                        Text(location?.city ?? (german ? 'Standort auswählen' : 'Choose location'),
+                            style: text.titleSmall?.copyWith(color: palette.onInk)),
+                      ],
+                    ),
+                  ),
+                  Gap.w8,
+                  Icon(Icons.keyboard_arrow_down, size: 16, color: palette.onInk),
                 ],
               ),
-          ],
+            ),
+          ),
         ),
+        Gap.h16,
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: german ? 'Handwerker\n' : 'Tradespeople\n'),
+            TextSpan(text: german ? 'in deiner Nähe.' : 'near you.',
+                style: TextStyle(color: palette.accent)),
+          ]),
+          style: text.displaySmall?.copyWith(
+            fontSize: compact ? 36 : 48,
+            height: 1.16,
+            color: palette.onInk,
+          ),
+        ),
+        Gap.h4,
+        Text(german ? 'Alle Gewerke. Ein Ansprechpartner.' : 'Every trade. One point of contact.',
+            style: text.bodyMedium?.copyWith(color: palette.onInkMuted)),
       ],
     );
-
-    return ColoredBox(
-      color: p.ink,
-      child: ContentWidth(
-        verticalPadding: compact ? AppSpacing.s48 : 88,
-        child: wide
-            ? Row(
-                children: [
-                  Expanded(flex: 6, child: copy),
-                  Gap.w48,
-                  const Expanded(flex: 5, child: _HeroMosaic()),
-                ],
-              )
-            : copy,
+    final actions = LayoutBuilder(
+      builder: (context, constraints) {
+        final cards = [
+          _HomeAction(
+            key: const ValueKey('home-start-request'),
+            title: german ? 'Anfrage starten' : 'Start a request',
+            subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
+            icon: Icons.description_outlined,
+            onTap: () => _startRequest(context),
+            highlighted: true,
+          ),
+          _HomeAction(
+            key: const ValueKey('home-inspection-action'),
+            title: german ? 'Besichtigung buchen' : 'Book an inspection',
+            subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
+            icon: Icons.calendar_month_outlined,
+            highlighted: true,
+            onTap: () => context.go(context.read<AuthProvider>().isCustomer
+                ? AppRoutes.standaloneInspection
+                : AppRoutes.guestInspection),
+          ),
+          _HomeAction(
+            key: const ValueKey('hero-our-work'),
+            title: german ? 'Unsere Referenzen' : 'Our references',
+            subtitle: german ? 'Entdecke unsere Projekte' : 'Explore our projects',
+            icon: Icons.collections_outlined,
+            onTap: () => context.go(AppRoutes.references),
+          ),
+        ];
+        return ResponsiveGrid(
+          columns: constraints.maxWidth >= 740 ? 3 : 1,
+          spacing: 8,
+          children: cards,
+        );
+      },
+    );
+    return ContentWidth(
+      verticalPadding: compact ? 12 : 28,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [introduction, Gap.h16, actions],
       ),
     );
   }
 }
 
-/// The first 9 services as a tile mosaic (wide screens only): icon and name,
-/// each tile opens its service. While the catalog loads (or if it can't be
-/// loaded) decorative icons fill the grid.
-class _HeroMosaic extends StatefulWidget {
-  const _HeroMosaic();
+class _HomeAction extends StatelessWidget {
+  const _HomeAction({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+    this.highlighted = false,
+    this.minimumHeight = 0,
+  });
 
-  static const maxTiles = 9;
-
-  static const _placeholderIcons = [
-    'electrical_services',
-    'grid_on',
-    'bathtub',
-    'construction',
-    'door_front',
-    'view_quilt',
-    'foundation',
-    'cleaning_services',
-    'yard',
-  ];
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool highlighted;
+  final double minimumHeight;
 
   @override
-  State<_HeroMosaic> createState() => _HeroMosaicState();
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final foreground = highlighted ? BrovialColors.black : p.onInk;
+    final subtitleText = Text(
+      subtitle,
+      style: context.textStyles.bodySmall?.copyWith(
+        color: highlighted ? foreground : p.onInkMuted,
+      ),
+    );
+    return Material(
+      color: highlighted ? p.accent : p.inkRaised,
+      borderRadius: BorderRadius.circular(16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minimumHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: foreground),
+                Gap.w12,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(title, style: context.textStyles.titleSmall?.copyWith(
+                      color: foreground, fontSize: minimumHeight > 0 ? 17 : null)),
+                      Gap.h4,
+                      subtitleText,
+                    ],
+                  ),
+                ),
+                Gap.w8,
+                Icon(Icons.arrow_forward_rounded, size: 16, color: foreground),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _HeroMosaicState extends State<_HeroMosaic> {
+class _ProjectLocationDialog extends StatefulWidget {
+  const _ProjectLocationDialog({required this.initial});
+
+  final ProjectAddress initial;
+
   @override
-  void initState() {
-    super.initState();
-    // Shares the catalog with the service grid further down: load() is a no-op
-    // while it is already loading or loaded.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<CatalogProvider>().load();
+  State<_ProjectLocationDialog> createState() => _ProjectLocationDialogState();
+}
+
+class _ProjectLocationDialogState extends State<_ProjectLocationDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _zip = TextEditingController(text: widget.initial.zip);
+  late final _city = TextEditingController(text: widget.initial.city);
+  List<String> _places = const [];
+  bool _lookingUp = false;
+  bool _lookupFinished = false;
+  int _revision = 0;
+
+  Future<void> _onPostalCodeChanged(String postalCode) async {
+    final revision = ++_revision;
+    _city.clear();
+    final valid = RegExp(r'^\d{5}$').hasMatch(postalCode);
+    setState(() {
+      _places = const [];
+      _lookingUp = valid;
+      _lookupFinished = false;
+    });
+    if (!valid) return;
+
+    List<String> places;
+    try {
+      places = await context.read<PostalCodeLookup>()(postalCode);
+    } on Exception {
+      places = const [];
+    }
+    if (!mounted || revision != _revision) return;
+    if (places.length == 1 && _city.text.trim().isEmpty) {
+      _city.text = places.single;
+    }
+    setState(() {
+      _places = places;
+      _lookingUp = false;
+      _lookupFinished = true;
     });
   }
 
   @override
-  Widget build(BuildContext context) {
-    final services = context.watch<CatalogProvider>().services.take(_HeroMosaic.maxTiles).toList();
-    final count = services.isEmpty ? _HeroMosaic._placeholderIcons.length : services.length;
-    return AspectRatio(
-      aspectRatio: 1,
-      child: GridView.count(
-        crossAxisCount: 3,
-        mainAxisSpacing: AppSpacing.s12,
-        crossAxisSpacing: AppSpacing.s12,
-        physics: const NeverScrollableScrollPhysics(),
-        children: [
-          for (var i = 0; i < count; i++)
-            services.isEmpty
-                ? ExcludeSemantics(child: _MosaicTile(icon: serviceIcon(_HeroMosaic._placeholderIcons[i])))
-                : _MosaicTile(
-                    key: ValueKey('hero-service-${services[i].id}'),
-                    icon: serviceIcon(services[i].icon),
-                    label: services[i].name,
-                    onTap: () => context.go(AppRoutes.service(services[i].id)),
-                  ),
-        ],
-      ),
-    );
+  void dispose() {
+    _zip.dispose();
+    _city.dispose();
+    super.dispose();
   }
-}
-
-class _MosaicTile extends StatefulWidget {
-  const _MosaicTile({super.key, required this.icon, this.label, this.onTap});
-
-  final IconData icon;
-  final String? label;
-  final VoidCallback? onTap;
-
-  @override
-  State<_MosaicTile> createState() => _MosaicTileState();
-}
-
-class _MosaicTileState extends State<_MosaicTile> {
-  bool _active = false;
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final duration = AppMotion.of(context, AppMotion.fast);
-    final tile = AnimatedContainer(
-      duration: duration,
-      curve: AppMotion.curve,
-      decoration: BoxDecoration(
-        color: p.inkRaised,
-        borderRadius: AppRadius.lgAll,
-        border: Border.all(color: _active ? BrovialColors.yellow : Colors.transparent, width: 2),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        borderRadius: AppRadius.lgAll,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: widget.onTap,
-          onHover: (v) => setState(() => _active = v),
-          onFocusChange: (v) => setState(() => _active = v),
-          focusColor: Colors.transparent,
-          hoverColor: Colors.white.withValues(alpha: 0.04),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.s12),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: const BoxDecoration(color: BrovialColors.yellow, borderRadius: AppRadius.mdAll),
-                  child: Icon(widget.icon, size: 28, color: BrovialColors.black),
+    final material = MaterialLocalizations.of(context);
+    final l10n = context.l10n;
+    final german = Localizations.localeOf(context).languageCode == 'de';
+    return AlertDialog(
+      scrollable: true,
+      title: Text(german ? 'Standort auswählen' : 'Choose location'),
+      content: Form(
+        key: _form,
+        child: AutofillGroup(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _zip,
+                decoration: InputDecoration(labelText: l10n.formFieldZip),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                autofillHints: const [AutofillHints.postalCode],
+                onChanged: _onPostalCodeChanged,
+                maxLength: 5,
+                validator: (value) => RegExp(r'^\d{5}$').hasMatch(value ?? '')
+                    ? null
+                    : (german ? 'Bitte fünf Ziffern eingeben.' : 'Enter five digits.'),
+              ),
+              TextFormField(
+                controller: _city,
+                decoration: InputDecoration(
+                  labelText: l10n.formFieldCity,
+                  helperText: !_lookupFinished
+                      ? null
+                      : (_places.isEmpty
+                          ? (german ? 'Ort bitte manuell eingeben.' : 'Enter the city manually.')
+                          : (german ? 'Ortsdaten: OpenPLZ' : 'Locality data: OpenPLZ')),
+                  suffixIcon: _lookingUp
+                      ? const Padding(
+                          padding: EdgeInsets.all(14),
+                          child: SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : null,
                 ),
-                if (widget.label != null) ...[
-                  Gap.h12,
-                  Text(
-                    widget.label!,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textStyles.titleSmall?.copyWith(color: p.onInk, height: 1.25),
-                  ),
-                ],
-              ],
-            ),
+                autofillHints: const [AutofillHints.addressCity],
+                maxLength: 100,
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? (german ? 'Bitte einen Ort eingeben.' : 'Enter a city.')
+                    : null,
+              ),
+              if (_places.length > 1)
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final place in _places)
+                      ActionChip(label: Text(place), onPressed: () => _city.text = place),
+                  ],
+                ),
+            ],
           ),
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(material.cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_form.currentState!.validate()) {
+              final zip = _zip.text;
+              final city = _city.text.trim();
+              final samePlace = zip == widget.initial.zip &&
+                  city.toLowerCase() == widget.initial.city.trim().toLowerCase();
+              Navigator.pop(context, (
+                street: samePlace ? widget.initial.street : '',
+                zip: zip,
+                city: city,
+              ));
+            }
+          },
+          child: Text(german ? 'Übernehmen' : 'Apply'),
+        ),
+      ],
     );
-    if (widget.label == null) return tile;
-    return Semantics(link: true, child: tile);
   }
 }
 
-/// "So funktioniert's": three numbered steps, connected on wide screens.
 class _Steps extends StatelessWidget {
   const _Steps();
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final compact = Breakpoints.isCompact(context);
-    final steps = [
-      (l10n.homeStep1Title, l10n.homeStep1Text, Icons.edit_note_rounded),
-      (l10n.homeStep2Title, l10n.homeStep2Text, Icons.request_quote_rounded),
-      (l10n.homeStep3Title, l10n.homeStep3Text, Icons.event_available_rounded),
-    ];
-
-    return ContentWidth(
-      verticalPadding: AppSpacing.section(compact),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final row = constraints.maxWidth >= 760;
-          final cards = [for (var i = 0; i < steps.length; i++) _StepCard(number: i + 1, title: steps[i].$1, body: steps[i].$2, icon: steps[i].$3)];
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SectionHeader(title: l10n.homeStepsTitle, subtitle: l10n.homeStepsSubtitle),
-              Gap.h32,
-              if (row)
-                IntrinsicHeight(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < cards.length; i++) ...[if (i > 0) Gap.w16, Expanded(child: cards[i])],
-                    ],
-                  ),
-                )
-              else
-                for (var i = 0; i < cards.length; i++) ...[if (i > 0) Gap.h16, cards[i]],
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _StepCard extends StatelessWidget {
-  const _StepCard({required this.number, required this.title, required this.body, required this.icon});
-
-  final int number;
-  final String title;
-  final String body;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final text = context.textStyles;
+    final german = Localizations.localeOf(context).languageCode == 'de';
+    final labels = german
+        ? ['Anfrage stellen', 'Angebot erhalten', 'Termin buchen']
+        : ['Send a request', 'Get a quote', 'Book a date'];
     final p = context.palette;
-    return BrovialCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: const BoxDecoration(color: BrovialColors.yellow, borderRadius: AppRadius.mdAll),
-                child: Icon(icon, color: BrovialColors.black, size: 26),
-              ),
-              const Spacer(),
-              // Big step number as a quiet watermark; the title carries the meaning.
-              ExcludeSemantics(
-                child: Text(
-                  number.toString().padLeft(2, '0'),
-                  style: text.headlineLarge?.copyWith(color: p.border, fontWeight: FontWeight.w800),
-                ),
-              ),
-            ],
-          ),
-          Gap.h24,
-          Semantics(
-            label: '$number.',
-            child: Text(title, style: text.titleLarge),
-          ),
-          Gap.h8,
-          Text(body, style: text.bodyMedium?.copyWith(color: p.textMuted, height: 1.55)),
-        ],
+    return ContentWidth(
+      verticalPadding: 12,
+      child: OutlinedButton(
+        key: const ValueKey('home-steps-action'),
+        onPressed: () => context.go(AppRoutes.newRequest),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          foregroundColor: p.onInk,
+          padding: const EdgeInsets.all(14),
+          side: BorderSide(color: p.accent),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              german ? 'In 3 Schritten zum Handwerker' : 'Find a tradesperson in 3 steps',
+              textAlign: TextAlign.center,
+              style: context.textStyles.titleLarge?.copyWith(fontSize: 20, color: p.onInk),
+            ),
+            Gap.h16,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (index, label) in labels.indexed) ...[
+                  if (index > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 9),
+                      child: Icon(Icons.arrow_forward_rounded, size: 16, color: p.accent),
+                    ),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 34,
+                          height: 34,
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: p.accent),
+                          ),
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '${index + 1}',
+                                style: context.textStyles.titleSmall?.copyWith(color: p.accent),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Gap.h8,
+                        Text(label, textAlign: TextAlign.center,
+                            style: context.textStyles.bodySmall?.copyWith(color: p.onInk)),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _ServicesSection extends StatelessWidget {
-  const _ServicesSection();
+class _TrustStrip extends StatelessWidget {
+  const _TrustStrip({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final compact = Breakpoints.isCompact(context);
-    return ColoredBox(
-      color: context.palette.surfaceSubtle,
-      child: ContentWidth(
-        verticalPadding: AppSpacing.section(compact),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final german = Localizations.localeOf(context).languageCode == 'de';
+    final items = [
+      (Icons.verified_user_outlined, german ? 'Verlässlich' : 'Reliable', null),
+      (Icons.verified_outlined, german ? 'Professionell' : 'Professional', 11.0),
+      (Icons.location_on_outlined, german ? 'Regional' : 'Local', null),
+    ];
+    return ContentWidth(
+      verticalPadding: 16,
+      child: FilledButton(
+        key: const ValueKey('home-trust-action'),
+        onPressed: onTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: context.palette.accentSoft,
+          foregroundColor: context.palette.onAccentSoft,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          shape: const StadiumBorder(),
+        ),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 10,
+          runSpacing: 8,
           children: [
-            SectionHeader(title: l10n.homeServicesTitle, subtitle: l10n.homeServicesSubtitle),
-            Gap.h32,
-            const ServiceGrid(),
+            for (final (icon, label, fontSize) in items)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 15),
+                  const SizedBox(width: 4),
+                  Text(label, style: context.textStyles.bodySmall?.copyWith(
+                      color: context.palette.onAccentSoft, fontSize: fontSize)),
+                ],
+              ),
           ],
         ),
       ),
@@ -455,7 +601,7 @@ class _TrustSection extends StatelessWidget {
   }
 }
 
-/// Yellow band: one more invitation to start a request (black button).
+/// Compact dark band with an invitation to start a request.
 class _CtaBanner extends StatelessWidget {
   const _CtaBanner();
 
@@ -465,30 +611,29 @@ class _CtaBanner extends StatelessWidget {
     final text = context.textStyles;
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= Breakpoints.expanded;
-    const ink = BrovialColors.black;
+    final p = context.palette;
 
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(l10n.homeBannerTitle, style: text.headlineMedium?.copyWith(color: ink))),
+        Semantics(header: true, child: Text(l10n.homeBannerTitle, style: text.headlineSmall?.copyWith(color: p.onInk))),
         Gap.h8,
-        Text(l10n.homeBannerText, style: text.bodyLarge?.copyWith(color: ink, height: 1.5)),
+        Text(l10n.homeBannerText, style: text.bodyMedium?.copyWith(color: p.onInkMuted, height: 1.5)),
       ],
     );
     final button = BrovialButton(
       label: l10n.homeCtaStartRequest,
       icon: Icons.arrow_forward_rounded,
-      variant: BrovialButtonVariant.inverse,
       onPressed: () => context.go(AppRoutes.newRequest),
     );
 
     return ColoredBox(
-      color: BrovialColors.yellow,
+      color: p.ink,
       child: ContentWidth(
-        verticalPadding: width < Breakpoints.medium ? AppSpacing.s48 : AppSpacing.s64,
+        verticalPadding: wide ? AppSpacing.s24 : AppSpacing.s16,
         child: wide
             ? Row(children: [Expanded(child: copy), Gap.w32, button])
-            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, Gap.h24, button]),
+            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [copy, Gap.h12, button]),
       ),
     );
   }

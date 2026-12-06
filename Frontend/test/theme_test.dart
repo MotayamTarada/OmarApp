@@ -8,22 +8,22 @@ void main() {
 
   test('uses Material 3 with the brand colors', () {
     expect(theme.useMaterial3, isTrue);
-    expect(BrovialColors.black, const Color(0xFF111111));
-    expect(BrovialColors.yellow, const Color(0xFFFFC400));
-    expect(theme.colorScheme.primary, BrovialColors.yellow);
-    expect(theme.colorScheme.onPrimary, BrovialColors.black);
-    expect(theme.colorScheme.surface, BrovialColors.white);
-    expect(theme.appBarTheme.backgroundColor, BrovialColors.black);
+    expect(theme.colorScheme.primary, const Color(0xFF111111));
+    expect(theme.colorScheme.onPrimary, Colors.white);
+    expect(theme.colorScheme.surface, const Color(0xFFFFFFFF));
+    expect(theme.colorScheme.primaryContainer, const Color(0xFFFFF3C4));
+    expect(theme.cardTheme.color, Colors.white);
+    expect(theme.appBarTheme.backgroundColor, const Color(0xFF111111));
   });
 
   test('buttons have large touch targets', () {
     final filled = theme.filledButtonTheme.style!;
     expect(filled.minimumSize!.resolve({})!.height, greaterThanOrEqualTo(48));
-    expect(filled.backgroundColor!.resolve({}), BrovialColors.yellow);
+    expect(filled.backgroundColor!.resolve({}), const Color(0xFFE0A800));
     expect(filled.foregroundColor!.resolve({}), BrovialColors.black);
   });
 
-  test('text buttons are black, never yellow on white', () {
+  test('text buttons use the original dark foreground', () {
     expect(
       theme.textButtonTheme.style!.foregroundColor!.resolve({}),
       BrovialColors.black,
@@ -38,11 +38,10 @@ void main() {
       return (hi + 0.05) / (lo + 0.05);
     }
 
-    expect(contrast(BrovialColors.black, BrovialColors.yellow), greaterThan(4.5));
+    expect(contrast(BrovialColors.black, BrovialColors.highlight), greaterThan(4.5));
     expect(contrast(BrovialColors.white, BrovialColors.black), greaterThan(4.5));
     expect(contrast(BrovialColors.onDarkMuted, BrovialColors.black), greaterThan(4.5));
-    // The pair the theme avoids on purpose:
-    expect(contrast(BrovialColors.yellow, BrovialColors.white), lessThan(3));
+
   });
 
   double ratio(Color a, Color b) {
@@ -71,10 +70,10 @@ void main() {
     });
   }
 
-  test('dark theme keeps the brand yellow and black app bar', () {
+  test('dark theme uses the original gold accent', () {
     final dark = AppTheme.dark();
     expect(dark.brightness, Brightness.dark);
-    expect(dark.colorScheme.primary, BrovialColors.yellow);
+    expect(dark.colorScheme.primary, BrovialColors.highlight);
     expect(dark.colorScheme.onPrimary, BrovialColors.black);
     expect(dark.extension<BrovialPalette>(), BrovialPalette.dark);
     expect(theme.extension<BrovialPalette>(), BrovialPalette.light);

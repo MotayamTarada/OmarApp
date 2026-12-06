@@ -15,12 +15,12 @@ import 'package:flutter/material.dart';
 /// thin yellow lines on white (1.6:1).
 abstract final class BrovialColors {
   static const Color black = Color(0xFF111111);
-  static const Color yellow = Color(0xFFFFC400);
+  static const Color yellow = Color(0xFFE0A800);
   static const Color white = Color(0xFFFFFFFF);
 
-  /// Hover / pressed shades of the yellow fill.
-  static const Color yellowHover = Color(0xFFFFD02E);
-  static const Color yellowPressed = Color(0xFFEBB400);
+  static const Color highlight = yellow;
+  static const Color highlightHover = Color(0xFFEFB922);
+  static const Color highlightPressed = Color(0xFFC99500);
 
   /// Raised elements on the ink bands (hero tiles, inactive progress steps).
   static const Color graphite = Color(0xFF2A2A2A);

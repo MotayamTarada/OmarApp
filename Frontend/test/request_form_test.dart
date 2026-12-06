@@ -137,8 +137,8 @@ void main() {
           final title = q.isRequired ? '${q.label} *' : q.label;
           expect(find.text(title), findsOneWidget, reason: q.label);
         }
-        expect(inQuestion('q161', find.byType(ChoiceChip)), findsNWidgets(3));
-        expect(inQuestion('q164', find.byType(FilterChip)), findsNWidgets(3));
+        expect(inQuestion('q161', find.byIcon(Icons.radio_button_off)), findsNWidgets(3));
+        expect(inQuestion('q164', find.byIcon(Icons.check_box_outline_blank)), findsNWidgets(3));
         expect(inQuestion('q162', find.text('m²')), findsOneWidget);
         expect(inQuestion('q163', find.text('Stück')), findsOneWidget);
         expect(inQuestion('q166', find.text('Ja')), findsOneWidget);
@@ -158,7 +158,7 @@ void main() {
       await tester.tap(find.text('Gewerbe'));
       await tester.pumpAndSettle();
       expect((answers[161]! as ChoiceAnswer).optionIds, {1612});
-      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Wohnung')).selected, isFalse);
+      expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
 
       await tester.tap(find.text('Gewerbe'));
       await tester.pumpAndSettle();
@@ -167,6 +167,11 @@ void main() {
 
     testWidgets('multi choice collects several options', (tester) async {
       final answers = await pumpFields(tester, [byId(164)]);
+      final option = find.ancestor(of: find.text('Elektro'), matching: find.byWidgetPredicate(
+        (widget) => widget is Material && widget.shape is StadiumBorder,
+      ));
+      expect(option, findsOneWidget);
+      expect(tester.getSize(option).height, greaterThanOrEqualTo(48));
       await tester.tap(find.text('Elektro'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Böden'));
@@ -252,6 +257,10 @@ void main() {
           storedToken: 'token-customer',
         );
         final next = find.byKey(const ValueKey('form-primary'));
+        final header = find.byKey(const ValueKey('request-form-header'));
+        const black = Color(0xFF111111);
+        expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, black);
+        expect(tester.widget<ColoredBox>(header).color, black);
 
         // Step 1: nothing selected → error
         await tester.tap(next);
@@ -266,6 +275,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Step 2: one section per service, required answers enforced
+        expect(tester.widget<ColoredBox>(header).color, black);
         expect(find.text('Angaben zu Ihren Leistungen'), findsOneWidget);
         expect(find.text('Spachtelarbeiten Q1–Q4'), findsWidgets);
         expect(find.text('Komplettsanierung'), findsWidgets);
@@ -297,6 +307,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Step 3: address prefilled from the profile
+        expect(tester.widget<ColoredBox>(header).color, black);
         expect(find.text('Ort, Termin und Beschreibung'), findsOneWidget);
         expect(find.text('Beispielweg 12'), findsOneWidget);
         noLayoutErrors(tester, 'step 3');
@@ -403,7 +414,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(backend.submittedRequests, hasLength(1));
-      expect(find.text('Angaben zu Ihren Leistungen'), findsOneWidget);
+      expect(find.text('Spachtelarbeiten Q1–Q4'), findsOneWidget);
       expect(find.text('Diese Fläche ist unplausibel.'), findsOneWidget);
       expect(find.text('Bitte prüfen Sie die markierten Angaben.'), findsOneWidget);
     });

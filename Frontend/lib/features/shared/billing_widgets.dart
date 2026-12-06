@@ -158,7 +158,7 @@ class TotalsView extends StatelessWidget {
             Container(
               key: const ValueKey('gross-total'),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: BrovialColors.yellow, borderRadius: BorderRadius.circular(10)),
+              decoration: BoxDecoration(color: BrovialColors.highlight, borderRadius: BorderRadius.circular(10)),
               child: line(l10n.totalsGross, formatEuro(totals.gross), strong: true),
             ),
           ],

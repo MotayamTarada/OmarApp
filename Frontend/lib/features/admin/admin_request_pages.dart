@@ -104,7 +104,7 @@ class _AdminRequestsPageState extends State<AdminRequestsPage> {
                     if (r.unreadMessages > 0)
                       Badge(
                         label: Text('${r.unreadMessages}'),
-                        backgroundColor: BrovialColors.yellow,
+                        backgroundColor: BrovialColors.highlight,
                         textColor: BrovialColors.black,
                         child: const Icon(Icons.chat_bubble_outline),
                       ),

@@ -290,7 +290,7 @@ class _ServiceFormState extends State<_ServiceForm> {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: name == _icon ? BrovialColors.yellow : context.palette.surfaceSubtle,
+                      color: name == _icon ? BrovialColors.highlight : context.palette.surfaceSubtle,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: name == _icon ? context.palette.text : context.palette.border, width: name == _icon ? 2 : 1),
                     ),

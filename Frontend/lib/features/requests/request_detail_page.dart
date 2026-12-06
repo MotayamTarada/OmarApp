@@ -105,6 +105,15 @@ class _Detail extends StatelessWidget {
                       icon: const Icon(Icons.chat_bubble_outline),
                       label: Text(l10n.chatOpen),
                     ),
+                    if (const {RequestStatus.neu, RequestStatus.angebotErstellt}.contains(s.status))
+                      FilledButton.icon(
+                        key: const ValueKey('request-inspection'),
+                        onPressed: () => context.go(AppRoutes.bookAppointment(request.id, inspection: true)),
+                        icon: const Icon(Icons.home_work_outlined),
+                        label: Text(Localizations.localeOf(context).languageCode == 'de'
+                            ? 'Kostenlose Besichtigung vor Ort anfragen'
+                            : 'Request a free on-site inspection'),
+                      ),
                     if (const {RequestStatus.angenommen, RequestStatus.geplant, RequestStatus.inArbeit}.contains(s.status))
                       FilledButton.icon(
                         key: const ValueKey('request-book'),

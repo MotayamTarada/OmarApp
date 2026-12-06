@@ -12,6 +12,7 @@ import 'package:brovial/features/request_form/media/media_picker_service.dart';
 import 'package:brovial/providers/auth_provider.dart';
 import 'package:brovial/providers/locale_provider.dart';
 import 'package:brovial/providers/theme_provider.dart';
+import 'package:brovial/services/postal_code_lookup.dart';
 import 'package:brovial/services/auth_api.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -156,7 +157,7 @@ class FakeBackend {
   static Map<String, Object?> serviceJson(int id) => {
         'id': id,
         'name': seededServiceNames[id - 1],
-        'slug': 'service-$id',
+        'slug': id == 15 ? 'gartenarbeiten' : 'service-$id',
         'icon': _icons[id - 1],
         'short_description': 'Kurzbeschreibung $id',
         'description': 'Beschreibung von ${seededServiceNames[id - 1]}.',
@@ -341,6 +342,11 @@ class FakeBackend {
       );
     }
 
+    if (method == 'POST' && path == '/appointments/guest-inspection') {
+      appointmentBodies.add(jsonDecode(request.body) as Map<String, dynamic>);
+      return _ok({}, status: 201);
+    }
+
     if (method == 'POST' && path == '/requests/guest') {
       // Request without an account: no token needed.
       final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -508,15 +514,15 @@ class FakeBackend {
     required DateTime start,
     required DateTime end,
     String status = 'bestaetigt',
-    int requestId = 1,
+    int? requestId = 1,
   }) {
     final a = <String, Object?>{
       'id': appointments.length + 1,
       'request_id': requestId,
-      'request_number': 'BR-2026-${requestId.toString().padLeft(6, '0')}',
-      'request_title': 'Spachtelarbeiten Q1–Q4',
+      'request_number': requestId == null ? null : 'BR-2026-${requestId.toString().padLeft(6, '0')}',
+      'request_title': requestId == null ? null : 'Spachtelarbeiten Q1–Q4',
       'employee_name': status == 'bestaetigt' ? 'Lukas B.' : null,
-      'title': 'Termin BR-2026-${requestId.toString().padLeft(6, '0')}',
+      'title': requestId == null ? 'Kostenlose Besichtigung vor Ort' : 'Termin BR-2026-${requestId.toString().padLeft(6, '0')}',
       'starts_at': _dbTime(start),
       'ends_at': _dbTime(end),
       'status': status,
@@ -637,7 +643,7 @@ class FakeBackend {
         start: DateTime.parse(data['starts_at'] as String),
         end: DateTime.parse(data['ends_at'] as String),
         status: 'angefragt',
-        requestId: data['request_id'] as int,
+        requestId: data['request_id'] as int?,
       );
       return _ok({'appointment': a}, status: 201);
     }
@@ -1797,6 +1803,7 @@ Future<TestApp> pumpBrovialApp(
   RecordingLinks? links,
   LanguageStorage? languageStorage,
   ThemeModeProvider? themeProvider,
+  PostalCodeLookup? postalCodeLookup,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -1837,6 +1844,7 @@ Future<TestApp> pumpBrovialApp(
       initialLocation: initialLocation,
       localeProvider: locale,
       themeProvider: themeProvider,
+      postalCodeLookup: postalCodeLookup ?? (_) async => const <String>[],
     ),
   );
   await tester.pumpAndSettle();

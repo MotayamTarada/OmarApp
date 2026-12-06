@@ -117,6 +117,7 @@ $router->post('/api/admin/offers/{id}/send', [OfferController::class, 'send']);
 // Appointments
 $router->get('/api/appointments', [AppointmentController::class, 'index']);
 $router->post('/api/appointments', [AppointmentController::class, 'create']);
+$router->post('/api/appointments/guest-inspection', [AppointmentController::class, 'createGuestInspection']);
 $router->post('/api/appointments/{id}/cancel', [AppointmentController::class, 'cancel']);
 $router->get('/api/admin/appointments', [AppointmentController::class, 'adminIndex']);
 $router->post('/api/admin/appointments', [AppointmentController::class, 'adminCreate']);

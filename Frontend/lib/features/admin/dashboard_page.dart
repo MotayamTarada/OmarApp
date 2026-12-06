@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/enum_labels.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_context.dart';
 import '../../models/admin.dart';
 import '../../models/service_request.dart';
@@ -173,7 +172,7 @@ class _StatusBars extends StatelessWidget {
                         child: LinearProgressIndicator(
                           value: count / max,
                           minHeight: 10,
-                          color: status == RequestStatus.neu ? BrovialColors.yellow : context.palette.text,
+                          color: status == RequestStatus.neu ? context.palette.accent : context.palette.text,
                           backgroundColor: context.palette.surfaceMuted,
                         ),
                       ),

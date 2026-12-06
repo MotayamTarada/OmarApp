@@ -11,6 +11,8 @@ use Brovial\Helpers\Request;
 use Brovial\Helpers\Validator;
 use Brovial\Middleware\Auth;
 use Brovial\Models\Appointment;
+use Brovial\Models\LoginAttempt;
+use Brovial\Models\Service;
 use Brovial\Models\ServiceRequest;
 
 /**
@@ -42,6 +44,18 @@ final class AppointmentController
         $input = Request::json();
         $v = (new Validator($input))->text('notes', false, 1000);
         $requestId = $input['request_id'] ?? null;
+        $inspection = ($input['inspection'] ?? false) === true;
+        if ($inspection && !array_key_exists('request_id', $input)) {
+            $v->string('street', true, 190)
+                ->string('zip', true, 5, 5, '/^\d{5}$/D', 'Bitte eine fünfstellige Postleitzahl eingeben.')
+                ->string('city', true, 100);
+            [$start, $end] = self::times($input, $v);
+            $clean = $v->validate();
+            self::assertCustomerSlot($start, $end);
+            $appointment = (new Appointment())->requestStandaloneInspection((int) $user['id'], $start, $end, $clean);
+            jsonResponse(true, 'Terminwunsch gesendet. Wir bestätigen ihn so schnell wie möglich.', ['appointment' => $appointment], 201);
+            return;
+        }
         if (!is_int($requestId)) {
             $v->addError('request_id', 'Bitte eine Anfrage angeben.');
         }
@@ -52,13 +66,48 @@ final class AppointmentController
         if ($request === null || (int) $request['customer_id'] !== (int) $user['id']) {
             throw new HttpException('Anfrage nicht gefunden.', 404);
         }
-        if (!in_array($request['status'], self::BOOKABLE_REQUEST_STATUSES, true)) {
+        if ($inspection && !in_array($request['status'], ['neu', 'angebot_erstellt'], true)) {
+            throw new HttpException('Eine Besichtigung ist vor Annahme eines Angebots möglich.', 409);
+        }
+        if (!$inspection && !in_array($request['status'], self::BOOKABLE_REQUEST_STATUSES, true)) {
             throw new HttpException('Ein Termin kann erst nach Annahme eines Angebots angefragt werden.', 409);
         }
         self::assertCustomerSlot($start, $end);
 
-        $appointment = (new Appointment())->request($request, (int) $user['id'], $start, $end, $clean['notes']);
+        $appointment = (new Appointment())->request($request, (int) $user['id'], $start, $end, $clean['notes'], $inspection);
         jsonResponse(true, 'Terminwunsch gesendet. Wir bestätigen ihn so schnell wie möglich.', ['appointment' => $appointment], 201);
+    }
+
+    /** Public guest inspection. Creates an appointment only. */
+    public function createGuestInspection(array $params): void
+    {
+        $ip = Request::clientIp();
+        $attempts = new LoginAttempt();
+        $limitKey = '#guest-inspection';
+        $retry = $attempts->lockedForSeconds($limitKey, $ip, 5, 100, 3600);
+        if ($retry > 0) {
+            throw new HttpException('Zu viele Terminanfragen. Bitte versuche es später erneut.', 429, [], ['Retry-After' => (string) $retry]);
+        }
+        $input = Request::json();
+        $v = (new Validator($input))
+            ->string('name', true, 190)
+            ->email('email')
+            ->string('phone', true, 40, 0, '/^\+?[0-9 ()\/-]{5,}$/D', 'Bitte eine gültige Telefonnummer eingeben.')
+            ->string('street', true, 190)
+            ->string('zip', true, 5, 5, '/^\d{5}$/D', 'Bitte eine fünfstellige Postleitzahl eingeben.')
+            ->string('city', true, 100)
+            ->text('notes', false, 1000);
+        $serviceId = $input['service_id'] ?? null;
+        $service = is_int($serviceId) ? (new Service())->findActive($serviceId) : null;
+        if ($service === null || $service['slug'] === 'gartenarbeiten') {
+            $v->addError('service_id', 'Bitte eine verfügbare Leistung auswählen.');
+        }
+        [$start, $end] = self::times($input, $v);
+        $clean = $v->validate();
+        self::assertCustomerSlot($start, $end);
+        $attempts->recordFailure($limitKey, $ip);
+        (new Appointment())->requestGuestInspection($service['name'], $start, $end, $clean);
+        jsonResponse(true, 'Terminwunsch gesendet. Wir melden uns zur Bestätigung.', [], 201);
     }
 
     /** POST /api/appointments/{id}/cancel */

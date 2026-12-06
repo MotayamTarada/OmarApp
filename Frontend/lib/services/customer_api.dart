@@ -1,3 +1,4 @@
+import '../models/project_location.dart';
 import '../core/api/api_client.dart';
 import '../models/appointment.dart';
 import '../models/chat_message.dart';
@@ -36,18 +37,50 @@ class AppointmentsApi {
 
   /// Times are local (Europe/Berlin), sent as "YYYY-MM-DDTHH:MM".
   Future<Appointment> request({
-    required int requestId,
+    int? requestId,
     required DateTime start,
     required DateTime end,
     String? notes,
+    bool inspection = false,
+    ProjectAddress? address,
   }) async {
     final data = await _api.post('/appointments', {
-      'request_id': requestId,
+      if (inspection) 'inspection': true,
+      if (requestId != null) 'request_id': requestId,
+      if (address != null) ...{
+        'street': address.street,
+        'zip': address.zip,
+        'city': address.city,
+      },
       'starts_at': formatLocalDateTime(start),
       'ends_at': formatLocalDateTime(end),
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),
     });
     return Appointment.fromJson(readObject(data, 'appointment'));
+  }
+
+  Future<bool> requestGuestInspection({
+    required int serviceId,
+    required DateTime day,
+    required ProjectAddress address,
+    required String name,
+    required String phone,
+    required String email,
+    required String notes,
+  }) async {
+    final data = await _api.post('/appointments/guest-inspection', {
+      'service_id': serviceId,
+      'starts_at': formatLocalDateTime(DateTime(day.year, day.month, day.day, 8)),
+      'ends_at': formatLocalDateTime(DateTime(day.year, day.month, day.day, 18)),
+      'name': name,
+      'phone': phone,
+      'email': email,
+      'street': address.street,
+      'zip': address.zip,
+      'city': address.city,
+      if (notes.isNotEmpty) 'notes': notes,
+    });
+    return data['preview'] == true;
   }
 
   Future<Appointment> cancel(int id) async =>

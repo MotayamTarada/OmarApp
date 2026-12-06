@@ -102,9 +102,14 @@ GoRouter createRouter(AuthProvider auth, {String initialLocation = '/'}) {
             (state) => _withId(state, (id) => _customer(() => customer.OfferDetailPage(key: ValueKey('offer-$id'), offerId: id))),
           ),
           _route(AppRoutes.appointments, (_) => _customer(() => customer.AppointmentsPage())),
+          _route(AppRoutes.guestInspection, (_) => _customer(() => customer.GuestInspectionPage())),
+          _route(AppRoutes.standaloneInspection, (_) => _customer(() => customer.BookAppointmentPage(inspection: true))),
           _route(
             '${AppRoutes.appointments}/neu',
-            (state) => _withQueryId(state, 'anfrage', (id) => _customer(() => customer.BookAppointmentPage(requestId: id))),
+            (state) => _withQueryId(state, 'anfrage', (id) => _customer(() => customer.BookAppointmentPage(
+                  requestId: id,
+                  inspection: state.uri.queryParameters['besichtigung'] == '1',
+                ))),
           ),
           _route(AppRoutes.messages, (_) => _customer(() => customer.MessagesPage())),
           _route(AppRoutes.invoices, (_) => _customer(() => customer.InvoicesPage())),

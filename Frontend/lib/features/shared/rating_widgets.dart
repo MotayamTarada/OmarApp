@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import '../../core/api/api_exception.dart';
 import '../../core/formatting.dart';
 import '../../core/l10n/l10n.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_context.dart';
 import '../../models/review.dart';
 import '../../services/requests_api.dart';
@@ -26,7 +25,7 @@ class StarRating extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (var s = 1; s <= 5; s++)
-            Icon(s <= rating ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: s <= rating ? BrovialColors.yellow : context.palette.textSubtle),
+            Icon(s <= rating ? Icons.star_rounded : Icons.star_outline_rounded, size: size, color: s <= rating ? context.palette.accent : context.palette.textSubtle),
         ],
       ),
     );
@@ -53,7 +52,7 @@ class StarPicker extends StatelessWidget {
             iconSize: 36,
             onPressed: () => onChanged(s),
             icon: Icon(Icons.star_outline_rounded, color: context.palette.textSubtle),
-            selectedIcon: const Icon(Icons.star_rounded, color: BrovialColors.yellow),
+            selectedIcon: Icon(Icons.star_rounded, color: context.palette.accent),
           ),
       ],
     );

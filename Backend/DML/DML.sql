@@ -47,7 +47,7 @@ INSERT INTO services (id, name, slug, icon, short_description, description, sort
     (12, 'Gebäudereinigung', 'gebaeudereinigung', 'cleaning_services', 'Unterhalts-, Grund-, Bauend- und Fensterreinigung.', 'Professionelle Reinigung für Wohnungen, Büros, Praxen und Treppenhäuser, einmalig oder im festen Intervall.', 120, 1),
     (13, 'Hausmeisterservice', 'hausmeisterservice', 'home_repair_service', 'Kontrollgänge, Kleinreparaturen und Objektbetreuung.', 'Zuverlässige Betreuung Ihrer Immobilie: Kontrollgänge, Kleinreparaturen, Mülltonnen- und Grünflächenservice.', 130, 1),
     (14, 'Winterdienst', 'winterdienst', 'ac_unit', 'Schneeräumung und Streudienst nach Räumpflicht.', 'Wir übernehmen Ihre Räum- und Streupflicht zuverlässig und dokumentiert, auch am frühen Morgen.', 140, 1),
-    (15, 'Gartenarbeiten', 'gartenarbeiten', 'yard', 'Rasen, Hecken, Baumschnitt und Gartenpflege.', 'Regelmäßige Gartenpflege oder einmalige Einsätze, von Rasenmähen und Heckenschnitt bis zur Neuanlage.', 150, 1),
+    (15, 'Gartenarbeiten', 'gartenarbeiten', 'yard', 'Rasen, Hecken, Baumschnitt und Gartenpflege.', 'Regelmäßige Gartenpflege oder einmalige Einsätze, von Rasenmähen und Heckenschnitt bis zur Neuanlage.', 150, 0),
     (16, 'Komplettsanierung', 'komplettsanierung', 'home_work', 'Sanierung aus einer Hand, alle Gewerke koordiniert.', 'Wir koordinieren alle Gewerke Ihrer Sanierung mit einem festen Ansprechpartner, von der Planung bis zur Übergabe.', 160, 1)
 ON DUPLICATE KEY UPDATE id = id;
 
