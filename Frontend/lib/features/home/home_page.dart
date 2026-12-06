@@ -135,7 +135,9 @@ class _Hero extends StatelessWidget {
                 title: german ? 'Besichtigung buchen' : 'Book an inspection',
                 subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
                 icon: Icons.calendar_month_outlined,
-                onTap: () => context.go(AppRoutes.standaloneInspection),
+                onTap: () => context.go(context.read<AuthProvider>().isCustomer
+                    ? AppRoutes.standaloneInspection
+                    : AppRoutes.guestInspection),
               ),
               _HomeAction(
                 key: const ValueKey('hero-our-work'),

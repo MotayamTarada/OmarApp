@@ -341,6 +341,11 @@ class FakeBackend {
       );
     }
 
+    if (method == 'POST' && path == '/appointments/guest-inspection') {
+      appointmentBodies.add(jsonDecode(request.body) as Map<String, dynamic>);
+      return _ok({}, status: 201);
+    }
+
     if (method == 'POST' && path == '/requests/guest') {
       // Request without an account: no token needed.
       final body = jsonDecode(request.body) as Map<String, dynamic>;

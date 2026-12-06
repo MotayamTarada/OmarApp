@@ -6,6 +6,7 @@ import '../../../core/l10n/l10n.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../models/form_answer.dart';
 import '../../../models/question.dart';
+import '../../catalog/widgets/service_grid.dart';
 import 'answer_validation.dart';
 import 'date_field.dart';
 
@@ -50,7 +51,7 @@ class QuestionField extends StatelessWidget {
       children: [
         Text(
           question.isRequired ? '${question.label} *' : question.label,
-          style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          style: text.titleLarge?.copyWith(fontSize: 19, fontWeight: FontWeight.w700),
         ),
         if (question.helpText != null) ...[
           const SizedBox(height: 4),
@@ -59,7 +60,13 @@ class QuestionField extends StatelessWidget {
             style: text.bodySmall?.copyWith(color: context.palette.textMuted),
           ),
         ],
-        const SizedBox(height: 10),
+        if (question.fieldType == FieldType.multiChoice && question.helpText == null) ...[
+          const SizedBox(height: 4),
+          Text(Localizations.localeOf(context).languageCode == 'de'
+              ? 'Mehrfachauswahl möglich' : 'Select all that apply',
+              style: text.bodySmall?.copyWith(color: context.palette.accent)),
+        ],
+        const SizedBox(height: 12),
         _input(context),
         // Inputs with an InputDecoration show the error themselves.
         if (!usesInputDecoration && errorText != null) ...[
@@ -82,37 +89,40 @@ class QuestionField extends StatelessWidget {
 
     switch (question.fieldType) {
       case FieldType.singleChoice:
-        final selected = current is ChoiceAnswer ? current.optionIds : const <int>{};
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final option in question.options)
-              ChoiceChip(
-                label: Text(option.label),
-                selected: selected.contains(option.id),
-                onSelected: (on) => onChanged(on ? ChoiceAnswer({option.id}) : null),
-              ),
-          ],
-        );
-
       case FieldType.multiChoice:
         final selected = current is ChoiceAnswer ? current.optionIds : const <int>{};
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final option in question.options)
-              FilterChip(
-                label: Text(option.label),
-                selected: selected.contains(option.id),
-                onSelected: (on) {
-                  final next = {...selected};
-                  on ? next.add(option.id) : next.remove(option.id);
-                  onChanged(next.isEmpty ? null : ChoiceAnswer(next));
-                },
-              ),
-          ],
+        final multiple = question.fieldType == FieldType.multiChoice;
+        final material = question.category == QuestionCategory.material;
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final stacked = !multiple && !material;
+            final columns = material ? 1 : (multiple
+                ? (constraints.maxWidth >= 540 ? 2 : 1)
+                : (constraints.maxWidth >= 600 ? question.options.length.clamp(1, 4) : 2));
+            return ResponsiveGrid(
+              columns: columns,
+              spacing: 8,
+              children: [
+                for (final option in question.options)
+                  _OptionCard(
+                    label: option.label,
+                    icon: _optionIcon(option.label, material),
+                    stacked: stacked,
+                    multiple: multiple,
+                    selected: selected.contains(option.id),
+                    onTap: () {
+                      final next = multiple ? {...selected} : <int>{};
+                      if (selected.contains(option.id)) {
+                        next.remove(option.id);
+                      } else {
+                        next.add(option.id);
+                      }
+                      onChanged(next.isEmpty ? null : ChoiceAnswer(next));
+                    },
+                  ),
+              ],
+            );
+          },
         );
 
       case FieldType.boolean:
@@ -131,23 +141,12 @@ class QuestionField extends StatelessWidget {
 
       case FieldType.number:
         final unit = question.unit;
-        return ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 280),
-          child: Semantics(
-            label: question.label,
-            child: TextFormField(
-              initialValue: current is NumberAnswer ? current.raw : null,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9.,]'))],
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                hintText: question.placeholder ?? '0',
-                suffixText: unit == null ? null : unitLabel(l10n, unit),
-                errorText: errorText,
-              ),
-              onChanged: (v) => onChanged(v.trim().isEmpty ? null : NumberAnswer(v)),
-            ),
-          ),
+        return _NumberInput(
+          question: question,
+          value: current is NumberAnswer ? current.raw : '',
+          unit: unit == null ? null : unitLabel(l10n, unit),
+          error: errorText,
+          onChanged: (value) => onChanged(value.trim().isEmpty ? null : NumberAnswer(value)),
         );
 
       case FieldType.text:
@@ -185,5 +184,147 @@ class QuestionField extends StatelessWidget {
           ),
         );
     }
+  }
+}
+
+
+IconData _optionIcon(String label, bool material) {
+  final name = label.toLowerCase();
+  if (name.contains('steckdose')) return Icons.electrical_services_outlined;
+  if (name.contains('beleuchtung')) return Icons.lightbulb_outline;
+  if (name.contains('prüfung')) return Icons.fact_check_outlined;
+  if (name.contains('installation')) return Icons.bolt_outlined;
+  if (name.contains('sicherung')) return Icons.inventory_2_outlined;
+  if (name.contains('anlage')) return Icons.settings_outlined;
+  if (name.contains('haus')) return Icons.home_work_outlined;
+  if (name.contains('wohnung')) return Icons.apartment_outlined;
+  if (name.contains('gewerbe')) return Icons.storefront_outlined;
+  if (name.contains('putz')) return Icons.view_in_ar_outlined;
+  if (name.contains('beratung') || name.contains('nicht')) return Icons.help_outline;
+  return material ? Icons.inventory_2_outlined : Icons.build_outlined;
+}
+
+class _OptionCard extends StatelessWidget {
+  const _OptionCard({
+    required this.label, required this.icon, required this.stacked,
+    required this.multiple, required this.selected, required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool stacked;
+  final bool multiple;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final indicator = Icon(
+      multiple
+          ? (selected ? Icons.check_box_outlined : Icons.check_box_outline_blank)
+          : (selected ? Icons.radio_button_checked : Icons.radio_button_off),
+      size: 17,
+      color: p.info,
+    );
+    final symbol = Icon(icon, size: 20, color: p.text);
+    return Semantics(
+      checked: selected,
+      inMutuallyExclusiveGroup: !multiple,
+      child: Material(
+        color: selected ? p.accentSoft : p.surfaceRaised,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: stacked
+                ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    symbol, const SizedBox(height: 6),
+                    Text(label, textAlign: TextAlign.center),
+                    const SizedBox(height: 4), indicator,
+                  ])
+                : Row(children: [
+                    symbol, const SizedBox(width: 10),
+                    Expanded(child: Text(label)),
+                    const SizedBox(width: 6), indicator,
+                  ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NumberInput extends StatefulWidget {
+  const _NumberInput({
+    required this.question, required this.value, required this.unit,
+    required this.error, required this.onChanged,
+  });
+
+  final Question question;
+  final String value;
+  final String? unit;
+  final String? error;
+  final ValueChanged<String> onChanged;
+
+  @override
+  State<_NumberInput> createState() => _NumberInputState();
+}
+
+class _NumberInputState extends State<_NumberInput> {
+  late final _controller = TextEditingController(text: widget.value);
+
+  @override
+  void didUpdateWidget(_NumberInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_controller.text != widget.value) _controller.text = widget.value;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _adjust(int delta) {
+    final current = int.tryParse(_controller.text) ?? 0;
+    final candidate = current + delta;
+    if (candidate < (widget.question.minValue ?? 0) ||
+        candidate > (widget.question.maxValue ?? double.infinity)) return;
+    _controller.text = '$candidate';
+    widget.onChanged(_controller.text);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pieces = widget.question.unit == QuantityUnit.pieces;
+    final german = Localizations.localeOf(context).languageCode == 'de';
+    return Semantics(
+      label: widget.question.label,
+      child: TextFormField(
+        controller: _controller,
+        keyboardType: TextInputType.numberWithOptions(decimal: !pieces),
+        inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[0-9.,]'))],
+        textInputAction: TextInputAction.next,
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: context.palette.surfaceRaised,
+          hintText: widget.question.placeholder ?? '0',
+          suffixText: widget.unit,
+          errorText: widget.error,
+          prefixIcon: pieces ? IconButton(
+            tooltip: german ? 'Menge verringern' : 'Decrease quantity',
+            onPressed: () => _adjust(-1), icon: const Icon(Icons.remove),
+          ) : const Icon(Icons.straighten_outlined, size: 18),
+          suffixIcon: pieces ? IconButton(
+            tooltip: german ? 'Menge erhöhen' : 'Increase quantity',
+            onPressed: () => _adjust(1), icon: const Icon(Icons.add),
+          ) : null,
+        ),
+        onChanged: widget.onChanged,
+      ),
+    );
   }
 }

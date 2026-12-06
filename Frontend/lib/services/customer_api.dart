@@ -59,6 +59,30 @@ class AppointmentsApi {
     return Appointment.fromJson(readObject(data, 'appointment'));
   }
 
+  Future<bool> requestGuestInspection({
+    required int serviceId,
+    required DateTime day,
+    required ProjectAddress address,
+    required String name,
+    required String phone,
+    required String email,
+    required String notes,
+  }) async {
+    final data = await _api.post('/appointments/guest-inspection', {
+      'service_id': serviceId,
+      'starts_at': formatLocalDateTime(DateTime(day.year, day.month, day.day, 8)),
+      'ends_at': formatLocalDateTime(DateTime(day.year, day.month, day.day, 18)),
+      'name': name,
+      'phone': phone,
+      'email': email,
+      'street': address.street,
+      'zip': address.zip,
+      'city': address.city,
+      if (notes.isNotEmpty) 'notes': notes,
+    });
+    return data['preview'] == true;
+  }
+
   Future<Appointment> cancel(int id) async =>
       Appointment.fromJson(readObject(await _api.post('/appointments/$id/cancel', const {}), 'appointment'));
 }

@@ -296,6 +296,7 @@ class _AppointmentEditorState extends State<_AppointmentEditor> {
           const SizedBox(height: 8),
           if (a.customerName != null) Text(a.customerName!, style: text.bodyLarge),
           if (a.customerPhone != null) SelectableText(a.customerPhone!),
+          if (a.customerEmail != null) SelectableText(a.customerEmail!),
           if (a.address != null) ...[
             const SizedBox(height: 8),
             Text(l10n.adminAppointmentAddress, style: text.labelLarge),

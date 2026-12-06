@@ -31,6 +31,7 @@ class AdminAppointment {
     this.customerId,
     this.customerName,
     this.customerPhone,
+    this.customerEmail,
     this.street,
     this.zip,
     this.city,
@@ -53,6 +54,7 @@ class AdminAppointment {
         customerId: json['customer_id'] == null ? null : readInt(json, 'customer_id'),
         customerName: readStringOrNull(json, 'customer_name'),
         customerPhone: readStringOrNull(json, 'customer_phone'),
+        customerEmail: readStringOrNull(json, 'customer_email'),
         street: readStringOrNull(json, 'street'),
         zip: readStringOrNull(json, 'zip'),
         city: readStringOrNull(json, 'city'),
@@ -74,6 +76,7 @@ class AdminAppointment {
   final int? customerId;
   final String? customerName;
   final String? customerPhone;
+  final String? customerEmail;
   final String? street;
   final String? zip;
   final String? city;

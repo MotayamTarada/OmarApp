@@ -11,6 +11,8 @@ use Brovial\Helpers\Request;
 use Brovial\Helpers\Validator;
 use Brovial\Middleware\Auth;
 use Brovial\Models\Appointment;
+use Brovial\Models\LoginAttempt;
+use Brovial\Models\Service;
 use Brovial\Models\ServiceRequest;
 
 /**
@@ -74,6 +76,38 @@ final class AppointmentController
 
         $appointment = (new Appointment())->request($request, (int) $user['id'], $start, $end, $clean['notes'], $inspection);
         jsonResponse(true, 'Terminwunsch gesendet. Wir bestätigen ihn so schnell wie möglich.', ['appointment' => $appointment], 201);
+    }
+
+    /** Public guest inspection. Creates an appointment only. */
+    public function createGuestInspection(array $params): void
+    {
+        $ip = Request::clientIp();
+        $attempts = new LoginAttempt();
+        $limitKey = '#guest-inspection';
+        $retry = $attempts->lockedForSeconds($limitKey, $ip, 5, 100, 3600);
+        if ($retry > 0) {
+            throw new HttpException('Zu viele Terminanfragen. Bitte versuche es später erneut.', 429, [], ['Retry-After' => (string) $retry]);
+        }
+        $input = Request::json();
+        $v = (new Validator($input))
+            ->string('name', true, 190)
+            ->email('email')
+            ->string('phone', true, 40, 0, '/^\+?[0-9 ()\/-]{5,}$/D', 'Bitte eine gültige Telefonnummer eingeben.')
+            ->string('street', true, 190)
+            ->string('zip', true, 5, 5, '/^\d{5}$/D', 'Bitte eine fünfstellige Postleitzahl eingeben.')
+            ->string('city', true, 100)
+            ->text('notes', false, 1000);
+        $serviceId = $input['service_id'] ?? null;
+        $service = is_int($serviceId) ? (new Service())->findActive($serviceId) : null;
+        if ($service === null || $service['slug'] === 'gartenarbeiten') {
+            $v->addError('service_id', 'Bitte eine verfügbare Leistung auswählen.');
+        }
+        [$start, $end] = self::times($input, $v);
+        $clean = $v->validate();
+        self::assertCustomerSlot($start, $end);
+        $attempts->recordFailure($limitKey, $ip);
+        (new Appointment())->requestGuestInspection($service['name'], $start, $end, $clean);
+        jsonResponse(true, 'Terminwunsch gesendet. Wir melden uns zur Bestätigung.', [], 201);
     }
 
     /** POST /api/appointments/{id}/cancel */

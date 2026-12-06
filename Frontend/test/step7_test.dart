@@ -240,6 +240,32 @@ void main() {
       expect(find.text('Kostenlose Besichtigung vor Ort'), findsOneWidget);
     });
 
+    testWidgets('guest requests an inspection without an account or service request', (tester) async {
+      final backend = FakeBackend();
+      await pumpBrovialApp(tester, backend: backend);
+      await tapVisible(tester, find.text('Besichtigung buchen'));
+      await tapVisible(tester, find.byKey(const ValueKey('guest-inspection-service')));
+      await tapVisible(tester, find.text('Elektroinstallation').last);
+      for (final (id, value) in [
+        ('name', 'Max Muster'), ('phone', '0531 123456'), ('email', 'max@example.com'),
+        ('street', 'Musterweg 10'), ('zip', '38118'), ('city', 'Braunschweig'),
+      ]) {
+        final field = find.byKey(ValueKey('guest-inspection-$id'));
+        await tester.ensureVisible(field);
+        await tester.enterText(field, value);
+      }
+      await tapVisible(tester, find.byKey(const ValueKey('book-day')));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const ValueKey('guest-inspection-submit')));
+
+      expect(backend.appointmentBodies.single['service_id'], 1);
+      expect(backend.appointmentBodies.single['email'], 'max@example.com');
+      expect(backend.appointmentBodies.single.containsKey('request_id'), isFalse);
+      expect(backend.submittedRequests, isEmpty);
+      expect(find.text('Terminwunsch gesendet. Wir bestätigen ihn so schnell wie möglich.'), findsOneWidget);
+    });
+
     test('local times are sent without time zone', () {
       expect(formatLocalDateTime(DateTime(2026, 12, 3, 8, 5)), '2026-12-03T08:05');
     });

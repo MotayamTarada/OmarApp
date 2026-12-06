@@ -15,6 +15,7 @@ abstract final class AppRoutes {
   static const String requests = '/anfragen';
   static const String offers = '/angebote';
   static const String appointments = '/termine';
+  static const String guestInspection = '/besichtigung';
   static const String standaloneInspection = '$appointments/besichtigung';
   static const String messages = '/nachrichten';
   static const String invoices = '/rechnungen';

@@ -42,7 +42,8 @@ final class Appointment
     /** Admin view: adds employee colour, customer contact and the job address. */
     private const ADMIN_SELECT = "SELECT a.id, a.request_id, r.request_number, r.title AS request_title, r.status AS request_status,
             COALESCE(a.inspection_street, r.street) AS street, COALESCE(a.inspection_zip, r.zip) AS zip,
-            COALESCE(a.inspection_city, r.city) AS city, a.customer_id, CONCAT(c.first_name, ' ', c.last_name) AS customer_name, c.phone AS customer_phone,
+            COALESCE(a.inspection_city, r.city) AS city, a.customer_id, COALESCE(a.inspection_name, CONCAT(c.first_name, ' ', c.last_name)) AS customer_name,
+            COALESCE(a.inspection_phone, c.phone) AS customer_phone, a.inspection_email AS customer_email,
             a.employee_id, CASE WHEN e.id IS NULL THEN NULL ELSE CONCAT(e.first_name, ' ', LEFT(e.last_name, 1), '.') END AS employee_name,
             e.calendar_color AS employee_color, a.title, a.starts_at, a.ends_at, a.status, a.notes, a.created_at, a.updated_at
         FROM appointments a
@@ -203,6 +204,31 @@ final class Appointment
             throw $e;
         }
         return self::toCustomer($this->find($id));
+    }
+
+    /** Store guest contact details on the appointment without creating an account. */
+    public function requestGuestInspection(string $service, string $start, string $end, array $data): void
+    {
+        $title = mb_substr("Kostenlose Besichtigung vor Ort · {$service}", 0, 200);
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare(
+                "INSERT INTO appointments (title, starts_at, ends_at, status, notes,
+                    inspection_street, inspection_zip, inspection_city, inspection_name, inspection_phone, inspection_email)
+                 VALUES (?, ?, ?, 'angefragt', ?, ?, ?, ?, ?, ?, ?)"
+            )->execute([
+                $title, $start, $end, $data['notes'], $data['street'], $data['zip'], $data['city'],
+                $data['name'], $data['phone'], $data['email'],
+            ]);
+            $id = (int) $this->db->lastInsertId();
+            (new Notification($this->db))->notifyAdmins(
+                'appointment_requested', $title, self::formatRange($start, $end), "/admin/termine/{$id}"
+            );
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
     /** Customer cancels their own appointment, at least 24 h ahead. */

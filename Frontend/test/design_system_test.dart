@@ -71,7 +71,7 @@ void main() {
       await tester.ensureVisible(inspection);
       await tester.tap(inspection);
       await tester.pumpAndSettle();
-      expect(find.text('Willkommen zurück bei BROVIAL.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('guest-inspection-submit')), findsOneWidget);
     });
 
     testWidgets('text scaled to 200 % still fits on a phone', (tester) async {

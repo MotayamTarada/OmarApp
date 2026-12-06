@@ -1,5 +1,3 @@
-import '../../models/project_location.dart';
-import '../../providers/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -11,11 +9,15 @@ import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/theme_context.dart';
+import '../../core/widgets/app_footer.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../core/widgets/page_header.dart';
 import '../../core/widgets/status_views.dart';
 import '../../models/appointment.dart';
 import '../../models/service_request.dart';
+import '../../models/project_location.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/catalog_provider.dart';
 import '../../services/customer_api.dart';
 import '../../services/requests_api.dart';
 import '../request_form/engine/date_field.dart';
@@ -176,6 +178,203 @@ enum BookingWindow {
 }
 
 /// "Termin anfragen" for one request (`/termine/neu?anfrage=ID`).
+class GuestInspectionPage extends StatefulWidget {
+  const GuestInspectionPage({super.key});
+
+  @override
+  State<GuestInspectionPage> createState() => _GuestInspectionPageState();
+}
+
+class _GuestInspectionPageState extends State<GuestInspectionPage> {
+  late final Map<String, TextEditingController> _fields;
+  int? _serviceId;
+  DateTime? _day;
+  Map<String, String> _errors = {};
+  String? _error;
+  bool _sending = false;
+  bool _sent = false;
+  bool _preview = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final selected = context.read<ProjectLocation>().value;
+    _fields = {
+      'name': TextEditingController(),
+      'phone': TextEditingController(),
+      'email': TextEditingController(),
+      'street': TextEditingController(text: selected?.street),
+      'zip': TextEditingController(text: selected?.zip),
+      'city': TextEditingController(text: selected?.city),
+      'notes': TextEditingController(),
+    };
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _fields.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  String _value(String key) => _fields[key]!.text.trim();
+
+  Future<void> _submit() async {
+    final t = context.l10n;
+    setState(() {
+      _error = null;
+      _errors = {
+        if (_serviceId == null) 'service_id': t.validationRequired,
+        if (_day == null) 'starts_at': t.validationRequired,
+        for (final id in ['name', 'phone', 'email', 'street', 'city'])
+          if (_value(id).isEmpty) id: t.validationRequired,
+        if (!RegExp(r'^\d{5}$').hasMatch(_value('zip'))) 'zip': t.validationZip,
+      };
+    });
+    if (_errors.isNotEmpty || _sending) return;
+    setState(() => _sending = true);
+    try {
+      final preview = await context.read<AppointmentsApi>().requestGuestInspection(
+        serviceId: _serviceId!,
+        day: _day!,
+        address: (street: _value('street'), zip: _value('zip'), city: _value('city')),
+        name: _value('name'),
+        phone: _value('phone'),
+        email: _value('email'),
+        notes: _value('notes'),
+      );
+      if (mounted) setState(() {
+        _sent = true;
+        _preview = preview;
+      });
+    } on ApiException catch (error) {
+      if (mounted) {
+        setState(() {
+          _errors = error.fieldErrors;
+          _error = describeError(t, error);
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.l10n;
+    final p = context.palette;
+    final german = Localizations.localeOf(context).languageCode == 'de';
+    final catalog = context.watch<CatalogProvider>();
+    final text = Theme.of(context).textTheme;
+    final labels = [
+      ('name', german ? 'Vor- und Nachname' : 'Full name', TextInputType.name, 190),
+      ('phone', german ? 'Telefonnummer' : 'Phone number', TextInputType.phone, 40),
+      ('email', german ? 'E-Mail-Adresse' : 'Email address', TextInputType.emailAddress, 190),
+      ('street', t.formFieldStreet, TextInputType.streetAddress, 190),
+      ('zip', t.formFieldZip, TextInputType.number, 5),
+      ('city', t.formFieldCity, TextInputType.text, 100),
+      ('notes', german ? 'Kurze Projektbeschreibung' : 'Short project description', TextInputType.multiline, 1000),
+    ];
+
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PageHeader(
+            title: german ? 'Besichtigung buchen' : 'Book an inspection',
+            subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
+            leading: CircleAvatar(
+              backgroundColor: p.accentSoft, foregroundColor: p.onAccentSoft,
+              child: const Icon(Icons.calendar_month_outlined),
+            ),
+          ),
+          ContentWidth(
+            maxWidth: 768,
+            verticalPadding: 12,
+            child: _sent
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      InfoBanner(
+                        message: _preview
+                            ? (german ? 'Vorschau abgeschlossen. Es wurde kein Termin versendet.'
+                                : 'Preview complete. No appointment was sent.')
+                            : t.bookSent,
+                        icon: Icons.check_circle_outline,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(onPressed: () => context.go(AppRoutes.home), child: Text(t.backToHome)),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (_error != null) InfoBanner(message: _error!, isError: true),
+                      Text(german ? 'Dein Gewerk' : 'Your trade', style: text.titleSmall),
+                      const SizedBox(height: 8),
+                      DropdownButtonFormField<int>(
+                        key: const ValueKey('guest-inspection-service'),
+                        isExpanded: true,
+                        initialValue: _serviceId,
+                        decoration: InputDecoration(
+                          labelText: german ? 'Leistung auswählen' : 'Choose a service',
+                          errorText: _errors['service_id'],
+                        ),
+                        items: [
+                          for (final service in catalog.services)
+                            DropdownMenuItem(value: service.id, child: Text(service.name)),
+                        ],
+                        onChanged: _sending ? null : (id) => setState(() => _serviceId = id),
+                      ),
+                      if (catalog.error != null)
+                        TextButton(onPressed: () => catalog.load(force: true), child: Text(t.retry)),
+                      const SizedBox(height: 12),
+                      Text(german ? 'Wunschtermin' : 'Preferred date', style: text.titleSmall),
+                      const SizedBox(height: 8),
+                      _SelectableDay(
+                        label: german ? 'Datum auswählen' : 'Choose a date',
+                        value: _day,
+                        first: today().add(const Duration(days: 1)),
+                        errorText: _errors['starts_at'],
+                        onChanged: (day) => setState(() => _day = day),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(german ? 'Kontaktdaten' : 'Contact details', style: text.titleSmall),
+                      const SizedBox(height: 8),
+                      for (final (id, label, input, length) in labels) ...[
+                        TextField(
+                          key: ValueKey('guest-inspection-$id'),
+                          controller: _fields[id],
+                          keyboardType: input,
+                          maxLength: length,
+                          minLines: id == 'notes' ? 3 : 1,
+                          maxLines: id == 'notes' ? 5 : 1,
+                          decoration: InputDecoration(labelText: label, errorText: _errors[id], counterText: ''),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                      const SizedBox(height: 8),
+                      InfoBanner(
+                        message: german ? 'Kostenlos & unverbindlich' : 'Free & no obligation',
+                        icon: Icons.verified_user_outlined,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        key: const ValueKey('guest-inspection-submit'),
+                        onPressed: _sending ? null : _submit,
+                        child: Text(german ? 'Besichtigung anfragen' : 'Request inspection'),
+                      ),
+                    ],
+                  ),
+          ),
+          const AppFooter(),
+        ],
+      ),
+    );
+  }
+}
+
 class BookAppointmentPage extends StatelessWidget {
   const BookAppointmentPage({super.key, this.requestId, this.inspection = false});
 

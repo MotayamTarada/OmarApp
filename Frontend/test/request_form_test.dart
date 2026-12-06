@@ -137,8 +137,8 @@ void main() {
           final title = q.isRequired ? '${q.label} *' : q.label;
           expect(find.text(title), findsOneWidget, reason: q.label);
         }
-        expect(inQuestion('q161', find.byType(ChoiceChip)), findsNWidgets(3));
-        expect(inQuestion('q164', find.byType(FilterChip)), findsNWidgets(3));
+        expect(inQuestion('q161', find.byIcon(Icons.radio_button_off)), findsNWidgets(3));
+        expect(inQuestion('q164', find.byIcon(Icons.check_box_outline_blank)), findsNWidgets(3));
         expect(inQuestion('q162', find.text('m²')), findsOneWidget);
         expect(inQuestion('q163', find.text('Stück')), findsOneWidget);
         expect(inQuestion('q166', find.text('Ja')), findsOneWidget);
@@ -158,7 +158,7 @@ void main() {
       await tester.tap(find.text('Gewerbe'));
       await tester.pumpAndSettle();
       expect((answers[161]! as ChoiceAnswer).optionIds, {1612});
-      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Wohnung')).selected, isFalse);
+      expect(find.byIcon(Icons.radio_button_checked), findsOneWidget);
 
       await tester.tap(find.text('Gewerbe'));
       await tester.pumpAndSettle();
@@ -403,7 +403,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(backend.submittedRequests, hasLength(1));
-      expect(find.text('Angaben zu Ihren Leistungen'), findsOneWidget);
+      expect(find.text('Spachtelarbeiten Q1–Q4'), findsOneWidget);
       expect(find.text('Diese Fläche ist unplausibel.'), findsOneWidget);
       expect(find.text('Bitte prüfen Sie die markierten Angaben.'), findsOneWidget);
     });
