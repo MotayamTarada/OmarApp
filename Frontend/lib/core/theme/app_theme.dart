@@ -6,10 +6,10 @@ import 'app_spacing.dart';
 import 'app_typography.dart';
 import 'page_transitions.dart';
 
-/// Material 3 themes in BROVIAL black / yellow / white, light and dark.
+/// Material 3 themes for the Ocean Blue light palette and BROVIAL dark palette.
 ///
 /// Both are built from one [BrovialPalette], so every component follows the
-/// same rules: yellow fills with black content, page text from the palette,
+/// same rules: contrast-aware fills, page text from the palette,
 /// visible focus rings for keyboard users, 48 px+ touch targets.
 abstract final class AppTheme {
   static const double radius = AppRadius.lg;
@@ -25,7 +25,7 @@ abstract final class AppTheme {
     final dark = brightness == Brightness.dark;
     return ColorScheme(
       brightness: brightness,
-      primary: p.accent,
+      primary: dark ? p.accent : p.ink,
       onPrimary: p.onAccent,
       primaryContainer: p.tone(StatusTone.accent).background,
       onPrimaryContainer: p.tone(StatusTone.accent).foreground,
@@ -135,17 +135,17 @@ abstract final class AppTheme {
           backgroundColor: WidgetStateProperty.resolveWith((s) {
             if (s.contains(WidgetState.disabled)) return p.surfaceMuted;
             if (s.contains(WidgetState.pressed)) {
-              return BrovialColors.yellowPressed;
+              return dark ? BrovialColors.yellowPressed : p.ink;
             }
             if (s.contains(WidgetState.hovered)) {
-              return BrovialColors.yellowHover;
+              return dark ? BrovialColors.yellowHover : p.inkRaised;
             }
-            return BrovialColors.yellow;
+            return p.accent;
           }),
           foregroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.disabled)
                 ? p.textSubtle
-                : BrovialColors.black,
+                : p.onAccent,
           ),
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           side: WidgetStateProperty.resolveWith((s) => focusSide(s)),
@@ -242,16 +242,15 @@ abstract final class AppTheme {
       ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: p.text,
-        selectionColor: BrovialColors.yellow.withValues(
+        selectionColor: p.accent.withValues(
           alpha: dark ? 0.35 : 0.45,
         ),
-        selectionHandleColor: BrovialColors.yellow,
+        selectionHandleColor: p.accent,
       ),
       chipTheme: ChipThemeData(
         backgroundColor: p.surfaceMuted,
-        // Selected choice/filter chips: yellow fill, black label and check.
-        selectedColor: BrovialColors.yellow,
-        checkmarkColor: BrovialColors.black,
+        selectedColor: p.accentSoft,
+        checkmarkColor: p.onAccentSoft,
         disabledColor: p.surfaceSubtle,
         side: BorderSide.none,
         shape: RoundedRectangleBorder(
@@ -260,7 +259,7 @@ abstract final class AppTheme {
         labelStyle: WidgetStateTextStyle.resolveWith(
           (s) => (text.labelLarge ?? const TextStyle()).copyWith(
             color: s.contains(WidgetState.selected)
-                ? BrovialColors.black
+                ? p.onAccentSoft
                 : p.text,
           ),
         ),
@@ -392,8 +391,8 @@ abstract final class AppTheme {
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: p.surfaceSubtle,
-        indicatorColor: BrovialColors.yellow,
-        selectedIconTheme: const IconThemeData(color: BrovialColors.black),
+        indicatorColor: p.accentSoft,
+        selectedIconTheme: IconThemeData(color: p.onAccentSoft),
         unselectedIconTheme: IconThemeData(color: p.textMuted),
         selectedLabelTextStyle: text.labelLarge?.copyWith(
           color: p.text,
@@ -404,11 +403,11 @@ abstract final class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: p.surfaceRaised,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: BrovialColors.yellow,
+        indicatorColor: p.accentSoft,
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(
             color: s.contains(WidgetState.selected)
-                ? BrovialColors.black
+                ? p.onAccentSoft
                 : p.textMuted,
           ),
         ),

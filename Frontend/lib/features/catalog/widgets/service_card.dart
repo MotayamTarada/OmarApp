@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/brovial_card.dart';
@@ -28,9 +27,13 @@ class ServiceCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ServiceIconTile(icon: service.icon),
-            Gap.h16,
-            Text(service.name, style: text.titleMedium),
+            Row(
+              children: [
+                ServiceIconTile(icon: service.icon, size: 36),
+                Gap.w12,
+                Expanded(child: Text(service.name, style: text.titleLarge?.copyWith(fontSize: 20))),
+              ],
+            ),
             if (service.shortDescription != null) ...[
               Gap.h8,
               Text(service.shortDescription!, style: text.bodyMedium?.copyWith(color: p.textMuted, height: 1.5)),
@@ -53,7 +56,7 @@ class ServiceCard extends StatelessWidget {
   }
 }
 
-/// Yellow rounded square with the service icon in black (same in both modes).
+/// Rounded tile for a trade icon.
 class ServiceIconTile extends StatelessWidget {
   const ServiceIconTile({super.key, required this.icon, this.size = 48});
 
@@ -66,10 +69,10 @@ class ServiceIconTile extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: BrovialColors.yellow,
+        color: context.palette.accentSoft,
         borderRadius: BorderRadius.circular(size * 0.25),
       ),
-      child: Icon(serviceIcon(icon), color: BrovialColors.black, size: size * 0.55),
+      child: Icon(serviceIcon(icon), color: context.palette.onAccentSoft, size: size * 0.55),
     );
   }
 }

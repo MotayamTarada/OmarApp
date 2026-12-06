@@ -79,6 +79,9 @@ GoRouter createRouter(AuthProvider auth, {String initialLocation = '/'}) {
             (state) => _requestForm(() => request_form.RequestFormPage(
                   preselectedServiceId: int.tryParse(state.uri.queryParameters['leistung'] ?? ''),
                   sendPending: state.uri.queryParameters['senden'] == '1',
+                  location: state.extra is ({String zip, String city})
+                      ? state.extra as ({String zip, String city})
+                      : null,
                 )),
           ),
           _route(AppRoutes.login, (state) => LoginPage(from: state.uri.queryParameters['from'])),
@@ -104,7 +107,10 @@ GoRouter createRouter(AuthProvider auth, {String initialLocation = '/'}) {
           _route(AppRoutes.appointments, (_) => _customer(() => customer.AppointmentsPage())),
           _route(
             '${AppRoutes.appointments}/neu',
-            (state) => _withQueryId(state, 'anfrage', (id) => _customer(() => customer.BookAppointmentPage(requestId: id))),
+            (state) => _withQueryId(state, 'anfrage', (id) => _customer(() => customer.BookAppointmentPage(
+                  requestId: id,
+                  inspection: state.uri.queryParameters['besichtigung'] == '1',
+                ))),
           ),
           _route(AppRoutes.messages, (_) => _customer(() => customer.MessagesPage())),
           _route(AppRoutes.invoices, (_) => _customer(() => customer.InvoicesPage())),

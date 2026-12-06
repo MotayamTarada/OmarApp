@@ -27,8 +27,8 @@ abstract final class AppRoutes {
   static String offer(int id) => '$offers/$id';
   static String invoice(int id) => '$invoices/$id';
   static String chat(int requestId) => '$requests/$requestId/chat';
-  static String bookAppointment(int requestId) =>
-      Uri(path: '$appointments/neu', queryParameters: {'anfrage': '$requestId'}).toString();
+  static String bookAppointment(int requestId, {bool inspection = false}) =>
+      Uri(path: '$appointments/neu', queryParameters: {'anfrage': '$requestId', if (inspection) 'besichtigung': '1'}).toString();
 
   /// Paths that need a login (the path itself and everything below it).
   /// The request form is open to guests: they can send without an account.

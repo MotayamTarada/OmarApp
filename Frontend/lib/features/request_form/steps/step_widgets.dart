@@ -70,7 +70,7 @@ class FormSection extends StatelessWidget {
                 children: [
                   if (leading != null) ...[leading!, const SizedBox(width: 12)],
                   Expanded(
-                    child: Text(title!, style: Theme.of(context).textTheme.titleLarge),
+                    child: Text(title!, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20)),
                   ),
                   ?trailing,
                 ],

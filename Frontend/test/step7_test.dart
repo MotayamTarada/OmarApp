@@ -166,6 +166,7 @@ void main() {
       final start = DateTime.parse(body['starts_at'] as String);
       final tomorrow = DateTime.now().add(const Duration(days: 1));
       expect(body['request_id'], 1);
+      expect(body.containsKey('inspection'), isFalse);
       expect(body['starts_at'], endsWith('T08:00'));
       expect(body['ends_at'], endsWith('T12:00'));
       expect(start.isBefore(DateTime(tomorrow.year, tomorrow.month, tomorrow.day)), isFalse, reason: 'from tomorrow on');
@@ -195,6 +196,23 @@ void main() {
       expect(find.byKey(const ValueKey('request-book')), findsNothing);
       await openAs(tester, '/termine/neu?anfrage=1', backend);
       expect(find.text('Ein Termin kann erst nach Annahme eines Angebots angefragt werden.'), findsOneWidget);
+    });
+
+    testWidgets('requests a free inspection before accepting an offer', (tester) async {
+      final backend = FakeBackend()..seedRequest(status: 'neu');
+      await openAs(tester, '/anfragen/1', backend);
+      await tapVisible(tester, find.byKey(const ValueKey('request-inspection')));
+      expect(find.text('Kostenlose Besichtigung vor Ort'), findsOneWidget);
+
+      await tapVisible(tester, find.byKey(const ValueKey('book-day')));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Vormittag (08–12 Uhr)'));
+      await tapVisible(tester, find.byKey(const ValueKey('book-submit')));
+
+      expect(backend.appointmentBodies.single['inspection'], isTrue);
+      expect(backend.appointmentBodies.single['request_id'], 1);
+      expect(find.text('Angefragt'), findsOneWidget);
     });
 
     test('local times are sent without time zone', () {

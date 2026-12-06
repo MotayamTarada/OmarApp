@@ -30,6 +30,25 @@ void main() {
       });
     }
 
+    testWidgets('a project location opens the existing request flow', (tester) async {
+      await pumpBrovialApp(tester, size: phoneSize);
+
+      final action = find.text('Standort auswählen');
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+      final dialog = find.byType(AlertDialog);
+      final fields = find.descendant(of: dialog, matching: find.byType(TextFormField));
+      await tester.enterText(fields.at(0), '10115');
+      await tester.enterText(fields.at(1), 'Berlin');
+      await tester.tap(find.descendant(of: dialog, matching: find.byType(FilledButton)));
+      await tester.pumpAndSettle();
+
+      expect(dialog, findsNothing);
+      expect(find.text('Welche Leistungen benötigen Sie?'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('never offers Malerarbeiten or Streichen', (tester) async {
       await pumpBrovialApp(tester);
       expect(find.textContaining(RegExp('maler|streich', caseSensitive: false)), findsNothing);

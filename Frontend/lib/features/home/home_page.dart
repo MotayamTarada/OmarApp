@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -59,7 +58,6 @@ class _Hero extends StatelessWidget {
     final wide = width >= Breakpoints.expanded;
     final compact = width < Breakpoints.medium;
 
-    // "Alle Gewerke.\nEine App.": the last line in yellow (on black: 11:1).
     final titleLines = l10n.homeHeroTitle.split('\n');
     final titleStyle = (compact ? text.displaySmall : text.displayMedium)?.copyWith(color: p.onInk);
 
@@ -68,7 +66,7 @@ class _Hero extends StatelessWidget {
       children: [
         Text(
           l10n.homeHeroEyebrow.toUpperCase(),
-          style: text.labelLarge?.copyWith(color: BrovialColors.yellow, letterSpacing: 1.6, fontWeight: FontWeight.w700),
+          style: text.labelLarge?.copyWith(color: p.onInkMuted, letterSpacing: 1.6, fontWeight: FontWeight.w700),
         ),
         Gap.h16,
         Semantics(
@@ -79,7 +77,7 @@ class _Hero extends StatelessWidget {
                 for (var i = 0; i < titleLines.length; i++)
                   TextSpan(
                     text: i < titleLines.length - 1 ? '${titleLines[i]}\n' : titleLines[i],
-                    style: i == titleLines.length - 1 && titleLines.length > 1 ? const TextStyle(color: BrovialColors.yellow) : null,
+                    style: i == titleLines.length - 1 && titleLines.length > 1 ? TextStyle(color: p.onInkMuted) : null,
                   ),
               ],
             ),
@@ -103,6 +101,22 @@ class _Hero extends StatelessWidget {
               onPressed: () => context.go(AppRoutes.newRequest),
             ),
             TextButton.icon(
+              onPressed: () async {
+                final location = await showDialog<({String zip, String city})>(
+                  context: context,
+                  builder: (_) => const _ProjectLocationDialog(),
+                );
+                if (context.mounted && location != null) {
+                  context.go(AppRoutes.newRequest, extra: location);
+                }
+              },
+              style: TextButton.styleFrom(foregroundColor: p.onInk),
+              icon: const Icon(Icons.location_on_outlined),
+              label: Text(Localizations.localeOf(context).languageCode == 'de'
+                  ? 'Standort auswählen'
+                  : 'Choose location'),
+            ),
+            TextButton.icon(
               key: const ValueKey('hero-our-work'),
               onPressed: () => context.go(AppRoutes.references),
               style: TextButton.styleFrom(foregroundColor: p.onInk),
@@ -120,7 +134,7 @@ class _Hero extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.check_circle_rounded, color: BrovialColors.yellow, size: 20),
+                  Icon(Icons.check_circle_rounded, color: p.onInkMuted, size: 20),
                   Gap.w8,
                   // Flexible: long bullets wrap on narrow phones instead of overflowing.
                   Flexible(child: Text(bullet, style: text.bodyMedium?.copyWith(color: p.onInk))),
@@ -145,6 +159,80 @@ class _Hero extends StatelessWidget {
               )
             : copy,
       ),
+    );
+  }
+}
+
+class _ProjectLocationDialog extends StatefulWidget {
+  const _ProjectLocationDialog();
+
+  @override
+  State<_ProjectLocationDialog> createState() => _ProjectLocationDialogState();
+}
+
+class _ProjectLocationDialogState extends State<_ProjectLocationDialog> {
+  final _form = GlobalKey<FormState>();
+  final _zip = TextEditingController();
+  final _city = TextEditingController();
+
+  @override
+  void dispose() {
+    _zip.dispose();
+    _city.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final material = MaterialLocalizations.of(context);
+    final l10n = context.l10n;
+    final german = Localizations.localeOf(context).languageCode == 'de';
+    return AlertDialog(
+      scrollable: true,
+      title: Text(german ? 'Standort auswählen' : 'Choose location'),
+      content: Form(
+        key: _form,
+        child: AutofillGroup(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _zip,
+                decoration: InputDecoration(labelText: l10n.formFieldZip),
+                keyboardType: TextInputType.number,
+                autofillHints: const [AutofillHints.postalCode],
+                maxLength: 5,
+                validator: (value) => RegExp(r'^\d{5}$').hasMatch(value ?? '')
+                    ? null
+                    : (german ? 'Bitte fünf Ziffern eingeben.' : 'Enter five digits.'),
+              ),
+              TextFormField(
+                controller: _city,
+                decoration: InputDecoration(labelText: l10n.formFieldCity),
+                autofillHints: const [AutofillHints.addressCity],
+                maxLength: 100,
+                validator: (value) => (value ?? '').trim().isEmpty
+                    ? (german ? 'Bitte einen Ort eingeben.' : 'Enter a city.')
+                    : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(material.cancelButtonLabel),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (_form.currentState!.validate()) {
+              Navigator.pop(context, (zip: _zip.text, city: _city.text.trim()));
+            }
+          },
+          child: Text(l10n.homeCtaStartRequest),
+        ),
+      ],
     );
   }
 }
@@ -235,7 +323,7 @@ class _MosaicTileState extends State<_MosaicTile> {
       decoration: BoxDecoration(
         color: p.inkRaised,
         borderRadius: AppRadius.lgAll,
-        border: Border.all(color: _active ? BrovialColors.yellow : Colors.transparent, width: 2),
+        border: Border.all(color: _active ? p.onInkMuted : Colors.transparent, width: 2),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -255,8 +343,8 @@ class _MosaicTileState extends State<_MosaicTile> {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: const BoxDecoration(color: BrovialColors.yellow, borderRadius: AppRadius.mdAll),
-                  child: Icon(widget.icon, size: 28, color: BrovialColors.black),
+                  decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
+                  child: Icon(widget.icon, size: 28, color: p.onAccentSoft),
                 ),
                 if (widget.label != null) ...[
                   Gap.h12,
@@ -344,8 +432,8 @@ class _StepCard extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(color: BrovialColors.yellow, borderRadius: AppRadius.mdAll),
-                child: Icon(icon, color: BrovialColors.black, size: 26),
+                decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
+                child: Icon(icon, color: p.onAccentSoft, size: 26),
               ),
               const Spacer(),
               // Big step number as a quiet watermark; the title carries the meaning.
@@ -465,14 +553,14 @@ class _CtaBanner extends StatelessWidget {
     final text = context.textStyles;
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= Breakpoints.expanded;
-    const ink = BrovialColors.black;
+    final p = context.palette;
 
     final copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text(l10n.homeBannerTitle, style: text.headlineMedium?.copyWith(color: ink))),
+        Semantics(header: true, child: Text(l10n.homeBannerTitle, style: text.headlineMedium?.copyWith(color: p.onAccent))),
         Gap.h8,
-        Text(l10n.homeBannerText, style: text.bodyLarge?.copyWith(color: ink, height: 1.5)),
+        Text(l10n.homeBannerText, style: text.bodyLarge?.copyWith(color: p.onAccent, height: 1.5)),
       ],
     );
     final button = BrovialButton(
@@ -483,7 +571,7 @@ class _CtaBanner extends StatelessWidget {
     );
 
     return ColoredBox(
-      color: BrovialColors.yellow,
+      color: p.accent,
       child: ContentWidth(
         verticalPadding: width < Breakpoints.medium ? AppSpacing.s48 : AppSpacing.s64,
         child: wide

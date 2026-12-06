@@ -14,6 +14,11 @@ import 'package:flutter/material.dart';
 /// Contrast rule: yellow is a fill or an accent on dark. Never yellow text or
 /// thin yellow lines on white (1.6:1).
 abstract final class BrovialColors {
+  static const Color oceanPrimary = Color(0xFF153C65);
+  static const Color oceanAccent = Color(0xFF2465A4);
+  static const Color oceanBackground = Color(0xFFEDF4FC);
+  static const Color oceanSelected = Color(0xFFDCE9F8);
+
   static const Color black = Color(0xFF111111);
   static const Color yellow = Color(0xFFFFC400);
   static const Color white = Color(0xFFFFFFFF);
@@ -150,31 +155,31 @@ class BrovialPalette extends ThemeExtension<BrovialPalette> {
   Color get onErrorSoft => tone(StatusTone.danger).foreground;
 
   static const BrovialPalette light = BrovialPalette(
-    text: Color(0xFF111111),
+    text: BrovialColors.oceanPrimary,
     textMuted: Color(0xFF5C5C56),
     textSubtle: Color(0xFF6B6B65),
     border: Color(0xFFE3E3DF),
     borderStrong: Color(0xFF8A8A84),
-    surface: Color(0xFFFFFFFF),
-    surfaceSubtle: Color(0xFFF7F7F4),
-    surfaceMuted: Color(0xFFEFEFEB),
+    surface: BrovialColors.oceanBackground,
+    surfaceSubtle: BrovialColors.oceanBackground,
+    surfaceMuted: BrovialColors.oceanSelected,
     surfaceRaised: Color(0xFFFFFFFF),
-    ink: Color(0xFF111111),
-    inkRaised: Color(0xFF2A2A2A),
+    ink: BrovialColors.oceanPrimary,
+    inkRaised: Color(0xFF204D7B),
     onInk: Color(0xFFFFFFFF),
-    onInkMuted: Color(0xFFC2C2BC),
-    accent: BrovialColors.yellow,
-    onAccent: BrovialColors.black,
+    onInkMuted: BrovialColors.oceanSelected,
+    accent: BrovialColors.oceanAccent,
+    onAccent: BrovialColors.white,
     success: Color(0xFF1B7A3A),
     warning: Color(0xFF8A5300),
     error: Color(0xFFB3261E),
     info: Color(0xFF1D5FB0),
-    focus: Color(0xFF111111),
+    focus: BrovialColors.oceanPrimary,
     tones: {
       StatusTone.neutral: ToneColors(Color(0xFFEFEFEB), Color(0xFF4D4D48)),
       StatusTone.info: ToneColors(Color(0xFFE6EFFB), Color(0xFF164A8A)),
-      StatusTone.accent: ToneColors(Color(0xFFFFF3C4), Color(0xFF111111)),
-      StatusTone.brand: ToneColors(BrovialColors.yellow, BrovialColors.black),
+      StatusTone.accent: ToneColors(BrovialColors.oceanSelected, BrovialColors.oceanPrimary),
+      StatusTone.brand: ToneColors(BrovialColors.oceanAccent, BrovialColors.white),
       StatusTone.success: ToneColors(Color(0xFFE4F4E9), Color(0xFF145C2B)),
       StatusTone.warning: ToneColors(Color(0xFFFFF0D9), Color(0xFF6B4000)),
       StatusTone.danger: ToneColors(Color(0xFFFCE9E7), Color(0xFF8C1D18)),

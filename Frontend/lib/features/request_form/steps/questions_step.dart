@@ -79,7 +79,7 @@ class _ServiceQuestions extends StatelessWidget {
     }
 
     return FormSection(
-      leading: ServiceIconTile(icon: service.icon, size: 40),
+      leading: ServiceIconTile(icon: service.icon, size: 36),
       title: service.name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

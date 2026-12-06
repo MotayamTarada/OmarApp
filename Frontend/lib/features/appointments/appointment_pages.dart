@@ -172,24 +172,26 @@ enum BookingWindow {
 
 /// "Termin anfragen" for one request (`/termine/neu?anfrage=ID`).
 class BookAppointmentPage extends StatelessWidget {
-  const BookAppointmentPage({super.key, required this.requestId});
+  const BookAppointmentPage({super.key, required this.requestId, this.inspection = false});
 
   final int requestId;
+  final bool inspection;
 
   @override
   Widget build(BuildContext context) {
     final api = context.read<RequestsApi>();
     return AsyncView<ServiceRequestDetail>(
       load: () => api.detail(requestId),
-      builder: (context, request, _) => _BookingForm(request: request),
+      builder: (context, request, _) => _BookingForm(request: request, inspection: inspection),
     );
   }
 }
 
 class _BookingForm extends StatefulWidget {
-  const _BookingForm({required this.request});
+  const _BookingForm({required this.request, required this.inspection});
 
   final ServiceRequestDetail request;
+  final bool inspection;
 
   @override
   State<_BookingForm> createState() => _BookingFormState();
@@ -235,6 +237,7 @@ class _BookingFormState extends State<_BookingForm> {
             start: start,
             end: end,
             notes: _notes.text,
+            inspection: widget.inspection,
           );
       messenger.showSnackBar(SnackBar(content: Text(l10n.bookSent)));
       router.go(AppRoutes.appointments);
@@ -260,18 +263,28 @@ class _BookingFormState extends State<_BookingForm> {
       BookingWindow.midday: l10n.bookMidday,
       BookingWindow.afternoon: l10n.bookAfternoon,
     };
-    final bookable = _bookable.contains(r.summary.status);
+    final bookable = widget.inspection
+        ? const {RequestStatus.neu, RequestStatus.angebotErstellt}.contains(r.summary.status)
+        : _bookable.contains(r.summary.status);
+    final german = Localizations.localeOf(context).languageCode == 'de';
+    final inspectionTitle = german
+        ? 'Kostenlose Besichtigung vor Ort'
+        : 'Free on-site inspection';
 
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeader(title: l10n.bookTitle, subtitle: l10n.bookFor(r.number)),
+          PageHeader(title: widget.inspection ? inspectionTitle : l10n.bookTitle, subtitle: l10n.bookFor(r.number)),
           ContentWidth(
             verticalPadding: 32,
             maxWidth: 720,
             child: !bookable
-                ? InfoBanner(message: l10n.bookNotAvailable)
+                ? InfoBanner(message: widget.inspection
+                    ? (german
+                        ? 'Eine Besichtigung ist vor Annahme eines Angebots möglich.'
+                        : 'An inspection is available before accepting an offer.')
+                    : l10n.bookNotAvailable)
                 : FormSection(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

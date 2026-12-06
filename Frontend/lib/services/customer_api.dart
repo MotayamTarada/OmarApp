@@ -40,8 +40,10 @@ class AppointmentsApi {
     required DateTime start,
     required DateTime end,
     String? notes,
+    bool inspection = false,
   }) async {
     final data = await _api.post('/appointments', {
+      if (inspection) 'inspection': true,
       'request_id': requestId,
       'starts_at': formatLocalDateTime(start),
       'ends_at': formatLocalDateTime(end),

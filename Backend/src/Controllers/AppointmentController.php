@@ -52,12 +52,16 @@ final class AppointmentController
         if ($request === null || (int) $request['customer_id'] !== (int) $user['id']) {
             throw new HttpException('Anfrage nicht gefunden.', 404);
         }
-        if (!in_array($request['status'], self::BOOKABLE_REQUEST_STATUSES, true)) {
+        $inspection = ($input['inspection'] ?? false) === true;
+        if ($inspection && !in_array($request['status'], ['neu', 'angebot_erstellt'], true)) {
+            throw new HttpException('Eine Besichtigung ist vor Annahme eines Angebots möglich.', 409);
+        }
+        if (!$inspection && !in_array($request['status'], self::BOOKABLE_REQUEST_STATUSES, true)) {
             throw new HttpException('Ein Termin kann erst nach Annahme eines Angebots angefragt werden.', 409);
         }
         self::assertCustomerSlot($start, $end);
 
-        $appointment = (new Appointment())->request($request, (int) $user['id'], $start, $end, $clean['notes']);
+        $appointment = (new Appointment())->request($request, (int) $user['id'], $start, $end, $clean['notes'], $inspection);
         jsonResponse(true, 'Terminwunsch gesendet. Wir bestätigen ihn so schnell wie möglich.', ['appointment' => $appointment], 201);
     }
 

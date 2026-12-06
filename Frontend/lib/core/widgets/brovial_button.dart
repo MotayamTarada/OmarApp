@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/theme_context.dart';
 
@@ -77,7 +76,7 @@ class BrovialButton extends StatelessWidget {
     final p = context.palette;
     final (Color? bg, Color? fg) = switch (variant) {
       BrovialButtonVariant.destructive => (p.error, context.colors.onError),
-      BrovialButtonVariant.inverse => (BrovialColors.black, BrovialColors.white),
+      BrovialButtonVariant.inverse => (p.ink, p.onInk),
       _ => (null, null),
     };
 
@@ -98,9 +97,9 @@ class BrovialButton extends StatelessWidget {
         ),
       );
     } else if (loading && variant == BrovialButtonVariant.primary) {
-      style = const ButtonStyle(
-        backgroundColor: WidgetStatePropertyAll(BrovialColors.yellow),
-        foregroundColor: WidgetStatePropertyAll(BrovialColors.black),
+      style = ButtonStyle(
+        backgroundColor: WidgetStatePropertyAll(p.accent),
+        foregroundColor: WidgetStatePropertyAll(p.onAccent),
       );
     } else if (loading) {
       style = ButtonStyle(foregroundColor: WidgetStatePropertyAll(p.text));

@@ -110,24 +110,48 @@ final class Appointment
     }
 
     /** Customer request for a slot. Notifies admins. */
-    public function request(array $request, int $customerId, string $start, string $end, ?string $notes): array
+    public function request(array $request, int $customerId, string $start, string $end, ?string $notes, bool $inspection = false): array
     {
-        $st = $this->db->prepare("SELECT COUNT(*) FROM appointments WHERE request_id = ? AND status = 'angefragt'");
-        $st->execute([$request['id']]);
-        if ((int) $st->fetchColumn() >= 3) {
-            throw new HttpException('Es sind bereits 3 Terminwünsche offen. Bitte warten Sie auf unsere Bestätigung.', 409);
+        $this->db->beginTransaction();
+        try {
+            if ($inspection) {
+                $current = $this->db->prepare('SELECT status FROM requests WHERE id = ? FOR UPDATE');
+                $current->execute([$request['id']]);
+                if (!in_array($current->fetchColumn(), ['neu', 'angebot_erstellt'], true)) {
+                    throw new HttpException('Eine Besichtigung ist vor Annahme eines Angebots möglich.', 409);
+                }
+            }
+            $st = $this->db->prepare("SELECT COUNT(*) FROM appointments WHERE request_id = ? AND status = 'angefragt'");
+            $st->execute([$request['id']]);
+            if ((int) $st->fetchColumn() >= 3) {
+                throw new HttpException('Es sind bereits 3 Terminwünsche offen. Bitte warten Sie auf unsere Bestätigung.', 409);
+            }
+            $title = $inspection ? "Kostenlose Besichtigung vor Ort · {$request['request_number']}" : "Termin {$request['request_number']}";
+            if ($inspection) {
+                $active = $this->db->prepare(
+                    "SELECT 1 FROM appointments WHERE request_id = ? AND title = ? AND status IN ('angefragt', 'bestaetigt') LIMIT 1"
+                );
+                $active->execute([$request['id'], $title]);
+                if ($active->fetchColumn() !== false) {
+                    throw new HttpException('Für diese Anfrage gibt es bereits einen offenen Besichtigungstermin.', 409);
+                }
+            }
+            $this->db->prepare(
+                "INSERT INTO appointments (request_id, customer_id, created_by, title, starts_at, ends_at, status, notes)
+                 VALUES (?, ?, ?, ?, ?, ?, 'angefragt', ?)"
+            )->execute([$request['id'], $customerId, $customerId, mb_substr($title, 0, 200), $start, $end, $notes]);
+            $id = (int) $this->db->lastInsertId();
+            (new Notification($this->db))->notifyAdmins(
+                'appointment_requested',
+                $inspection ? $title : "Terminwunsch zu {$request['request_number']}",
+                self::formatRange($start, $end),
+                "/admin/termine/{$id}"
+            );
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
         }
-        $this->db->prepare(
-            "INSERT INTO appointments (request_id, customer_id, created_by, title, starts_at, ends_at, status, notes)
-             VALUES (?, ?, ?, ?, ?, ?, 'angefragt', ?)"
-        )->execute([$request['id'], $customerId, $customerId, mb_substr("Termin {$request['request_number']}", 0, 200), $start, $end, $notes]);
-        $id = (int) $this->db->lastInsertId();
-        (new Notification($this->db))->notifyAdmins(
-            'appointment_requested',
-            "Terminwunsch zu {$request['request_number']}",
-            self::formatRange($start, $end),
-            "/admin/termine/{$id}"
-        );
         return self::toCustomer($this->find($id));
     }
 
@@ -239,7 +263,7 @@ final class Appointment
     private function afterChange(int $id, ?string $from, string $to, ?array $old): void
     {
         $a = $this->find($id);
-        if ($to === 'bestaetigt' && $from !== 'bestaetigt') {
+        if ($to === 'bestaetigt' && $from !== 'bestaetigt' && !str_starts_with($a['title'], 'Kostenlose Besichtigung vor Ort · ')) {
             $this->db->prepare("UPDATE requests SET status = 'geplant' WHERE id = ? AND status = 'angenommen'")->execute([$a['request_id']]);
         }
         if ($a['customer_id'] === null) {
