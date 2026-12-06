@@ -35,7 +35,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('desktop restores the original hero mosaic, colors and full catalog below', (tester) async {
+  testWidgets('desktop retains the original mosaic and stacks the two blue actions', (tester) async {
     final action = find.byKey(const ValueKey('home-start-request'));
     final heroTile = find.byKey(const ValueKey('hero-service-1'));
     final catalogTile = find.byKey(const ValueKey('service-card-1'));
@@ -43,15 +43,23 @@ void main() {
     expect(tester.getTopLeft(heroTile).dx, greaterThan(tester.getTopLeft(action).dx));
     expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(heroTile).dy));
     expect(find.text('Alle Gewerke.\nEine App.', findRichText: true), findsOneWidget);
-    expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFFFFC400));
-    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, const Color(0xFF111111));
+    final inspection = find.byKey(const ValueKey('desktop-inspection-action'));
+    expect(tester.getTopLeft(inspection).dy, greaterThan(tester.getBottomRight(action).dy));
+    expect(tester.getSize(action).height, greaterThanOrEqualTo(78));
+    expect(find.byKey(const ValueKey('hero-our-work')), findsNothing);
+    expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFF153C65));
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, const Color(0xFFEDF4FC));
     expect(find.text('Öffnungszeiten'), findsOneWidget);
+    final imprint = find.byKey(const ValueKey('footer-imprint'));
+    final privacy = find.byKey(const ValueKey('footer-privacy'));
+    expect(tester.getTopLeft(privacy).dy, greaterThan(tester.getTopLeft(imprint).dy));
     expect(find.text('Besichtigung buchen'), findsOneWidget);
 
     await pumpBrovialApp(tester, size: phoneSize);
     expect(heroTile, findsNothing);
     expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(find.text('Öffnungszeiten'), findsNothing);
+    expect(find.byKey(const ValueKey('home-steps-action')), findsOneWidget);
   });
 
   for (final language in ['de', 'en']) {

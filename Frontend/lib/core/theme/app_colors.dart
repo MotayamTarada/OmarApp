@@ -18,9 +18,6 @@ abstract final class BrovialColors {
   static const Color oceanBackground = Color(0xFFEDF4FC);
   static const Color oceanSelected = Color(0xFFDCE9F8);
 
-  static const Color originalBlack = Color(0xFF111111);
-  static const Color originalYellow = Color(0xFFFFC400);
-
   static const Color black = oceanPrimary;
   static const Color highlight = oceanSelected;
   static const Color white = Color(0xFFFFFFFF);
@@ -217,76 +214,6 @@ class BrovialPalette extends ThemeExtension<BrovialPalette> {
       StatusTone.info: ToneColors(Color(0xFF0F2847), Color(0xFFB5D0F7)),
       StatusTone.accent: ToneColors(Color(0xFF223D59), Color(0xFFDCE9F8)),
       StatusTone.brand: ToneColors(BrovialColors.highlight, BrovialColors.black),
-      StatusTone.success: ToneColors(Color(0xFF11331D), Color(0xFF9BE3B0)),
-      StatusTone.warning: ToneColors(Color(0xFF3A2706), Color(0xFFF7CE8D)),
-      StatusTone.danger: ToneColors(Color(0xFF4A1714), Color(0xFFFFD0CC)),
-      StatusTone.progress: ToneColors(Color(0xFF3D2210), Color(0xFFFFC09A)),
-      StatusTone.violet: ToneColors(Color(0xFF2A1F45), Color(0xFFCDB8F5)),
-      StatusTone.ink: ToneColors(Color(0xFFF3F3F0), Color(0xFF111111)),
-    },
-  );
-
-  static const BrovialPalette originalLight = BrovialPalette(
-    text: Color(0xFF111111),
-    textMuted: Color(0xFF5C5C56),
-    textSubtle: Color(0xFF6B6B65),
-    border: Color(0xFFE3E3DF),
-    borderStrong: Color(0xFF8A8A84),
-    surface: Color(0xFFFFFFFF),
-    surfaceSubtle: Color(0xFFF7F7F4),
-    surfaceMuted: Color(0xFFEFEFEB),
-    surfaceRaised: Color(0xFFFFFFFF),
-    ink: Color(0xFF111111),
-    inkRaised: Color(0xFF2A2A2A),
-    onInk: Color(0xFFFFFFFF),
-    onInkMuted: Color(0xFFC2C2BC),
-    accent: BrovialColors.originalYellow,
-    onAccent: BrovialColors.originalBlack,
-    success: Color(0xFF1B7A3A),
-    warning: Color(0xFF8A5300),
-    error: Color(0xFFB3261E),
-    info: Color(0xFF1D5FB0),
-    focus: Color(0xFF111111),
-    tones: {
-      StatusTone.neutral: ToneColors(Color(0xFFEFEFEB), Color(0xFF4D4D48)),
-      StatusTone.info: ToneColors(Color(0xFFE6EFFB), Color(0xFF164A8A)),
-      StatusTone.accent: ToneColors(Color(0xFFFFF3C4), Color(0xFF111111)),
-      StatusTone.brand: ToneColors(BrovialColors.originalYellow, BrovialColors.originalBlack),
-      StatusTone.success: ToneColors(Color(0xFFE4F4E9), Color(0xFF145C2B)),
-      StatusTone.warning: ToneColors(Color(0xFFFFF0D9), Color(0xFF6B4000)),
-      StatusTone.danger: ToneColors(Color(0xFFFCE9E7), Color(0xFF8C1D18)),
-      StatusTone.progress: ToneColors(Color(0xFFFFE9D9), Color(0xFF8A3E00)),
-      StatusTone.violet: ToneColors(Color(0xFFF0EAFB), Color(0xFF5B3A9E)),
-      StatusTone.ink: ToneColors(Color(0xFF111111), Color(0xFFFFFFFF)),
-    },
-  );
-
-  static const BrovialPalette originalDark = BrovialPalette(
-    text: Color(0xFFF3F3F0),
-    textMuted: Color(0xFFB4B4AD),
-    textSubtle: Color(0xFF9A9A93),
-    border: Color(0xFF2E2E2B),
-    borderStrong: Color(0xFF77776F),
-    surface: Color(0xFF141414),
-    surfaceSubtle: Color(0xFF191919),
-    surfaceMuted: Color(0xFF262626),
-    surfaceRaised: Color(0xFF1C1C1C),
-    ink: Color(0xFF0B0B0B),
-    inkRaised: Color(0xFF232323),
-    onInk: Color(0xFFFFFFFF),
-    onInkMuted: Color(0xFFBDBDB8),
-    accent: BrovialColors.originalYellow,
-    onAccent: BrovialColors.originalBlack,
-    success: Color(0xFF6FD08C),
-    warning: Color(0xFFF2B866),
-    error: Color(0xFFF2B8B5),
-    info: Color(0xFF8FB8F0),
-    focus: BrovialColors.originalYellow,
-    tones: {
-      StatusTone.neutral: ToneColors(Color(0xFF262624), Color(0xFFC8C8C2)),
-      StatusTone.info: ToneColors(Color(0xFF0F2847), Color(0xFFB5D0F7)),
-      StatusTone.accent: ToneColors(Color(0xFF3A2F05), Color(0xFFFFE08A)),
-      StatusTone.brand: ToneColors(BrovialColors.originalYellow, BrovialColors.originalBlack),
       StatusTone.success: ToneColors(Color(0xFF11331D), Color(0xFF9BE3B0)),
       StatusTone.warning: ToneColors(Color(0xFF3A2706), Color(0xFFF7CE8D)),
       StatusTone.danger: ToneColors(Color(0xFF4A1714), Color(0xFFFFD0CC)),

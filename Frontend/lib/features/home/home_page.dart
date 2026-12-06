@@ -7,7 +7,6 @@ import '../../core/external_links.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -200,6 +199,7 @@ class _HomeAction extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.primary = false,
+    this.minimumHeight = 0,
   });
 
   final String title;
@@ -207,6 +207,7 @@ class _HomeAction extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final bool primary;
+  final double minimumHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -218,27 +219,31 @@ class _HomeAction extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Icon(icon, size: 22, color: foreground),
-              Gap.w12,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(title, style: context.textStyles.titleSmall?.copyWith(color: foreground)),
-                    Gap.h4,
-                    Text(subtitle, style: context.textStyles.bodySmall?.copyWith(
-                        color: primary ? p.onInkMuted : p.accent)),
-                  ],
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minimumHeight),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: foreground),
+                Gap.w12,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(title, style: context.textStyles.titleSmall?.copyWith(
+                      color: foreground, fontSize: minimumHeight > 0 ? 17 : null)),
+                      Gap.h4,
+                      Text(subtitle, style: context.textStyles.bodySmall?.copyWith(
+                          color: primary ? p.onInkMuted : p.accent)),
+                    ],
+                  ),
                 ),
-              ),
-              Gap.w8,
-              Icon(Icons.arrow_forward_rounded, size: 16, color: foreground),
-            ],
+                Gap.w8,
+                Icon(Icons.arrow_forward_rounded, size: 16, color: foreground),
+              ],
+            ),
           ),
         ),
       ),
@@ -361,39 +366,37 @@ class _Steps extends StatelessWidget {
           Text(german ? 'In 3 Schritten zum Handwerker' : 'Find a tradesperson in 3 steps',
               textAlign: TextAlign.center, style: context.textStyles.titleLarge?.copyWith(fontSize: 20)),
           Gap.h16,
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final steps = Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var index = 0; index < labels.length; index++)
-                Expanded(
-                  child: Column(
-                    children: [
-                      CircleAvatar(
-                        radius: 18,
-                        backgroundColor: index == 0 ? p.ink : p.accentSoft,
-                        foregroundColor: index == 0 ? p.onInk : p.onAccentSoft,
-                        child: Text('0${index + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
+          Material(
+            color: p.surfaceRaised,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              key: const ValueKey('home-steps-action'),
+              onTap: () => context.go(AppRoutes.newRequest),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (index, label) in labels.indexed)
+                      Expanded(
+                        child: Column(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: index == 0 ? p.ink : p.accentSoft,
+                              foregroundColor: index == 0 ? p.onInk : p.onAccentSoft,
+                              child: Text('0${index + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                            ),
+                            Gap.h8,
+                            Text(label, textAlign: TextAlign.center, style: context.textStyles.bodySmall),
+                          ],
+                        ),
                       ),
-                      Gap.h8,
-                      Text(labels[index], textAlign: TextAlign.center, style: context.textStyles.bodySmall),
-                    ],
-                  ),
+                  ],
                 ),
-            ],
-          );
-              if (constraints.maxWidth < 560) return steps;
-              return Material(
-                color: p.surfaceRaised,
-                borderRadius: BorderRadius.circular(16),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: () => context.go(AppRoutes.newRequest),
-                  child: Padding(padding: const EdgeInsets.all(16), child: steps),
-                ),
-              );
-            },
+              ),
+            ),
           ),
           Gap.h16,
         ],
@@ -424,7 +427,8 @@ class _TrustStrip extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 color: context.palette.accentSoft,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.palette.border),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),

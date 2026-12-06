@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/l10n/l10n.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/theme_context.dart';
 import '../../../core/widgets/brovial_card.dart';
@@ -102,16 +101,14 @@ class ServiceIconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
-    final original = p.accent == BrovialColors.originalYellow;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: original ? p.accent : p.accentSoft,
+        color: context.palette.accentSoft,
         borderRadius: BorderRadius.circular(size * 0.25),
       ),
-      child: Icon(serviceIcon(icon), color: original ? p.onAccent : p.onAccentSoft, size: size * 0.55),
+      child: Icon(serviceIcon(icon), color: context.palette.onAccentSoft, size: size * 0.55),
     );
   }
 }

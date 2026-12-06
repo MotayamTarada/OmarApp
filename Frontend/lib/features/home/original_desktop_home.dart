@@ -23,8 +23,7 @@ class _OriginalDesktopHome extends StatelessWidget {
   }
 }
 
-/// Dark band with the promise, one primary action (start a request) and a
-/// quiet link to the references. Wide screens add the service mosaic.
+/// Desktop introduction with the original mosaic and two direct actions.
 class _OriginalHero extends StatelessWidget {
   const _OriginalHero();
 
@@ -33,112 +32,97 @@ class _OriginalHero extends StatelessWidget {
     final l10n = context.l10n;
     final text = context.textStyles;
     final p = context.palette;
-    final width = MediaQuery.sizeOf(context).width;
-    final wide = width >= Breakpoints.expanded;
-    final compact = width < Breakpoints.medium;
-
-    // "Alle Gewerke.\nEine App.": the last line in yellow (on black: 11:1).
+    final german = Localizations.localeOf(context).languageCode == 'de';
     final titleLines = l10n.homeHeroTitle.split('\n');
-    final titleStyle = (compact ? text.displaySmall : text.displayMedium)?.copyWith(color: p.onInk);
 
-    final copy = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          l10n.homeHeroEyebrow.toUpperCase(),
-          style: text.labelLarge?.copyWith(color: BrovialColors.originalYellow, letterSpacing: 1.6, fontWeight: FontWeight.w700),
-        ),
-        Gap.h16,
-        Semantics(
-          header: true,
-          child: Text.rich(
-            TextSpan(
+    return ContentWidth(
+      verticalPadding: 56,
+      child: Row(
+        children: [
+          Expanded(
+            flex: 6,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (var i = 0; i < titleLines.length; i++)
-                  TextSpan(
-                    text: i < titleLines.length - 1 ? '${titleLines[i]}\n' : titleLines[i],
-                    style: i == titleLines.length - 1 && titleLines.length > 1 ? const TextStyle(color: BrovialColors.originalYellow) : null,
+                Text(l10n.homeHeroEyebrow.toUpperCase(),
+                    style: text.labelLarge?.copyWith(color: p.accent, letterSpacing: 1.6, fontWeight: FontWeight.w700)),
+                Gap.h16,
+                Semantics(
+                  header: true,
+                  child: Text.rich(
+                    TextSpan(children: [
+                      for (final (index, line) in titleLines.indexed)
+                        TextSpan(
+                          text: index == 0 ? '$line\n' : line,
+                          style: index == 0 ? null : TextStyle(color: p.accent),
+                        ),
+                    ]),
+                    style: text.displayMedium?.copyWith(color: p.text),
                   ),
+                ),
+                Gap.h16,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Text(l10n.homeHeroSubtitle,
+                      style: text.bodyLarge?.copyWith(color: p.textMuted, height: 1.55)),
+                ),
+                Gap.h24,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _HomeAction(
+                        key: const ValueKey('home-start-request'),
+                        title: l10n.homeCtaStartRequest,
+                        subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
+                        icon: Icons.description_outlined,
+                        primary: true,
+                        minimumHeight: 78,
+                        onTap: () => context.go(AppRoutes.newRequest),
+                      ),
+                      Gap.h12,
+                      _HomeAction(
+                        key: const ValueKey('desktop-inspection-action'),
+                        title: german ? 'Besichtigung buchen' : 'Book an inspection',
+                        subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
+                        icon: Icons.calendar_month_outlined,
+                        minimumHeight: 78,
+                        onTap: () => context.go(context.read<AuthProvider>().isCustomer
+                            ? AppRoutes.standaloneInspection
+                            : AppRoutes.guestInspection),
+                      ),
+                    ],
+                  ),
+                ),
+                Gap.h12,
+                TextButton.icon(
+                  onPressed: () => _selectProjectLocation(context),
+                  icon: const Icon(Icons.location_on_outlined, size: 20),
+                  label: Text(german ? 'Standort auswählen' : 'Choose location'),
+                ),
+                Gap.h16,
+                Wrap(
+                  spacing: AppSpacing.s16,
+                  runSpacing: AppSpacing.s8,
+                  children: [
+                    for (final bullet in [l10n.homeHeroBullet1, l10n.homeHeroBullet2, l10n.homeHeroBullet3])
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.check_circle_outline, color: p.accent, size: 18),
+                          Gap.w8,
+                          Flexible(child: Text(bullet, style: text.bodyMedium)),
+                        ],
+                      ),
+                  ],
+                ),
               ],
             ),
-            style: titleStyle,
           ),
-        ),
-        Gap.h24,
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
-          child: Text(l10n.homeHeroSubtitle, style: text.bodyLarge?.copyWith(color: p.onInkMuted, fontSize: compact ? 16 : 18, height: 1.55)),
-        ),
-        Gap.h32,
-        Wrap(
-          spacing: AppSpacing.s16,
-          runSpacing: AppSpacing.s12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            BrovialButton(
-              key: const ValueKey('home-start-request'),
-              label: l10n.homeCtaStartRequest,
-              icon: Icons.arrow_forward_rounded,
-              onPressed: () => context.go(AppRoutes.newRequest),
-            ),
-            TextButton.icon(
-              onPressed: () => context.go(context.read<AuthProvider>().isCustomer
-                  ? AppRoutes.standaloneInspection
-                  : AppRoutes.guestInspection),
-              style: TextButton.styleFrom(foregroundColor: p.onInk),
-              icon: const Icon(Icons.calendar_month_outlined, size: 20),
-              label: Text(Localizations.localeOf(context).languageCode == 'de'
-                  ? 'Besichtigung buchen' : 'Book an inspection'),
-            ),
-            TextButton.icon(
-              key: const ValueKey('hero-our-work'),
-              onPressed: () => context.go(AppRoutes.references),
-              style: TextButton.styleFrom(foregroundColor: p.onInk),
-              icon: const Icon(Icons.photo_library_rounded, size: 20),
-              label: Text(l10n.navReferences),
-            ),
-            TextButton.icon(
-              onPressed: () => _selectProjectLocation(context),
-              style: TextButton.styleFrom(foregroundColor: p.onInk),
-              icon: const Icon(Icons.location_on_outlined, size: 20),
-              label: Text(Localizations.localeOf(context).languageCode == 'de'
-                  ? 'Standort auswählen' : 'Choose location'),
-            ),
-          ],
-        ),
-        Gap.h32,
-        Wrap(
-          spacing: AppSpacing.s24,
-          runSpacing: AppSpacing.s12,
-          children: [
-            for (final bullet in [l10n.homeHeroBullet1, l10n.homeHeroBullet2, l10n.homeHeroBullet3])
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.check_circle_rounded, color: BrovialColors.originalYellow, size: 20),
-                  Gap.w8,
-                  // Flexible: long bullets wrap on narrow phones instead of overflowing.
-                  Flexible(child: Text(bullet, style: text.bodyMedium?.copyWith(color: p.onInk))),
-                ],
-              ),
-          ],
-        ),
-      ],
-    );
-
-    return ColoredBox(
-      color: p.ink,
-      child: ContentWidth(
-        verticalPadding: compact ? AppSpacing.s48 : 88,
-        child: wide
-            ? Row(
-                children: [
-                  Expanded(flex: 6, child: copy),
-                  Gap.w48,
-                  const Expanded(flex: 5, child: _OriginalHeroMosaic()),
-                ],
-              )
-            : copy,
+          Gap.w48,
+          const Expanded(flex: 5, child: _OriginalHeroMosaic()),
+        ],
       ),
     );
   }
@@ -228,9 +212,9 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
       duration: duration,
       curve: AppMotion.curve,
       decoration: BoxDecoration(
-        color: p.inkRaised,
+        color: p.surfaceRaised,
         borderRadius: AppRadius.lgAll,
-        border: Border.all(color: _active ? BrovialColors.originalYellow : Colors.transparent, width: 2),
+        border: Border.all(color: _active ? p.accent : p.border, width: _active ? 2 : 1),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -250,8 +234,8 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: const BoxDecoration(color: BrovialColors.originalYellow, borderRadius: AppRadius.mdAll),
-                  child: Icon(widget.icon, size: 28, color: BrovialColors.originalBlack),
+                  decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
+                  child: Icon(widget.icon, size: 28, color: p.onAccentSoft),
                 ),
                 if (widget.label != null) ...[
                   Gap.h12,
@@ -260,7 +244,7 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: context.textStyles.titleSmall?.copyWith(color: p.onInk, height: 1.25),
+                    style: context.textStyles.titleSmall?.copyWith(color: p.text, height: 1.25),
                   ),
                 ],
               ],
@@ -339,8 +323,8 @@ class _OriginalStepCard extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(color: BrovialColors.originalYellow, borderRadius: AppRadius.mdAll),
-                child: Icon(icon, color: BrovialColors.originalBlack, size: 26),
+                decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
+                child: Icon(icon, color: p.onAccentSoft, size: 26),
               ),
               const Spacer(),
               // Big step number as a quiet watermark; the title carries the meaning.

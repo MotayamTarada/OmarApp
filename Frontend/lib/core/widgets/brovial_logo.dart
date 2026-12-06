@@ -10,22 +10,16 @@ class BrovialLogo extends StatelessWidget {
     this.onDark = true,
     this.size = 22,
     this.handwerk = false,
-    this.original = false,
   });
 
-  static const String originalMark = 'assets/images/brovial_logo_on_dark_2026.png';
   static const String oceanMark = 'assets/images/brovial_bv_ocean.png';
 
   final bool onDark;
   final double size;
   final bool handwerk;
-  final bool original;
 
   @override
   Widget build(BuildContext context) {
-    if (original) {
-      return Image.asset(originalMark, height: size * 2.2, semanticLabel: CompanyInfo.name);
-    }
     final p = context.palette;
     final foreground = onDark ? p.onInk : p.text;
     return Semantics(
