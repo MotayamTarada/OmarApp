@@ -112,6 +112,9 @@ void main() {
     expect(tester.widget<ColoredBox>(servicesContent).color,
         Theme.of(tester.element(servicesContent)).scaffoldBackgroundColor);
     final navigation = shell.bottomNavigationBar!;
+    final navigationFinder = find.byWidget(navigation);
+    expect(tester.getTopLeft(servicesContent).dy,
+        greaterThanOrEqualTo(tester.getTopLeft(navigationFinder).dy));
     final navigationBackground = find.descendant(
       of: find.byWidget(navigation),
       matching: find.byType(ColoredBox),
@@ -208,6 +211,9 @@ void main() {
       ),
     );
     expect(titleBackground, findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(services, findsOneWidget);
   });
 
   for (final language in ['de', 'en']) {

@@ -51,6 +51,9 @@ class AppShell extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         systemOverlayStyle: home && compact ? SystemUiOverlayStyle.light : null,
         titleSpacing: wide ? 32 : 16,
+        leading: compact && location == AppRoutes.services
+            ? BackButton(onPressed: () => context.go(AppRoutes.home))
+            : null,
         title: Semantics(
           button: true,
           label: l10n.navHome,

@@ -41,57 +41,65 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     if (Breakpoints.isExpanded(context)) return const _OriginalDesktopHome();
-    return SingleChildScrollView(
-      physics: const ClampingScrollPhysics(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ColoredBox(
-            color: context.palette.ink,
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [_Hero(), _Steps(), Gap.h16],
-            ),
-          ),
-          ColoredBox(
-            key: const ValueKey('home-services-and-content'),
-            color: context.palette.surface,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ContentWidth(
-                  verticalPadding: 16,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      BrovialButton.secondary(
-                        key: const ValueKey('home-services-action'),
-                        label: context.l10n.navServices,
-                        expand: true,
-                        onPressed: () => context.go(AppRoutes.services),
-                      ),
-                      Gap.h12,
-                      const ServiceGrid(compact: true),
-                    ],
-                  ),
+    final compact = Breakpoints.isCompact(context);
+    return LayoutBuilder(
+      builder: (context, viewport) => SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ColoredBox(
+              color: context.palette.ink,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: compact ? viewport.maxHeight : 0,
                 ),
-                const HomeReferencesSection(),
-                _TrustStrip(onTap: () {
-                  final target = _trustDetails.currentContext;
-                  if (target != null) {
-                    Scrollable.ensureVisible(
-                      target,
-                      duration: AppMotion.of(context, AppMotion.medium),
-                    );
-                  }
-                }),
-                KeyedSubtree(key: _trustDetails, child: const _TrustSection()),
-                const _CtaBanner(),
-                const AppFooter(),
-              ],
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [_Hero(), _Steps(), Gap.h16],
+                ),
+              ),
             ),
-          ),
-        ],
+            ColoredBox(
+              key: const ValueKey('home-services-and-content'),
+              color: context.palette.surface,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ContentWidth(
+                    verticalPadding: 16,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        BrovialButton.secondary(
+                          key: const ValueKey('home-services-action'),
+                          label: context.l10n.navServices,
+                          expand: true,
+                          onPressed: () => context.go(AppRoutes.services),
+                        ),
+                        Gap.h12,
+                        const ServiceGrid(compact: true),
+                      ],
+                    ),
+                  ),
+                  const HomeReferencesSection(),
+                  _TrustStrip(onTap: () {
+                    final target = _trustDetails.currentContext;
+                    if (target != null) {
+                      Scrollable.ensureVisible(
+                        target,
+                        duration: AppMotion.of(context, AppMotion.medium),
+                      );
+                    }
+                  }),
+                  KeyedSubtree(key: _trustDetails, child: const _TrustSection()),
+                  const _CtaBanner(),
+                  const AppFooter(),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
