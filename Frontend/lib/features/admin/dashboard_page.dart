@@ -168,7 +168,7 @@ class _StatusBars extends StatelessWidget {
                     SizedBox(width: 130, child: Text(statusLabel(l10n, status))),
                     Expanded(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.circular(4),
                         child: LinearProgressIndicator(
                           value: count / max,
                           minHeight: 10,

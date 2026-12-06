@@ -7,7 +7,6 @@ import 'package:provider/provider.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/info_banner.dart';
 import '../../models/project_location.dart';
@@ -221,12 +220,9 @@ class _FormHeader extends StatelessWidget {
     final labels = [l10n.formStepServices, l10n.formStepQuestions, l10n.formStepDetails];
     final compact = Breakpoints.isCompact(context);
 
-    return DecoratedBox(
+    return ColoredBox(
       key: const ValueKey('request-form-header'),
-      decoration: BoxDecoration(
-        color: palette.ink,
-        borderRadius: AppRadius.all,
-      ),
+      color: palette.ink,
       child: ContentWidth(
         maxWidth: 960,
         verticalPadding: compact ? 16 : 24,
@@ -260,7 +256,7 @@ class _FormHeader extends StatelessWidget {
                 color: palette.accent,
                 backgroundColor: palette.onInkMuted.withValues(alpha: 0.3),
                 minHeight: 4,
-                borderRadius: BorderRadius.zero,
+                borderRadius: BorderRadius.circular(2),
               ),
             ],
           ],
@@ -574,7 +570,7 @@ class _UploadRow extends StatelessWidget {
                     color: context.palette.text,
                     backgroundColor: context.palette.border,
                     minHeight: 6,
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.circular(3),
                   ),
                   UploadStatus.done => Text(l10n.uploadDone, style: text.bodySmall),
                   UploadStatus.failed => Text(upload?.error ?? l10n.errorUnknown, style: text.bodySmall?.copyWith(color: context.palette.error)),

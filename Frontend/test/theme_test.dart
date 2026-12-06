@@ -16,24 +16,6 @@ void main() {
     expect(theme.appBarTheme.backgroundColor, const Color(0xFF111111));
   });
 
-  test('shared controls use square corners in both themes', () {
-    for (final appearance in [theme, AppTheme.dark()]) {
-      for (final shape in [
-        appearance.filledButtonTheme.style!.shape!.resolve({}),
-        appearance.outlinedButtonTheme.style!.shape!.resolve({}),
-        appearance.segmentedButtonTheme.style!.shape!.resolve({}),
-        appearance.cardTheme.shape,
-        appearance.dialogTheme.shape,
-        appearance.datePickerTheme.shape,
-      ]) {
-        expect(shape, isA<RoundedRectangleBorder>());
-        expect((shape as RoundedRectangleBorder).borderRadius, BorderRadius.zero);
-      }
-      final input = appearance.inputDecorationTheme.border! as OutlineInputBorder;
-      expect(input.borderRadius, BorderRadius.zero);
-    }
-  });
-
   test('buttons have large touch targets', () {
     final filled = theme.filledButtonTheme.style!;
     expect(filled.minimumSize!.resolve({})!.height, greaterThanOrEqualTo(48));

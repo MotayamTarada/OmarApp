@@ -12,8 +12,8 @@ import 'page_transitions.dart';
 /// same rules: contrast-aware fills, page text from the palette,
 /// visible focus rings for keyboard users, 48 px+ touch targets.
 abstract final class AppTheme {
-  static const double radius = AppRadius.value;
-  static const double buttonRadius = AppRadius.value;
+  static const double radius = AppRadius.lg;
+  static const double buttonRadius = AppRadius.md;
 
   /// Minimum touch target height for buttons and inputs.
   static const double touchTarget = 52;
@@ -254,7 +254,7 @@ abstract final class AppTheme {
         disabledColor: p.surfaceSubtle,
         side: BorderSide(color: p.border),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.value),
+          borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         labelStyle: WidgetStateTextStyle.resolveWith(
           (s) => (text.labelLarge ?? const TextStyle()).copyWith(
@@ -274,7 +274,7 @@ abstract final class AppTheme {
         ),
         checkColor: WidgetStatePropertyAll(p.surface),
         side: BorderSide(color: p.borderStrong, width: 2),
-        shape: const RoundedRectangleBorder(),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith(
@@ -301,7 +301,6 @@ abstract final class AppTheme {
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
-          shape: const WidgetStatePropertyAll(RoundedRectangleBorder()),
           backgroundColor: WidgetStateProperty.resolveWith(
             (s) => s.contains(WidgetState.selected)
                 ? BrovialColors.highlight
@@ -319,7 +318,6 @@ abstract final class AppTheme {
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        borderRadius: AppRadius.all,
         color: dark ? BrovialColors.highlight : p.text,
         linearTrackColor: p.surfaceMuted,
         circularTrackColor: Colors.transparent,
@@ -336,7 +334,7 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: p.surfaceRaised,
         surfaceTintColor: Colors.transparent,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.all),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
         titleTextStyle: text.titleLarge,
         contentTextStyle: text.bodyLarge?.copyWith(color: p.textMuted),
       ),
@@ -345,14 +343,18 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         dragHandleColor: p.borderStrong,
-        shape: const RoundedRectangleBorder(),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
+        ),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: p.surfaceRaised,
         surfaceTintColor: Colors.transparent,
         elevation: 6,
         shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.all,
+          borderRadius: AppRadius.mdAll,
           side: BorderSide(color: p.border),
         ),
         textStyle: text.bodyLarge,
@@ -362,14 +364,14 @@ abstract final class AppTheme {
           backgroundColor: WidgetStatePropertyAll(p.surfaceRaised),
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
           shape: const WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: AppRadius.all),
+            RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
           ),
         ),
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
           color: dark ? p.inkRaised : p.ink,
-          borderRadius: AppRadius.all,
+          borderRadius: AppRadius.smAll,
         ),
         textStyle: text.bodySmall?.copyWith(color: p.onInk),
         waitDuration: const Duration(milliseconds: 400),
@@ -381,7 +383,7 @@ abstract final class AppTheme {
         selectedColor: p.text,
         selectedTileColor: p.tone(StatusTone.accent).background,
         minVerticalPadding: AppSpacing.s12,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.all),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
       ),
       drawerTheme: DrawerThemeData(
         backgroundColor: p.surfaceRaised,
@@ -453,10 +455,9 @@ abstract final class AppTheme {
         thumbColor: WidgetStatePropertyAll(
           p.borderStrong.withValues(alpha: 0.6),
         ),
-        radius: Radius.zero,
+        radius: const Radius.circular(AppRadius.pill),
       ),
       datePickerTheme: DatePickerThemeData(
-        shape: const RoundedRectangleBorder(),
         backgroundColor: p.surfaceRaised,
         surfaceTintColor: Colors.transparent,
         headerBackgroundColor: p.ink,

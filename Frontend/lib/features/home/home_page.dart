@@ -45,11 +45,8 @@ class _HomePageState extends State<HomePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: context.palette.ink,
-              borderRadius: AppRadius.all,
-            ),
+          ColoredBox(
+            color: context.palette.ink,
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [_Hero(), _Steps()],
@@ -123,7 +120,7 @@ class _Hero extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: InkWell(
             onTap: () => _selectProjectLocation(context),
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.circular(12),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
@@ -243,7 +240,7 @@ class _HomeAction extends StatelessWidget {
     );
     return Material(
       color: highlighted ? p.accent : p.inkRaised,
-      borderRadius: BorderRadius.zero,
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -440,7 +437,7 @@ class _Steps extends StatelessWidget {
           foregroundColor: p.onInk,
           padding: const EdgeInsets.all(14),
           side: BorderSide(color: p.accent),
-          shape: const RoundedRectangleBorder(),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -519,7 +516,7 @@ class _TrustStrip extends StatelessWidget {
           backgroundColor: context.palette.accentSoft,
           foregroundColor: context.palette.onAccentSoft,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          shape: const RoundedRectangleBorder(),
+          shape: const StadiumBorder(),
         ),
         child: Wrap(
           alignment: WrapAlignment.center,
@@ -567,7 +564,7 @@ class _TrustSection extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.all),
+              decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
               child: Icon(e.$1, color: p.onAccentSoft, size: 24),
             ),
             Gap.w16,
@@ -630,11 +627,8 @@ class _CtaBanner extends StatelessWidget {
       onPressed: () => context.go(AppRoutes.newRequest),
     );
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: p.ink,
-        borderRadius: AppRadius.all,
-      ),
+    return ColoredBox(
+      color: p.ink,
       child: ContentWidth(
         verticalPadding: wide ? AppSpacing.s24 : AppSpacing.s16,
         child: wide

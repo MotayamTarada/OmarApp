@@ -86,7 +86,7 @@ class _ContactTile extends StatelessWidget {
               Container(
                 width: 48,
                 height: 48,
-                decoration: BoxDecoration(color: context.palette.accentSoft, borderRadius: AppRadius.all),
+                decoration: BoxDecoration(color: context.palette.accentSoft, borderRadius: AppRadius.mdAll),
                 child: Icon(icon, color: context.palette.onAccentSoft),
               ),
               const SizedBox(width: 16),

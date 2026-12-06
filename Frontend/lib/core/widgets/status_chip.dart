@@ -24,7 +24,7 @@ class StatusChip extends StatelessWidget {
     final style = Theme.of(context).textTheme.labelMedium?.copyWith(color: c.foreground, fontWeight: FontWeight.w700);
     return Container(
       padding: EdgeInsets.symmetric(horizontal: dense ? AppSpacing.s8 : 10, vertical: dense ? 2 : AppSpacing.s4),
-      decoration: BoxDecoration(color: c.background, borderRadius: AppRadius.all),
+      decoration: BoxDecoration(color: c.background, borderRadius: AppRadius.pillAll),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

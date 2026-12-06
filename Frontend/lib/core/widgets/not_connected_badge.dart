@@ -23,7 +23,7 @@ class NotYetConnectedBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.s4),
         decoration: BoxDecoration(
           color: tone.background,
-          borderRadius: AppRadius.all,
+          borderRadius: AppRadius.pillAll,
           border: Border.all(color: tone.foreground.withValues(alpha: 0.35)),
         ),
         child: Row(

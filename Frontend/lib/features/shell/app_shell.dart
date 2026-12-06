@@ -51,10 +51,10 @@ class AppShell extends StatelessWidget {
           label: l10n.navHome,
           child: InkWell(
             onTap: () => context.go(AppRoutes.home),
-            borderRadius: BorderRadius.zero,
-            child: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: BrovialLogo(size: 33, handwerk: true),
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              child: const BrovialLogo(size: 33, handwerk: true),
             ),
           ),
         ),
@@ -215,7 +215,7 @@ class _BarLink extends StatelessWidget {
               width: active ? 20 : 0,
               decoration: BoxDecoration(
                 color: p.accent,
-                borderRadius: BorderRadius.zero,
+                borderRadius: BorderRadius.circular(1),
               ),
             ),
           ],
@@ -298,7 +298,7 @@ class _NavDrawer extends StatelessWidget {
         selected: active,
         selectedTileColor: context.palette.accentSoft,
         selectedColor: context.palette.onAccentSoft,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.all),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
         minTileHeight: 52,
         onTap: () {
           Navigator.of(context).pop();
@@ -352,7 +352,7 @@ class _NavDrawer extends StatelessWidget {
               child: ListTile(
                 leading: Icon(Icons.logout_rounded, color: context.palette.text),
                 title: Text(l10n.navLogout),
-                shape: const RoundedRectangleBorder(borderRadius: AppRadius.all),
+                shape: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
                 minTileHeight: 52,
                 onTap: () {
                   Navigator.of(context).pop();

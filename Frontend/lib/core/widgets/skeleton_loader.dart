@@ -67,7 +67,7 @@ class SkeletonLoader extends StatelessWidget {
                     ),
                   ),
                   Gap.w16,
-                  SkeletonBox(width: 64, height: 24, radius: AppRadius.value),
+                  SkeletonBox(width: 64, height: 24, radius: AppRadius.pill),
                 ],
               ),
             ),
@@ -94,7 +94,7 @@ class SkeletonLoader extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SkeletonBox(width: 48, height: 48, radius: AppRadius.value),
+                        SkeletonBox(width: 48, height: 48, radius: AppRadius.md),
                         Gap.h16,
                         FractionallySizedBox(widthFactor: 0.6, child: SkeletonBox(height: 16)),
                         Gap.h8,
@@ -123,7 +123,7 @@ class SkeletonLoader extends StatelessWidget {
           Gap.h8,
           FractionallySizedBox(widthFactor: 0.7, child: SkeletonBox(height: 12)),
           Gap.h24,
-          SkeletonBox(height: 160, radius: AppRadius.value),
+          SkeletonBox(height: 160, radius: AppRadius.lg),
         ],
       );
 }
@@ -141,7 +141,7 @@ class _SkeletonCard extends StatelessWidget {
       padding: AppSpacing.cardCompact,
       decoration: BoxDecoration(
         color: p.surfaceRaised,
-        borderRadius: AppRadius.all,
+        borderRadius: AppRadius.lgAll,
         border: Border.all(color: p.border),
       ),
       child: child,
@@ -151,7 +151,7 @@ class _SkeletonCard extends StatelessWidget {
 
 /// One placeholder bar or block.
 class SkeletonBox extends StatelessWidget {
-  const SkeletonBox({super.key, this.width, required this.height, this.radius = AppRadius.value});
+  const SkeletonBox({super.key, this.width, required this.height, this.radius = AppRadius.sm});
 
   final double? width;
   final double height;

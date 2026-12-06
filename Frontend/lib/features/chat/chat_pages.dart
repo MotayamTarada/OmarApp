@@ -261,6 +261,12 @@ class _Bubble extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: own ? BrovialColors.highlight : context.palette.surfaceMuted,
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(16),
+              topRight: const Radius.circular(16),
+              bottomLeft: Radius.circular(own ? 16 : 4),
+              bottomRight: Radius.circular(own ? 4 : 16),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

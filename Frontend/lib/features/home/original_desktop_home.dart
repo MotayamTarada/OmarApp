@@ -9,8 +9,8 @@ class _OriginalDesktopHome extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(color: context.palette.ink, borderRadius: AppRadius.all),
+          ColoredBox(
+            color: context.palette.ink,
             child: const _OriginalHero(),
           ),
           ColoredBox(
@@ -220,7 +220,7 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
       duration: duration,
       curve: AppMotion.curve,
       decoration: BoxDecoration(
-        borderRadius: AppRadius.all,
+        borderRadius: AppRadius.lgAll,
         border: Border.all(
           color: _active ? p.accent : p.onInkMuted.withValues(alpha: 0.65),
           width: _active ? 2 : 1,
@@ -228,7 +228,7 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
       ),
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: AppRadius.all,
+        borderRadius: AppRadius.lgAll,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: widget.onTap,
@@ -244,7 +244,7 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: BoxDecoration(color: p.accent, borderRadius: AppRadius.all),
+                  decoration: BoxDecoration(color: p.accent, borderRadius: AppRadius.mdAll),
                   child: Icon(widget.icon, size: 28, color: p.onAccent),
                 ),
                 if (widget.label != null) ...[
@@ -331,7 +331,7 @@ class _OriginalStepCard extends StatelessWidget {
           Container(
             width: 48,
             height: 48,
-            decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.all),
+            decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
             child: Icon(icon, color: p.onAccentSoft, size: 26),
           ),
           Gap.h24,

@@ -59,7 +59,7 @@ class DateField extends StatelessWidget {
       value: value == null ? null : formatDate(value!),
       child: InkWell(
         onTap: () => _pick(context),
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.circular(12),
         child: InputDecorator(
           isEmpty: false,
           decoration: InputDecoration(

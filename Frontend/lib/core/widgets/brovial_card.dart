@@ -64,7 +64,7 @@ class _BrovialCardState extends State<BrovialCard> {
         onHover: (v) => setState(() => _hovered = v),
         onFocusChange: (v) => setState(() => _focused = v),
         onHighlightChanged: (v) => setState(() => _pressed = v),
-        borderRadius: AppRadius.all,
+        borderRadius: AppRadius.lgAll,
         // The ring below shows focus; no grey focus wash on top of it.
         focusColor: Colors.transparent,
         child: content,
@@ -81,13 +81,13 @@ class _BrovialCardState extends State<BrovialCard> {
         curve: AppMotion.curve,
         decoration: BoxDecoration(
           color: widget.color ?? (widget.outlined ? Colors.transparent : surface),
-          borderRadius: AppRadius.all,
+          borderRadius: AppRadius.lgAll,
           border: Border.all(color: borderColor, width: _focused || widget.selected ? 2 : 1),
           boxShadow: widget.outlined ? null : (lifted ? AppShadows.raised(brightness) : AppShadows.card(brightness)),
         ),
         child: Material(
           type: MaterialType.transparency,
-          borderRadius: AppRadius.all,
+          borderRadius: AppRadius.lgAll,
           clipBehavior: Clip.antiAlias,
           child: content,
         ),

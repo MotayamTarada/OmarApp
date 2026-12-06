@@ -404,7 +404,7 @@ class _AppointmentChip extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: style.background,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero, side: BorderSide(color: style.border, width: 1.5)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4), side: BorderSide(color: style.border, width: 1.5)),
         child: InkWell(
           key: ValueKey('cal-appointment-${a.id}'),
           onTap: () => context.go('/admin/termine/${a.id}'),
@@ -596,7 +596,7 @@ class _AppointmentBlock extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: style.background,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero, side: BorderSide(color: style.border, width: 2)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6), side: BorderSide(color: style.border, width: 2)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           key: ValueKey('cal-appointment-${a.id}'),
