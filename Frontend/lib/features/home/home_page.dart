@@ -30,37 +30,25 @@ class HomePage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (desktop)
-            ContentWidth(
-              verticalPadding: 28,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Expanded(flex: 4, child: _Hero(inDesktopColumn: true)),
-                  const SizedBox(width: 32),
-                  Expanded(
-                    flex: 6,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(context.l10n.homeServicesTitle, style: context.textStyles.titleLarge),
-                        const SizedBox(height: 12),
-                        const ServiceGrid(compact: true),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else
-            const _Hero(),
+          _Hero(desktop: desktop),
           const _Steps(),
-          if (!desktop) const ContentWidth(child: ServiceGrid(compact: true)),
+          ContentWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (desktop) ...[
+                  Text(context.l10n.homeServicesTitle, style: context.textStyles.titleLarge),
+                  Gap.h12,
+                ],
+                const ServiceGrid(compact: true),
+              ],
+            ),
+          ),
+          const HomeReferencesSection(),
           const _TrustStrip(),
           const _TrustSection(),
-          const HomeReferencesSection(),
           const _CtaBanner(),
-          const AppFooter(),
+          AppFooter(showCompanyDetails: desktop),
         ],
       ),
     );
@@ -68,9 +56,9 @@ class HomePage extends StatelessWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({this.inDesktopColumn = false});
+  const _Hero({required this.desktop});
 
-  final bool inDesktopColumn;
+  final bool desktop;
 
   void _startRequest(BuildContext context) => context.go(AppRoutes.newRequest);
 
@@ -95,7 +83,7 @@ class _Hero extends StatelessWidget {
     final text = context.textStyles;
     final german = Localizations.localeOf(context).languageCode == 'de';
     final compact = Breakpoints.isCompact(context);
-    final content = Column(
+    final introduction = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Align(
@@ -144,9 +132,13 @@ class _Hero extends StatelessWidget {
         Gap.h4,
         Text(german ? 'Alle Gewerke. Ein Ansprechpartner.' : 'Every trade. One point of contact.',
             style: text.bodyMedium),
-        Gap.h16,
+      ],
+    );
+    final actions = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
         LayoutBuilder(builder: (context, constraints) {
-          final actions = [
+          final cards = [
             _HomeAction(
               key: const ValueKey('home-start-request'),
               title: german ? 'Anfrage starten' : 'Start a request',
@@ -174,7 +166,7 @@ class _Hero extends StatelessWidget {
           return ResponsiveGrid(
             columns: constraints.maxWidth >= 740 ? 3 : 1,
             spacing: 8,
-            children: actions,
+            children: cards,
           );
         }),
         Gap.h16,
@@ -195,9 +187,22 @@ class _Hero extends StatelessWidget {
         ),
       ],
     );
-    return inDesktopColumn
-        ? content
-        : ContentWidth(verticalPadding: compact ? 12 : 28, child: content);
+    return ContentWidth(
+      verticalPadding: compact ? 12 : 28,
+      child: desktop
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(flex: 6, child: introduction),
+                const SizedBox(width: 32),
+                Expanded(flex: 5, child: actions),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [introduction, Gap.h16, actions],
+            ),
+    );
   }
 }
 

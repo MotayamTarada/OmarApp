@@ -35,15 +35,19 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('desktop places the same service grid to the right of the actions', (tester) async {
+  testWidgets('desktop shows the actions beside the heading and services underneath', (tester) async {
     final action = find.byKey(const ValueKey('home-start-request'));
     final tile = find.byKey(const ValueKey('service-card-1'));
+    final title = find.text('Handwerker\nin deiner Nähe.', findRichText: true);
     await pumpBrovialApp(tester, size: desktopSize);
-    expect(tester.getTopLeft(tile).dx, greaterThan(tester.getBottomRight(action).dx));
-    expect(tester.getTopLeft(tile).dy, lessThan(tester.getBottomRight(action).dy));
+    expect(tester.getTopLeft(action).dx, greaterThan(tester.getBottomRight(title).dx));
+    expect(tester.getTopLeft(tile).dy, greaterThan(tester.getBottomRight(action).dy));
+    expect(find.text('Westbahnhof 5'), findsOneWidget);
+    expect(find.text('Öffnungszeiten'), findsOneWidget);
 
     await pumpBrovialApp(tester, size: phoneSize);
     expect(tester.getTopLeft(tile).dy, greaterThan(tester.getBottomRight(action).dy));
+    expect(find.text('Öffnungszeiten'), findsNothing);
   });
 
   for (final language in ['de', 'en']) {
