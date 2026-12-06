@@ -65,7 +65,7 @@ class BrovialLogo extends StatelessWidget {
                 Text(
                   handwerk ? 'HANDWERK' : 'GMBH',
                   style: TextStyle(
-                    color: foreground,
+                    color: handwerk && onDark ? p.accent : foreground,
                     fontSize: size * 0.34,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.5,

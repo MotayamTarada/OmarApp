@@ -345,7 +345,15 @@ class _ProjectLocationDialogState extends State<_ProjectLocationDialog> {
     final german = Localizations.localeOf(context).languageCode == 'de';
     return AlertDialog(
       scrollable: true,
-      title: Text(german ? 'Standort auswählen' : 'Choose location'),
+      constraints: const BoxConstraints(maxWidth: 340),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      titlePadding: const EdgeInsets.fromLTRB(18, 16, 18, 0),
+      contentPadding: const EdgeInsets.fromLTRB(18, 12, 18, 8),
+      actionsPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      title: Text(
+        german ? 'Standort auswählen' : 'Choose location',
+        style: context.textStyles.titleLarge,
+      ),
       content: Form(
         key: _form,
         child: AutofillGroup(
@@ -354,7 +362,7 @@ class _ProjectLocationDialogState extends State<_ProjectLocationDialog> {
             children: [
               TextFormField(
                 controller: _zip,
-                decoration: InputDecoration(labelText: l10n.formFieldZip),
+                decoration: InputDecoration(labelText: l10n.formFieldZip, counterText: ''),
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 autofillHints: const [AutofillHints.postalCode],
@@ -364,10 +372,12 @@ class _ProjectLocationDialogState extends State<_ProjectLocationDialog> {
                     ? null
                     : (german ? 'Bitte fünf Ziffern eingeben.' : 'Enter five digits.'),
               ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _city,
                 decoration: InputDecoration(
                   labelText: l10n.formFieldCity,
+                  counterText: '',
                   helperText: !_lookupFinished
                       ? null
                       : (_places.isEmpty
