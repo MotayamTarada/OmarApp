@@ -35,18 +35,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('desktop shows the actions beside the heading and services underneath', (tester) async {
+  testWidgets('desktop restores the original hero mosaic, colors and full catalog below', (tester) async {
     final action = find.byKey(const ValueKey('home-start-request'));
-    final tile = find.byKey(const ValueKey('service-card-1'));
-    final title = find.text('Handwerker\nin deiner Nähe.', findRichText: true);
+    final heroTile = find.byKey(const ValueKey('hero-service-1'));
+    final catalogTile = find.byKey(const ValueKey('service-card-1'));
     await pumpBrovialApp(tester, size: desktopSize);
-    expect(tester.getTopLeft(action).dx, greaterThan(tester.getBottomRight(title).dx));
-    expect(tester.getTopLeft(tile).dy, greaterThan(tester.getBottomRight(action).dy));
-    expect(find.text('Westbahnhof 5'), findsOneWidget);
+    expect(tester.getTopLeft(heroTile).dx, greaterThan(tester.getTopLeft(action).dx));
+    expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(heroTile).dy));
+    expect(find.text('Alle Gewerke.\nEine App.', findRichText: true), findsOneWidget);
+    expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFFFFC400));
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, const Color(0xFF111111));
     expect(find.text('Öffnungszeiten'), findsOneWidget);
+    expect(find.text('Besichtigung buchen'), findsOneWidget);
 
     await pumpBrovialApp(tester, size: phoneSize);
-    expect(tester.getTopLeft(tile).dy, greaterThan(tester.getBottomRight(action).dy));
+    expect(heroTile, findsNothing);
+    expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(find.text('Öffnungszeiten'), findsNothing);
   });
 

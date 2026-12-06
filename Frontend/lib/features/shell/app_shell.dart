@@ -9,6 +9,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/brovial_logo.dart';
 import '../../models/project_location.dart';
@@ -29,6 +30,16 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (location == AppRoutes.home && Breakpoints.isExpanded(context)) {
+      return Theme(
+        data: AppTheme.originalDesktop(Theme.of(context).brightness),
+        child: Builder(builder: (context) => _buildShell(context, original: true)),
+      );
+    }
+    return _buildShell(context);
+  }
+
+  Widget _buildShell(BuildContext context, {bool original = false}) {
     // Full link bar only where all links, buttons and the logo fit (guest,
     // customer and admin, German and English); narrower screens get the menu.
     final auth = context.watch<AuthProvider>();
@@ -39,9 +50,9 @@ class AppShell extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: home ? 70 : 72,
-        backgroundColor: palette.surface,
-        foregroundColor: palette.text,
+        toolbarHeight: original ? 68 : (home ? 70 : 72),
+        backgroundColor: original ? palette.ink : palette.surface,
+        foregroundColor: original ? palette.onInk : palette.text,
         surfaceTintColor: Colors.transparent,
         titleSpacing: wide ? 32 : 16,
         title: Semantics(
@@ -52,7 +63,9 @@ class AppShell extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: const BrovialLogo(onDark: false, size: 29, handwerk: true),
+              child: original
+                  ? const BrovialLogo(original: true)
+                  : const BrovialLogo(onDark: false, size: 29, handwerk: true),
             ),
           ),
         ),
@@ -66,7 +79,7 @@ class AppShell extends StatelessWidget {
               onPressed: () => context.go(AppRoutes.notifications),
               icon: const Icon(Icons.notifications_none_rounded),
             ),
-          if (wide) ..._wideActions(context, auth),
+          if (wide) ..._wideActions(context, auth, original: original),
           if (!wide)
             Builder(
               builder: (context) =>
@@ -83,14 +96,14 @@ class AppShell extends StatelessWidget {
     );
   }
 
-  List<Widget> _wideActions(BuildContext context, AuthProvider auth) {
+  List<Widget> _wideActions(BuildContext context, AuthProvider auth, {required bool original}) {
     final l10n = context.l10n;
     return [
-      _BarLink(label: l10n.navServices, path: AppRoutes.services, location: location),
-      _BarLink(label: l10n.navReferences, path: AppRoutes.references, location: location),
-      _BarLink(label: l10n.navContact, path: AppRoutes.contact, location: location),
-      if (auth.isCustomer) _BarLink(label: l10n.navRequests, path: AppRoutes.requests, location: location),
-      if (auth.isAdmin) _BarLink(label: l10n.navAdmin, path: AppRoutes.admin, location: location),
+      _BarLink(label: l10n.navServices, path: AppRoutes.services, location: location, onDark: original),
+      _BarLink(label: l10n.navReferences, path: AppRoutes.references, location: location, onDark: original),
+      _BarLink(label: l10n.navContact, path: AppRoutes.contact, location: location, onDark: original),
+      if (auth.isCustomer) _BarLink(label: l10n.navRequests, path: AppRoutes.requests, location: location, onDark: original),
+      if (auth.isAdmin) _BarLink(label: l10n.navAdmin, path: AppRoutes.admin, location: location, onDark: original),
       const SizedBox(width: 12),
       if (auth.isAuthenticated) ...[
         if (auth.isCustomer) ...[
@@ -99,7 +112,7 @@ class AppShell extends StatelessWidget {
         ],
         _AccountMenu(name: auth.user?.firstName ?? ''),
       ] else ...[
-        _BarLink(label: l10n.navLogin, path: AppRoutes.login, location: location),
+        _BarLink(label: l10n.navLogin, path: AppRoutes.login, location: location, onDark: original),
         const SizedBox(width: 8),
         FilledButton(onPressed: () => context.go(AppRoutes.register), child: Text(l10n.navRegister)),
       ],
@@ -183,11 +196,12 @@ class _HomeNavigation extends StatelessWidget {
 }
 
 class _BarLink extends StatelessWidget {
-  const _BarLink({required this.label, required this.path, required this.location});
+  const _BarLink({required this.label, required this.path, required this.location, this.onDark = false});
 
   final String label;
   final String path;
   final String location;
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +212,7 @@ class _BarLink extends StatelessWidget {
       child: TextButton(
         onPressed: () => context.go(path),
         style: TextButton.styleFrom(
-          foregroundColor: active ? p.accent : p.text,
+          foregroundColor: active ? p.accent : (onDark ? p.onInk : p.text),
           padding: const EdgeInsets.symmetric(horizontal: 14),
         ),
         child: Column(

@@ -7,16 +7,24 @@ import '../../core/external_links.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/theme_context.dart';
 import '../../core/widgets/app_footer.dart';
 import '../../core/widgets/brovial_button.dart';
+import '../../core/widgets/brovial_card.dart';
 import '../../core/widgets/section_header.dart';
 import '../../models/project_location.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/catalog_provider.dart';
 import '../catalog/widgets/service_grid.dart';
+import '../catalog/widgets/service_icon.dart';
+import '../contact/contact_section.dart';
 import '../references/reference_pages.dart' show HomeReferencesSection;
+
+part 'original_desktop_home.dart';
 
 /// Start page: hero, how it works, services, trust, references, call to
 /// action, footer.
@@ -25,56 +33,43 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final desktop = Breakpoints.isExpanded(context);
-    return SingleChildScrollView(
+    if (Breakpoints.isExpanded(context)) return const _OriginalDesktopHome();
+    return const SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Hero(desktop: desktop),
-          const _Steps(),
-          ContentWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (desktop) ...[
-                  Text(context.l10n.homeServicesTitle, style: context.textStyles.titleLarge),
-                  Gap.h12,
-                ],
-                const ServiceGrid(compact: true),
-              ],
-            ),
-          ),
-          const HomeReferencesSection(),
-          const _TrustStrip(),
-          const _TrustSection(),
-          const _CtaBanner(),
-          AppFooter(showCompanyDetails: desktop),
+          _Hero(),
+          _Steps(),
+          ContentWidth(child: ServiceGrid(compact: true)),
+          HomeReferencesSection(),
+          _TrustStrip(),
+          _TrustSection(),
+          _CtaBanner(),
+          AppFooter(),
         ],
       ),
     );
   }
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero({required this.desktop});
+Future<void> _selectProjectLocation(BuildContext context) async {
+  final selection = context.read<ProjectLocation>();
+  final profile = context.read<AuthProvider>().user;
+  final address = await showDialog<ProjectAddress>(
+    context: context,
+    builder: (_) => _ProjectLocationDialog(
+      initial: selection.value ?? (street: profile?.street ?? '', zip: profile?.zip ?? '', city: profile?.city ?? ''),
+    ),
+  );
+  if (context.mounted && address != null) {
+    selection.value = address;
+  }
+}
 
-  final bool desktop;
+class _Hero extends StatelessWidget {
+  const _Hero();
 
   void _startRequest(BuildContext context) => context.go(AppRoutes.newRequest);
-
-  Future<void> _selectLocation(BuildContext context) async {
-    final selection = context.read<ProjectLocation>();
-    final profile = context.read<AuthProvider>().user;
-    final address = await showDialog<ProjectAddress>(
-      context: context,
-      builder: (_) => _ProjectLocationDialog(
-        initial: selection.value ?? (street: profile?.street ?? '', zip: profile?.zip ?? '', city: profile?.city ?? ''),
-      ),
-    );
-    if (context.mounted && address != null) {
-      selection.value = address;
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +84,7 @@ class _Hero extends StatelessWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: InkWell(
-            onTap: () => _selectLocation(context),
+            onTap: () => _selectProjectLocation(context),
             borderRadius: BorderRadius.circular(12),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -189,19 +184,10 @@ class _Hero extends StatelessWidget {
     );
     return ContentWidth(
       verticalPadding: compact ? 12 : 28,
-      child: desktop
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(flex: 6, child: introduction),
-                const SizedBox(width: 32),
-                Expanded(flex: 5, child: actions),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [introduction, Gap.h16, actions],
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [introduction, Gap.h16, actions],
+      ),
     );
   }
 }

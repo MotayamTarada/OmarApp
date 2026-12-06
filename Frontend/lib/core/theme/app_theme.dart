@@ -21,11 +21,16 @@ abstract final class AppTheme {
   static ThemeData light() => _build(Brightness.light, BrovialPalette.light);
   static ThemeData dark() => _build(Brightness.dark, BrovialPalette.dark);
 
+  static ThemeData originalDesktop(Brightness brightness) => _build(
+    brightness,
+    brightness == Brightness.dark ? BrovialPalette.originalDark : BrovialPalette.originalLight,
+  );
+
   static ColorScheme _scheme(Brightness brightness, BrovialPalette p) {
     final dark = brightness == Brightness.dark;
     return ColorScheme(
       brightness: brightness,
-      primary: dark ? p.accent : p.ink,
+      primary: dark || p.accent == BrovialColors.originalYellow ? p.accent : p.ink,
       onPrimary: p.onAccent,
       primaryContainer: p.tone(StatusTone.accent).background,
       onPrimaryContainer: p.tone(StatusTone.accent).foreground,
@@ -135,10 +140,14 @@ abstract final class AppTheme {
           backgroundColor: WidgetStateProperty.resolveWith((s) {
             if (s.contains(WidgetState.disabled)) return p.surfaceMuted;
             if (s.contains(WidgetState.pressed)) {
-              return dark ? BrovialColors.highlightPressed : p.ink;
+              return p.accent == BrovialColors.originalYellow
+                  ? const Color(0xFFEBB400)
+                  : dark ? BrovialColors.highlightPressed : p.ink;
             }
             if (s.contains(WidgetState.hovered)) {
-              return dark ? BrovialColors.highlightHover : p.inkRaised;
+              return p.accent == BrovialColors.originalYellow
+                  ? const Color(0xFFFFD02E)
+                  : dark ? BrovialColors.highlightHover : p.inkRaised;
             }
             return p.accent;
           }),

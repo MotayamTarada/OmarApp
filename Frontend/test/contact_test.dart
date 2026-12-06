@@ -20,7 +20,7 @@ Finder inSection(String text) => find.descendant(of: section, matching: find.tex
 
 void main() {
   testWidgets('Ocean Blue brand in the app bar', (tester) async {
-    await pumpBrovialApp(tester);
+    await pumpBrovialApp(tester, size: phoneSize);
     final logos = tester.widgetList<Image>(find.descendant(of: find.byType(BrovialLogo), matching: find.byType(Image)));
     expect(logos, isNotEmpty);
     for (final image in logos) {

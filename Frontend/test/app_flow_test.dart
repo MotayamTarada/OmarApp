@@ -17,9 +17,10 @@ void main() {
         await pumpBrovialApp(tester, size: size);
 
         expect(find.byType(HomePage), findsOneWidget);
-        expect(find.text('Handwerker\nin deiner Nähe.', findRichText: true), findsOneWidget);
+        final desktop = label == 'desktop';
+        expect(find.text(desktop ? 'Alle Gewerke.\nEine App.' : 'Handwerker\nin deiner Nähe.', findRichText: true), findsOneWidget);
         expect(find.textContaining('Alle Gewerke.'), findsWidgets);
-        expect(find.text('In 3 Schritten zum Handwerker'), findsOneWidget);
+        expect(find.text(desktop ? "So funktioniert's" : 'In 3 Schritten zum Handwerker'), findsOneWidget);
         expect(find.text('Besichtigung buchen'), findsOneWidget);
         expect(find.byType(ServiceCard), findsNWidgets(15));
         for (final name in seededServiceNames.where((name) => name != 'Gartenarbeiten')) {

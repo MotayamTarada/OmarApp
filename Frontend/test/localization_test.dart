@@ -72,10 +72,10 @@ void main() {
 
       // Next start: English again.
       await pumpBrovialApp(tester, languageStorage: storage);
-      expect(find.text('Find a tradesperson in 3 steps'), findsOneWidget);
+      expect(find.text('How it works'), findsOneWidget);
 
       await chooseLanguage(tester, 'de');
-      expect(find.text('In 3 Schritten zum Handwerker'), findsOneWidget);
+      expect(find.text("So funktioniert's"), findsOneWidget);
       expect(storage.value, 'de');
     });
 

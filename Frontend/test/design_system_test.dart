@@ -47,7 +47,7 @@ void main() {
           final theme = ThemeModeProvider(InMemoryThemeStorage(dark ? 'dark' : 'light'));
           await theme.restore();
           await pumpBrovialApp(tester, size: size, themeProvider: theme);
-          expect(find.text('In 3 Schritten zum Handwerker'), findsOneWidget);
+          expect(find.text(size == desktopSize ? "So funktioniert's" : 'In 3 Schritten zum Handwerker'), findsOneWidget);
           expect(find.text('Besichtigung buchen'), findsOneWidget);
           expect(find.byKey(const ValueKey('home-trust')), findsOneWidget);
           expect(find.text('Angebot vor Arbeitsbeginn'), findsOneWidget);
