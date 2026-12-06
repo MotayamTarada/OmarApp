@@ -117,7 +117,7 @@ class ContactPage extends StatelessWidget {
     return const SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [ContactSection(), AppFooter()],
+        children: [ContactSection(), AppFooter(showOnPhone: true)],
       ),
     );
   }

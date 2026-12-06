@@ -29,6 +29,9 @@ void main() {
     expect(find.text('BROVIAL'), findsNothing, reason: 'the old text logo is gone');
     final inBar = find.descendant(of: find.byType(AppBar), matching: find.text('Brovial'));
     expect(inBar, findsOneWidget);
+    expect(tester.widget<Text>(inBar).style?.fontSize, 33);
+    final handwerk = find.descendant(of: find.byType(AppBar), matching: find.text('HANDWERK'));
+    expect(tester.widget<Text>(handwerk).style?.fontSize, greaterThan(8));
     expect(tester.takeException(), isNull);
   });
 
@@ -125,6 +128,11 @@ void main() {
         expect(find.descendant(of: footer, matching: find.text(name)), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
+      if (size == phoneSize) {
+        await tapVisible(tester, find.byKey(const ValueKey('footer-imprint')));
+        expect(find.byKey(const ValueKey('legal-imprint')), findsOneWidget);
+        expect(find.byKey(const ValueKey('footer-legal')), findsNothing);
+      }
     });
   }
 }

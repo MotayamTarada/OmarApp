@@ -123,7 +123,7 @@ class _Hero extends StatelessWidget {
                 style: TextStyle(color: palette.accent)),
           ]),
           style: text.displaySmall?.copyWith(
-            fontSize: compact ? 34 : 48,
+            fontSize: compact ? 36 : 48,
             height: 1.16,
             color: palette.text,
           ),
@@ -204,6 +204,7 @@ class _HomeAction extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.primary = false,
+    this.onDark = false,
     this.minimumHeight = 0,
   });
 
@@ -212,14 +213,23 @@ class _HomeAction extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final bool primary;
+  final bool onDark;
   final double minimumHeight;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final foreground = primary ? p.onInk : p.text;
+    final background = onDark
+        ? (primary ? p.accent : p.inkRaised)
+        : (primary ? p.ink : p.surfaceMuted);
+    final foreground = onDark
+        ? (primary ? p.onAccent : p.onInk)
+        : (primary ? p.onInk : p.text);
+    final subtitleColor = onDark
+        ? (primary ? p.onAccent : p.onInkMuted)
+        : (primary ? p.onInkMuted : p.accent);
     return Material(
-      color: primary ? p.ink : p.surfaceMuted,
+      color: background,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -241,7 +251,7 @@ class _HomeAction extends StatelessWidget {
                       color: foreground, fontSize: minimumHeight > 0 ? 17 : null)),
                       Gap.h4,
                       Text(subtitle, style: context.textStyles.bodySmall?.copyWith(
-                          color: primary ? p.onInkMuted : p.accent)),
+                          color: subtitleColor)),
                     ],
                   ),
                 ),

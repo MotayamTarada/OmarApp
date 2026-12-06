@@ -10,10 +10,13 @@ class _OriginalDesktopHome extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ColoredBox(
-            color: context.homeIntroSurface,
+            color: context.desktopHomeIntroSurface,
             child: const _OriginalHero(),
           ),
-          const _OriginalSteps(),
+          ColoredBox(
+            color: context.palette.surfaceMuted,
+            child: const _OriginalSteps(),
+          ),
           const _OriginalServicesSection(),
           const _TrustSection(),
           const HomeReferencesSection(),
@@ -48,7 +51,7 @@ class _OriginalHero extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(l10n.homeHeroEyebrow.toUpperCase(),
-                    style: text.labelLarge?.copyWith(color: p.text, letterSpacing: 1.6, fontWeight: FontWeight.w700)),
+                    style: text.labelLarge?.copyWith(color: p.onInkMuted, letterSpacing: 1.6, fontWeight: FontWeight.w700)),
                 Gap.h16,
                 Semantics(
                   header: true,
@@ -57,17 +60,17 @@ class _OriginalHero extends StatelessWidget {
                       for (final (index, line) in titleLines.indexed)
                         TextSpan(
                           text: index == 0 ? '$line\n' : line,
-                          style: index == 0 ? null : TextStyle(color: p.accent),
+                          style: index == 0 ? null : TextStyle(color: p.onInkMuted),
                         ),
                     ]),
-                    style: text.displayMedium?.copyWith(color: p.text),
+                    style: text.displayMedium?.copyWith(color: p.onInk, fontSize: 48),
                   ),
                 ),
                 Gap.h16,
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 560),
                   child: Text(l10n.homeHeroSubtitle,
-                      style: text.bodyLarge?.copyWith(color: p.textMuted, height: 1.55)),
+                      style: text.bodyLarge?.copyWith(color: p.onInkMuted, height: 1.55)),
                 ),
                 Gap.h24,
                 ConstrainedBox(
@@ -81,6 +84,7 @@ class _OriginalHero extends StatelessWidget {
                         subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
                         icon: Icons.description_outlined,
                         primary: true,
+                        onDark: true,
                         minimumHeight: 78,
                         onTap: () => context.go(AppRoutes.newRequest),
                       ),
@@ -90,6 +94,7 @@ class _OriginalHero extends StatelessWidget {
                         title: german ? 'Besichtigung buchen' : 'Book an inspection',
                         subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
                         icon: Icons.calendar_month_outlined,
+                        onDark: true,
                         minimumHeight: 78,
                         onTap: () => context.go(context.read<AuthProvider>().isCustomer
                             ? AppRoutes.standaloneInspection
@@ -101,6 +106,7 @@ class _OriginalHero extends StatelessWidget {
                 Gap.h12,
                 TextButton.icon(
                   onPressed: () => _selectProjectLocation(context),
+                  style: TextButton.styleFrom(foregroundColor: p.onInk),
                   icon: const Icon(Icons.location_on_outlined, size: 20),
                   label: Text(german ? 'Standort auswählen' : 'Choose location'),
                 ),
@@ -113,9 +119,9 @@ class _OriginalHero extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.check_circle_outline, color: p.accent, size: 18),
+                          Icon(Icons.check_circle_outline, color: p.onInkMuted, size: 18),
                           Gap.w8,
-                          Flexible(child: Text(bullet, style: text.bodyMedium)),
+                          Flexible(child: Text(bullet, style: text.bodyMedium?.copyWith(color: p.onInk))),
                         ],
                       ),
                   ],
@@ -215,9 +221,9 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
       duration: duration,
       curve: AppMotion.curve,
       decoration: BoxDecoration(
-        color: p.surfaceMuted,
+        color: p.inkRaised,
         borderRadius: AppRadius.lgAll,
-        border: Border.all(color: _active ? p.accent : p.border, width: _active ? 2 : 1),
+        border: Border.all(color: _active ? p.onInkMuted : Colors.transparent, width: 2),
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -237,8 +243,8 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: BoxDecoration(color: context.homeIntroSurface, borderRadius: AppRadius.mdAll),
-                  child: Icon(widget.icon, size: 28, color: p.text),
+                  decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
+                  child: Icon(widget.icon, size: 28, color: p.onAccentSoft),
                 ),
                 if (widget.label != null) ...[
                   Gap.h12,
@@ -247,7 +253,7 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: context.textStyles.titleSmall?.copyWith(color: p.text, height: 1.25),
+                    style: context.textStyles.titleSmall?.copyWith(color: p.onInk, height: 1.25),
                   ),
                 ],
               ],

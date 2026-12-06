@@ -35,13 +35,14 @@ class AppShell extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= fullNavBarWidth(auth);
     final l10n = context.l10n;
     final home = location == AppRoutes.home;
+    final darkHeader = home && Breakpoints.isExpanded(context);
     final palette = context.palette;
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: home ? 70 : 72,
-        backgroundColor: home ? context.homeIntroSurface : palette.surface,
-        foregroundColor: palette.text,
+        toolbarHeight: 76,
+        backgroundColor: darkHeader ? context.desktopHomeIntroSurface : (home ? context.homeIntroSurface : palette.surface),
+        foregroundColor: darkHeader ? palette.onInk : palette.text,
         surfaceTintColor: Colors.transparent,
         titleSpacing: wide ? 32 : 16,
         title: Semantics(
@@ -52,12 +53,12 @@ class AppShell extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: const BrovialLogo(onDark: false, size: 29, handwerk: true),
+              child: BrovialLogo(onDark: darkHeader || context.isDark, size: 33, handwerk: true),
             ),
           ),
         ),
         actions: [
-          if (!home || !Breakpoints.isCompact(context)) const LanguageSwitch(),
+          if (!home || !Breakpoints.isCompact(context)) LanguageSwitch(onDark: darkHeader),
           if (auth.isAuthenticated)
             const _NotificationBell()
           else if (home && !wide)
@@ -198,7 +199,7 @@ class _BarLink extends StatelessWidget {
       child: TextButton(
         onPressed: () => context.go(path),
         style: TextButton.styleFrom(
-          foregroundColor: active ? p.accent : p.text,
+          foregroundColor: location == AppRoutes.home ? p.onInk : (active ? p.accent : p.text),
           padding: const EdgeInsets.symmetric(horizontal: 14),
         ),
         child: Column(
@@ -391,7 +392,9 @@ class _NotificationBell extends StatelessWidget {
 
 /// DE / EN switch in the app bar. Language names are shown in their own language.
 class LanguageSwitch extends StatelessWidget {
-  const LanguageSwitch({super.key});
+  const LanguageSwitch({super.key, this.onDark = false});
+
+  final bool onDark;
 
   static const _names = {'de': 'Deutsch', 'en': 'English'};
 
@@ -400,6 +403,7 @@ class LanguageSwitch extends StatelessWidget {
     final l10n = context.l10n;
     final locale = context.watch<LocaleProvider>();
     final code = locale.languageCode;
+    final color = onDark ? context.palette.onInk : context.palette.text;
     final compact = Breakpoints.isCompact(context);
     return PopupMenuButton<String>(
       key: const ValueKey('language-switch'),
@@ -416,8 +420,8 @@ class LanguageSwitch extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Phones: no globe, so bell, switch and menu fit next to the logo.
-            if (!compact) ...[const Icon(Icons.language_rounded, size: 20), const SizedBox(width: 4)],
-            Text(code.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w700)),
+            if (!compact) ...[Icon(Icons.language_rounded, size: 20, color: color), const SizedBox(width: 4)],
+            Text(code.toUpperCase(), style: TextStyle(fontWeight: FontWeight.w700, color: color)),
           ],
         ),
       ),

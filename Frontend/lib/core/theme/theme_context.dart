@@ -7,6 +7,7 @@ import 'app_colors.dart';
 extension BrovialThemeContext on BuildContext {
   BrovialPalette get palette => Theme.of(this).extension<BrovialPalette>() ?? BrovialPalette.light;
   Color get homeIntroSurface => isDark ? palette.inkRaised : BrovialColors.oceanIntro;
+  Color get desktopHomeIntroSurface => isDark ? palette.ink : BrovialColors.oceanDesktopIntro;
   ColorScheme get colors => Theme.of(this).colorScheme;
   TextTheme get textStyles => Theme.of(this).textTheme;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;

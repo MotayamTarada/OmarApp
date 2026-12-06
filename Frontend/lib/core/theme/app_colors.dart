@@ -17,6 +17,7 @@ abstract final class BrovialColors {
   static const Color oceanAccent = Color(0xFF2465A4);
   static const Color oceanBackground = Color(0xFFEDF4FC);
   static const Color oceanIntro = Color(0xFFC6DAF0);
+  static const Color oceanDesktopIntro = Color(0xFF102D4C);
   static const Color oceanSelected = Color(0xFFDCE9F8);
 
   static const Color black = oceanPrimary;

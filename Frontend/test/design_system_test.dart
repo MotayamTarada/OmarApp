@@ -52,7 +52,12 @@ void main() {
           expect(find.byKey(const ValueKey('home-trust')), findsOneWidget);
           expect(find.text('Angebot vor Arbeitsbeginn'), findsOneWidget);
           expect(find.byKey(const ValueKey('service-card-1')), findsOneWidget);
-          await tester.scrollUntilVisible(find.byKey(const ValueKey('footer-legal')), 400, scrollable: find.byType(Scrollable).first);
+          final footer = find.byKey(const ValueKey('footer-legal'));
+          if (size == desktopSize) {
+            await tester.scrollUntilVisible(footer, 400, scrollable: find.byType(Scrollable).first);
+          } else {
+            expect(footer, findsNothing);
+          }
           expect(tester.takeException(), isNull);
         });
       }

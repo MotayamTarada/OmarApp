@@ -9,13 +9,22 @@ import '../router/app_routes.dart';
 import '../theme/theme_context.dart';
 
 class AppFooter extends StatelessWidget {
-  const AppFooter({super.key, this.showCompanyDetails = false});
+  const AppFooter({
+    super.key,
+    this.showCompanyDetails = false,
+    this.showOnPhone = false,
+  });
 
   final bool showCompanyDetails;
+  final bool showOnPhone;
 
   @override
   Widget build(BuildContext context) {
+    if (!showOnPhone && Breakpoints.isCompact(context)) {
+      return const SizedBox.shrink();
+    }
     final l10n = context.l10n;
+    final denseLinks = Breakpoints.isExpanded(context);
     final p = context.palette;
     final links = [
       ('imprint', l10n.footerImprint, AppRoutes.imprint),
@@ -30,6 +39,11 @@ class AppFooter extends StatelessWidget {
           TextButton(
             key: ValueKey('footer-$id'),
             onPressed: () => context.go(route),
+            style: denseLinks ? TextButton.styleFrom(
+              minimumSize: const Size(0, 28),
+              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 3),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ) : null,
             child: Text(label, textAlign: TextAlign.center, style: TextStyle(color: p.text)),
           ),
       ],
@@ -55,7 +69,7 @@ class AppFooter extends StatelessWidget {
                   const SizedBox(height: 8),
                   const Text(CompanyInfo.street),
                   const Text(CompanyInfo.zipCity),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 3),
                   for (final (label, uri) in [
                     (CompanyInfo.email, CompanyInfo.emailUri),
                     (CompanyInfo.phone, CompanyInfo.phoneUri),
@@ -63,8 +77,9 @@ class AppFooter extends StatelessWidget {
                     TextButton(
                       onPressed: () => openContactLink(context, uri, label),
                       style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
-                        minimumSize: const Size(0, 40),
+                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 3),
+                        minimumSize: const Size(0, 28),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         alignment: AlignmentDirectional.centerStart,
                       ),
                       child: Text(label),
@@ -81,7 +96,7 @@ class AppFooter extends StatelessWidget {
                   Text(german ? 'Öffnungszeiten' : 'Opening hours', style: text.titleMedium),
                   const SizedBox(height: 8),
                   Text(german ? 'Montag bis Freitag · 08:00–19:00 Uhr' : 'Monday to Friday · 08:00–19:00'),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   legalLinks,
                 ],
               ),

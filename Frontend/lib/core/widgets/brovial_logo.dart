@@ -43,7 +43,7 @@ class BrovialLogo extends StatelessWidget {
                     color: foreground, fontSize: size, height: 1.05, letterSpacing: 0)),
                 const SizedBox(height: 3),
                 Text(handwerk ? 'HANDWERK' : 'GMBH', style: TextStyle(
-                    color: onDark ? p.onInkMuted : p.accent, fontSize: 8, letterSpacing: 2)),
+                    color: onDark ? p.onInkMuted : p.text, fontSize: handwerk ? size * 0.32 : 8, letterSpacing: 2)),
               ],
             ),
           ],
