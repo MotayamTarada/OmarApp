@@ -53,7 +53,7 @@ void main() {
     expect(find.byKey(const ValueKey('hero-our-work')), findsNothing);
     expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFF111111));
     const introBlack = Color(0xFF111111);
-    const actionGraphite = Color(0xFF2A2A2A);
+    const actionYellow = Color(0xFFF9D86F);
     expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, introBlack);
     expect(
       find.ancestor(of: find.text("So funktioniert's"), matching: find.byWidgetPredicate(
@@ -61,11 +61,15 @@ void main() {
       )),
       findsOneWidget,
     );
-    expect(
-      tester.widget<Material>(find.descendant(of: inspection, matching: find.byType(Material))).color,
-      actionGraphite,
-    );
-    expect(find.text('Öffnungszeiten'), findsOneWidget);
+    Color? cardColor(Finder card) => tester.widget<Material>(
+      find.descendant(of: card, matching: find.byType(Material)),
+    ).color;
+    expect(cardColor(action), actionYellow);
+    expect(cardColor(inspection), actionYellow);
+    final hours = find.text('Öffnungszeiten');
+    expect(find.ancestor(of: hours, matching: find.byWidgetPredicate(
+      (widget) => widget is ColoredBox && widget.color == introBlack,
+    )), findsOneWidget);
     final imprint = find.byKey(const ValueKey('footer-imprint'));
     final privacy = find.byKey(const ValueKey('footer-privacy'));
     final legalSpacing = tester.getCenter(privacy).dy - tester.getCenter(imprint).dy;
@@ -74,6 +78,8 @@ void main() {
 
     await pumpBrovialApp(tester, size: phoneSize);
     expect(heroTile, findsNothing);
+    expect(cardColor(action), actionYellow);
+    expect(cardColor(find.byKey(const ValueKey('home-inspection-action'))), actionYellow);
     expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(find.text('Öffnungszeiten'), findsNothing);
     expect(find.byKey(const ValueKey('footer-legal')), findsNothing);

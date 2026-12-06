@@ -96,6 +96,10 @@ void main() {
       for (final label in ['Verlässlich', 'Professionell', 'Regional']) {
         expect(find.descendant(of: action, matching: find.text(label)), findsOneWidget);
       }
+      expect(
+        tester.widget<Text>(find.descendant(of: action, matching: find.text('Professionell'))).style?.fontSize,
+        lessThan(tester.widget<Text>(find.descendant(of: action, matching: find.text('Regional'))).style!.fontSize!),
+      );
       await tester.ensureVisible(action);
       final details = find.byKey(const ValueKey('home-trust'));
       final beforeTap = tester.getTopLeft(details).dy;

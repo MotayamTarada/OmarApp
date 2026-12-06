@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 abstract final class BrovialColors {
   static const Color black = Color(0xFF111111);
   static const Color yellow = Color(0xFFE0A800);
+  static const Color lightYellow = Color(0xFFF9D86F);
   static const Color white = Color(0xFFFFFFFF);
 
   static const Color highlight = yellow;

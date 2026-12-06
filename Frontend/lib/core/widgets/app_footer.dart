@@ -26,6 +26,7 @@ class AppFooter extends StatelessWidget {
     final l10n = context.l10n;
     final denseLinks = Breakpoints.isExpanded(context);
     final p = context.palette;
+    final linkColor = showCompanyDetails ? p.onInk : p.text;
     final links = [
       ('imprint', l10n.footerImprint, AppRoutes.imprint),
       ('privacy', l10n.footerPrivacy, AppRoutes.privacy),
@@ -40,11 +41,12 @@ class AppFooter extends StatelessWidget {
             key: ValueKey('footer-$id'),
             onPressed: () => context.go(route),
             style: denseLinks ? TextButton.styleFrom(
+              foregroundColor: linkColor,
               minimumSize: const Size(0, 28),
               padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 3),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ) : null,
-            child: Text(label, textAlign: TextAlign.center, style: TextStyle(color: p.text)),
+            child: Text(label, textAlign: TextAlign.center, style: TextStyle(color: linkColor)),
           ),
       ],
     );
@@ -54,8 +56,9 @@ class AppFooter extends StatelessWidget {
 
     final german = Localizations.localeOf(context).languageCode == 'de';
     final text = context.textStyles;
+    final detailStyle = text.bodyMedium?.copyWith(color: p.onInkMuted);
     return ColoredBox(
-      color: p.accentSoft,
+      color: p.ink,
       child: ContentWidth(
         verticalPadding: 28,
         child: Row(
@@ -65,10 +68,10 @@ class AppFooter extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(CompanyInfo.name, style: text.titleLarge),
+                  Text(CompanyInfo.name, style: text.titleLarge?.copyWith(color: p.onInk)),
                   const SizedBox(height: 8),
-                  const Text(CompanyInfo.street),
-                  const Text(CompanyInfo.zipCity),
+                  Text(CompanyInfo.street, style: detailStyle),
+                  Text(CompanyInfo.zipCity, style: detailStyle),
                   const SizedBox(height: 3),
                   for (final (label, uri) in [
                     (CompanyInfo.email, CompanyInfo.emailUri),
@@ -77,6 +80,7 @@ class AppFooter extends StatelessWidget {
                     TextButton(
                       onPressed: () => openContactLink(context, uri, label),
                       style: TextButton.styleFrom(
+                        foregroundColor: p.onInk,
                         padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 3),
                         minimumSize: const Size(0, 28),
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -93,9 +97,12 @@ class AppFooter extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(german ? 'Öffnungszeiten' : 'Opening hours', style: text.titleMedium),
+                  Text(german ? 'Öffnungszeiten' : 'Opening hours', style: text.titleMedium?.copyWith(color: p.onInk)),
                   const SizedBox(height: 8),
-                  Text(german ? 'Montag bis Freitag · 08:00–19:00 Uhr' : 'Monday to Friday · 08:00–19:00'),
+                  Text(
+                    german ? 'Montag bis Freitag · 08:00–19:00 Uhr' : 'Monday to Friday · 08:00–19:00',
+                    style: detailStyle,
+                  ),
                   const SizedBox(height: 4),
                   legalLinks,
                 ],

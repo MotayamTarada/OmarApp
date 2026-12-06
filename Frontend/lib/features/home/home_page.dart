@@ -7,6 +7,7 @@ import '../../core/external_links.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
@@ -174,12 +175,14 @@ class _Hero extends StatelessWidget {
               subtitle: german ? 'Kostenloses Angebot erhalten' : 'Get a free quote',
               icon: Icons.description_outlined,
               onTap: () => _startRequest(context),
-              primary: true,
+              highlighted: true,
             ),
             _HomeAction(
+              key: const ValueKey('home-inspection-action'),
               title: german ? 'Besichtigung buchen' : 'Book an inspection',
               subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
               icon: Icons.calendar_month_outlined,
+              highlighted: true,
               onTap: () => context.go(context.read<AuthProvider>().isCustomer
                   ? AppRoutes.standaloneInspection
                   : AppRoutes.guestInspection),
@@ -233,7 +236,7 @@ class _HomeAction extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.onTap,
-    this.primary = false,
+    this.highlighted = false,
     this.minimumHeight = 0,
   });
 
@@ -241,16 +244,16 @@ class _HomeAction extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final VoidCallback onTap;
-  final bool primary;
+  final bool highlighted;
   final double minimumHeight;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final foreground = primary ? p.onAccent : p.onInk;
-    final subtitleColor = primary ? p.onAccent : p.onInkMuted;
+    final foreground = highlighted ? BrovialColors.black : p.onInk;
+    final subtitleColor = highlighted ? foreground : p.onInkMuted;
     return Material(
-      color: primary ? p.accent : p.inkRaised,
+      color: highlighted ? BrovialColors.lightYellow : p.inkRaised,
       borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -454,9 +457,9 @@ class _TrustStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final german = Localizations.localeOf(context).languageCode == 'de';
     final items = [
-      (Icons.verified_user_outlined, german ? 'Verlässlich' : 'Reliable'),
-      (Icons.verified_outlined, german ? 'Professionell' : 'Professional'),
-      (Icons.location_on_outlined, german ? 'Regional' : 'Local'),
+      (Icons.verified_user_outlined, german ? 'Verlässlich' : 'Reliable', null),
+      (Icons.verified_outlined, german ? 'Professionell' : 'Professional', 11.0),
+      (Icons.location_on_outlined, german ? 'Regional' : 'Local', null),
     ];
     return ContentWidth(
       verticalPadding: 16,
@@ -474,14 +477,14 @@ class _TrustStrip extends StatelessWidget {
           spacing: 10,
           runSpacing: 8,
           children: [
-            for (final (icon, label) in items)
+            for (final (icon, label, fontSize) in items)
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(icon, size: 15),
                   const SizedBox(width: 4),
                   Text(label, style: context.textStyles.bodySmall?.copyWith(
-                      color: context.palette.onAccentSoft)),
+                      color: context.palette.onAccentSoft, fontSize: fontSize)),
                 ],
               ),
           ],
