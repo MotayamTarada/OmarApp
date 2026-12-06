@@ -56,7 +56,11 @@ class _HomePageState extends State<HomePage> {
                 ),
                 child: const Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [_Hero(), _Steps(), Gap.h16],
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _Hero(),
+                    Padding(padding: EdgeInsets.only(bottom: 16), child: _Steps()),
+                  ],
                 ),
               ),
             ),

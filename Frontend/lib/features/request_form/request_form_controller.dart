@@ -454,7 +454,7 @@ class RequestFormController extends ChangeNotifier {
           if (questions == null) {
             // Still loading or failed: cannot continue without the questions.
             found['service.${service.id}'] = load?.error != null
-                ? l10n.formQuestionsLoadError(service.name)
+                ? l10n.formQuestionsLoadError(service.displayName)
                 : l10n.formQuestionsStillLoading;
             continue;
           }

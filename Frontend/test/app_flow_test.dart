@@ -24,7 +24,7 @@ void main() {
         expect(find.text('Besichtigung buchen'), findsOneWidget);
         expect(find.byType(ServiceCard), findsNWidgets(15));
         for (final name in seededServiceNames.where((name) => name != 'Gartenarbeiten')) {
-          expect(find.descendant(of: find.byType(ServiceCard), matching: find.text(name)), findsOneWidget, reason: name);
+          expect(find.descendant(of: find.byType(ServiceCard), matching: find.text(displayedServiceName(name))), findsOneWidget, reason: name);
         }
         expect(find.text('Gartenarbeiten'), findsNothing);
         // No layout overflow or other exceptions at this size.

@@ -25,6 +25,12 @@ final Uint8List tinyPng = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
 );
 
+String displayedServiceName(String catalogName) => switch (catalogName) {
+  'Badsanierung und Sanitär' => 'Badsanierung',
+  'Fassadenarbeiten und WDVS' => 'Fassadenarbeiten',
+  _ => catalogName,
+};
+
 /// The 16 seeded services, in catalog order (same as Backend/DML/DML.sql).
 const seededServiceNames = [
   'Elektroinstallation',

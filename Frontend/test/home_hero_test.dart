@@ -25,7 +25,7 @@ void main() {
         continue;
       }
       expect(tile, findsOneWidget, reason: 'service $id');
-      expect(find.descendant(of: tile, matching: find.text(seededServiceNames[id - 1])), findsOneWidget);
+      expect(find.descendant(of: tile, matching: find.text(displayedServiceName(seededServiceNames[id - 1]))), findsOneWidget);
     }
     expect(tester.takeException(), isNull);
 

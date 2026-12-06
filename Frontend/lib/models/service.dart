@@ -28,6 +28,12 @@ class Service {
 
   final int id;
   final String name;
+  String get displayName => switch (name) {
+    'Badsanierung und Sanitär' => 'Badsanierung',
+    'Fassadenarbeiten und WDVS' || 'Fassadenarbeiten und VDVS' => 'Fassadenarbeiten',
+    _ => name,
+  };
+
   final String slug;
 
   /// Material icon name, mapped to an IconData by `serviceIcon()`.

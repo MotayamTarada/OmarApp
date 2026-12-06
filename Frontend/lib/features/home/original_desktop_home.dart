@@ -189,7 +189,7 @@ class _OriginalHeroMosaicState extends State<_OriginalHeroMosaic> {
                 : _OriginalMosaicTile(
                     key: ValueKey('hero-service-${services[i].id}'),
                     icon: serviceIcon(services[i].icon),
-                    label: services[i].name,
+                    label: services[i].displayName,
                     onTap: () => context.go(AppRoutes.service(services[i].id)),
                   ),
         ],
@@ -245,7 +245,7 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(color: p.accent, borderRadius: AppRadius.mdAll),
-                  child: Icon(widget.icon, size: 28, color: p.onAccent),
+                  child: Icon(widget.icon, size: 34, color: p.onAccent),
                 ),
                 if (widget.label != null) ...[
                   Gap.h12,

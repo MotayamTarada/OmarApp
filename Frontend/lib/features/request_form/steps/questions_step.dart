@@ -80,7 +80,7 @@ class _ServiceQuestions extends StatelessWidget {
       content = const LoadingView();
     } else if (load.error != null) {
       content = ErrorView(
-        title: l10n.formQuestionsLoadError(service.name),
+        title: l10n.formQuestionsLoadError(service.displayName),
         details: describeError(l10n, load.error!),
         onRetry: () => controller.retryQuestions(service.id),
       );
@@ -100,7 +100,7 @@ class _ServiceQuestions extends StatelessWidget {
             children: [
               ServiceIconTile(icon: service.icon, size: 36),
               const SizedBox(width: 8),
-              Expanded(child: Text(service.name,
+              Expanded(child: Text(service.displayName,
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 20))),
             ],
           ),

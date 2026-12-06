@@ -323,7 +323,7 @@ class _GuestInspectionPageState extends State<GuestInspectionPage> {
                         ),
                         items: [
                           for (final service in catalog.services)
-                            DropdownMenuItem(value: service.id, child: Text(service.name)),
+                            DropdownMenuItem(value: service.id, child: Text(service.displayName)),
                         ],
                         onChanged: _sending ? null : (id) => setState(() => _serviceId = id),
                       ),

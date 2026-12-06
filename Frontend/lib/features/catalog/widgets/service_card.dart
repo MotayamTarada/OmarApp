@@ -38,11 +38,11 @@ class ServiceCard extends StatelessWidget {
                 if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(service.name, maxLines: 1,
+                    child: Text(service.displayName, maxLines: 1,
                         style: text.bodySmall?.copyWith(color: p.text, fontSize: 12)),
                   )
                 else
-                  Text(service.name, textAlign: TextAlign.center,
+                  Text(service.displayName, textAlign: TextAlign.center,
                       style: text.bodySmall?.copyWith(color: p.text)),
               ],
             ),
@@ -56,22 +56,19 @@ class ServiceCard extends StatelessWidget {
         outlined: true,
         onTap: () => context.go(AppRoutes.service(service.id)),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                ServiceIconTile(icon: service.icon, size: 36),
-                Gap.w12,
-                Expanded(child: Text(service.name, style: text.titleLarge?.copyWith(fontSize: 20))),
-              ],
-            ),
+            ServiceIconTile(icon: service.icon, size: 54),
+            Gap.h12,
+            Text(service.displayName, textAlign: TextAlign.center,
+                style: text.titleLarge?.copyWith(fontSize: 20)),
             if (service.shortDescription != null) ...[
               Gap.h8,
-              Text(service.shortDescription!, style: text.bodyMedium?.copyWith(color: p.textMuted, height: 1.5)),
+              Text(service.shortDescription!, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: p.textMuted, height: 1.5)),
             ],
             const Spacer(),
             Gap.h16,
             Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Flexible(
                   child: Text(context.l10n.serviceCardAction, style: text.labelLarge?.copyWith(color: p.text)),

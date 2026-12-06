@@ -113,7 +113,7 @@ class _SelectableServiceTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(service.name, style: text.titleMedium),
+                      Text(service.displayName, style: text.titleMedium),
                       if (service.shortDescription != null)
                         Text(
                           service.shortDescription!,
