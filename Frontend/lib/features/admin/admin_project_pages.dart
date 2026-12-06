@@ -88,7 +88,7 @@ class AdminProjectsPage extends StatelessWidget {
                         key: ValueKey('admin-project-${p.id}'),
                         minTileHeight: 76,
                         leading: ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.zero,
                           child: SizedBox(
                             width: 64,
                             height: 48,

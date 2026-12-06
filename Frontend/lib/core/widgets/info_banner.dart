@@ -28,7 +28,7 @@ class InfoBanner extends StatelessWidget {
       liveRegion: true,
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.s12),
-        decoration: BoxDecoration(color: c.background, borderRadius: AppRadius.mdAll),
+        decoration: BoxDecoration(color: c.background, borderRadius: AppRadius.all),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

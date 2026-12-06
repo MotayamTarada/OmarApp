@@ -101,7 +101,7 @@ class ServiceIconTile extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: context.palette.accent,
-        borderRadius: BorderRadius.circular(size * 0.25),
+        borderRadius: BorderRadius.zero,
       ),
       child: Icon(serviceIcon(icon), color: context.palette.onAccent, size: size * 0.55),
     );

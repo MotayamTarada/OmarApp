@@ -104,7 +104,7 @@ class _BrandPanel extends StatelessWidget {
     final text = context.textStyles;
     return Container(
       padding: const EdgeInsets.all(40),
-      decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.lgAll),
+      decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.all),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -6,10 +6,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/fake_backend.dart';
 
-Finder roundedPanel(Color color) => find.byWidgetPredicate((widget) {
+Finder squarePanel(Color color) => find.byWidgetPredicate((widget) {
   if (widget is! DecoratedBox || widget.decoration is! BoxDecoration) return false;
   final decoration = widget.decoration as BoxDecoration;
-  return decoration.color == color && decoration.borderRadius != null;
+  return decoration.color == color && decoration.borderRadius == BorderRadius.zero;
 });
 
 void main() {
@@ -53,7 +53,7 @@ void main() {
     expect(find.text('Alle Gewerke.\nEine App.', findRichText: true), findsOneWidget);
     const introBlack = Color(0xFF111111);
     final banner = find.text('Mehrere Gewerke? Eine Anfrage.');
-    expect(find.ancestor(of: banner, matching: roundedPanel(introBlack)), findsOneWidget);
+    expect(find.ancestor(of: banner, matching: squarePanel(introBlack)), findsOneWidget);
     for (final (label, icon) in [
       ('Anfrage stellen', Icons.edit_note_rounded),
       ('Angebot erhalten', Icons.request_quote_rounded),
@@ -87,7 +87,7 @@ void main() {
     expect(cardColor(action), actionGold);
     expect(cardColor(inspection), actionGold);
     final hours = find.text('Öffnungszeiten');
-    expect(find.ancestor(of: hours, matching: roundedPanel(introBlack)), findsOneWidget);
+    expect(find.ancestor(of: hours, matching: squarePanel(introBlack)), findsOneWidget);
     final imprint = find.byKey(const ValueKey('footer-imprint'));
     final privacy = find.byKey(const ValueKey('footer-privacy'));
     final legalSpacing = tester.getCenter(privacy).dy - tester.getCenter(imprint).dy;
@@ -99,7 +99,7 @@ void main() {
     expect(cardColor(action), actionGold);
     expect(cardColor(find.byKey(const ValueKey('home-inspection-action'))), actionGold);
     expect(tester.widget<Text>(find.text('Kostenloses Angebot erhalten')).style?.color, introBlack);
-    expect(tester.widget<Text>(find.text('Kostenloser Termin vor Ort')).style?.color, Colors.white);
+    expect(tester.widget<Text>(find.text('Kostenloser Termin vor Ort')).style?.color, introBlack);
     expect(find.byKey(const ValueKey('hero-our-work')), findsOneWidget);
     expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(find.text('Öffnungszeiten'), findsNothing);
@@ -109,7 +109,7 @@ void main() {
     final phoneBar = tester.widget<AppBar>(find.byType(AppBar));
     expect(phoneBar.backgroundColor, introBlack);
     expect(phoneBar.shape, const RoundedRectangleBorder());
-    final introBackground = roundedPanel(introBlack);
+    final introBackground = squarePanel(introBlack);
     expect(find.ancestor(of: action, matching: introBackground), findsOneWidget);
     expect(find.ancestor(of: steps, matching: introBackground), findsOneWidget);
     final stepsStyle = tester.widget<OutlinedButton>(steps).style!;
@@ -152,7 +152,7 @@ void main() {
     expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, black);
     final titleBackground = find.descendant(
       of: find.byType(PageHeader),
-      matching: roundedPanel(black),
+      matching: squarePanel(black),
     );
     expect(titleBackground, findsOneWidget);
   });

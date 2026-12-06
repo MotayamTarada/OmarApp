@@ -284,14 +284,14 @@ class _ServiceFormState extends State<_ServiceForm> {
                 excludeSemantics: true,
                 child: InkWell(
                   key: ValueKey('icon-$name'),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.zero,
                   onTap: () => setState(() => _icon = name),
                   child: Container(
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
                       color: name == _icon ? BrovialColors.highlight : context.palette.surfaceSubtle,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(color: name == _icon ? context.palette.text : context.palette.border, width: name == _icon ? 2 : 1),
                     ),
                     child: Icon(serviceIcon(name), color: name == _icon ? BrovialColors.black : context.palette.text),

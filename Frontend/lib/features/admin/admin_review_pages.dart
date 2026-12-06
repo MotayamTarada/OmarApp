@@ -67,7 +67,7 @@ class AdminReviewsPage extends StatelessWidget {
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(4),
+                                      borderRadius: BorderRadius.zero,
                                       child: LinearProgressIndicator(
                                         value: s.distribution[stars]! / max,
                                         minHeight: 10,

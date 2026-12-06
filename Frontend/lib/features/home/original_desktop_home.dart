@@ -1,7 +1,7 @@
 part of 'home_page.dart';
 
 class _OriginalDesktopHome extends StatelessWidget {
-  const _OriginalDesktopHome({super.key});
+  const _OriginalDesktopHome();
 
   @override
   Widget build(BuildContext context) {
@@ -10,7 +10,7 @@ class _OriginalDesktopHome extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DecoratedBox(
-            decoration: BoxDecoration(color: context.palette.ink, borderRadius: AppRadius.xlAll),
+            decoration: BoxDecoration(color: context.palette.ink, borderRadius: AppRadius.all),
             child: const _OriginalHero(),
           ),
           ColoredBox(
@@ -220,7 +220,7 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
       duration: duration,
       curve: AppMotion.curve,
       decoration: BoxDecoration(
-        borderRadius: AppRadius.lgAll,
+        borderRadius: AppRadius.all,
         border: Border.all(
           color: _active ? p.accent : p.onInkMuted.withValues(alpha: 0.65),
           width: _active ? 2 : 1,
@@ -228,7 +228,7 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
       ),
       child: Material(
         type: MaterialType.transparency,
-        borderRadius: AppRadius.lgAll,
+        borderRadius: AppRadius.all,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: widget.onTap,
@@ -244,7 +244,7 @@ class _OriginalMosaicTileState extends State<_OriginalMosaicTile> {
                 Container(
                   width: 52,
                   height: 52,
-                  decoration: BoxDecoration(color: p.accent, borderRadius: AppRadius.mdAll),
+                  decoration: BoxDecoration(color: p.accent, borderRadius: AppRadius.all),
                   child: Icon(widget.icon, size: 28, color: p.onAccent),
                 ),
                 if (widget.label != null) ...[
@@ -331,7 +331,7 @@ class _OriginalStepCard extends StatelessWidget {
           Container(
             width: 48,
             height: 48,
-            decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
+            decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.all),
             child: Icon(icon, color: p.onAccentSoft, size: 26),
           ),
           Gap.h24,

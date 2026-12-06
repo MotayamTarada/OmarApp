@@ -132,7 +132,7 @@ class MediaThumbnail extends StatelessWidget {
   Widget build(BuildContext context) {
     final thumbnail = attachment.thumbnail;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.zero,
       child: SizedBox.square(
         dimension: size,
         child: thumbnail != null

@@ -41,7 +41,7 @@ class QuestionsStep extends StatelessWidget {
         ],
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: p.accentSoft, borderRadius: BorderRadius.zero),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

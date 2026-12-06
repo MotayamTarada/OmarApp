@@ -225,7 +225,7 @@ class _FormHeader extends StatelessWidget {
       key: const ValueKey('request-form-header'),
       decoration: BoxDecoration(
         color: palette.ink,
-        borderRadius: AppRadius.xlAll,
+        borderRadius: AppRadius.all,
       ),
       child: ContentWidth(
         maxWidth: 960,
@@ -260,7 +260,7 @@ class _FormHeader extends StatelessWidget {
                 color: palette.accent,
                 backgroundColor: palette.onInkMuted.withValues(alpha: 0.3),
                 minHeight: 4,
-                borderRadius: BorderRadius.circular(2),
+                borderRadius: BorderRadius.zero,
               ),
             ],
           ],
@@ -574,7 +574,7 @@ class _UploadRow extends StatelessWidget {
                     color: context.palette.text,
                     backgroundColor: context.palette.border,
                     minHeight: 6,
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.zero,
                   ),
                   UploadStatus.done => Text(l10n.uploadDone, style: text.bodySmall),
                   UploadStatus.failed => Text(upload?.error ?? l10n.errorUnknown, style: text.bodySmall?.copyWith(color: context.palette.error)),

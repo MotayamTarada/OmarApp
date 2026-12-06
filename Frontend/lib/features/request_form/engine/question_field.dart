@@ -133,7 +133,7 @@ class QuestionField extends StatelessWidget {
             for (final (option, label) in [(true, l10n.formYes), (false, l10n.formNo)])
               ChoiceChip(
                 label: Text(label),
-                shape: const StadiumBorder(),
+                shape: const RoundedRectangleBorder(),
                 selected: value == option,
                 onSelected: (on) => onChanged(on ? BoolAnswer(option) : null),
               ),
@@ -238,9 +238,7 @@ class _OptionCard extends StatelessWidget {
       inMutuallyExclusiveGroup: !multiple,
       child: Material(
         color: selected ? p.accentSoft : p.surfaceRaised,
-        shape: stacked
-            ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: side)
-            : StadiumBorder(side: side),
+        shape: RoundedRectangleBorder(side: side),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,

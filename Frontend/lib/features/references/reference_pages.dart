@@ -294,7 +294,7 @@ class _ProjectGalleryState extends State<ProjectGallery> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           child: AspectRatio(
             aspectRatio: 3 / 2,
             child: Stack(
@@ -368,11 +368,11 @@ class _ProjectGalleryState extends State<ProjectGallery> {
                 child: InkWell(
                   key: ValueKey('ref-thumb-$i'),
                   onTap: () => _go(i),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.zero,
                   child: Container(
                     width: 96,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.zero,
                       border: Border.all(color: i == _index ? context.palette.accent : context.palette.border, width: i == _index ? 3 : 1),
                     ),
                     clipBehavior: Clip.antiAlias,

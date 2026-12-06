@@ -59,7 +59,7 @@ class AppFooter extends StatelessWidget {
     final text = context.textStyles;
     final detailStyle = text.bodyMedium?.copyWith(color: p.onInkMuted);
     return DecoratedBox(
-      decoration: BoxDecoration(color: p.ink, borderRadius: AppRadius.xlAll),
+      decoration: BoxDecoration(color: p.ink, borderRadius: AppRadius.all),
       child: ContentWidth(
         verticalPadding: 28,
         child: Row(

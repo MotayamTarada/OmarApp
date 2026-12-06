@@ -48,7 +48,7 @@ class _HomePageState extends State<HomePage> {
           DecoratedBox(
             decoration: BoxDecoration(
               color: context.palette.ink,
-              borderRadius: AppRadius.xlAll,
+              borderRadius: AppRadius.all,
             ),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -123,7 +123,7 @@ class _Hero extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: InkWell(
             onTap: () => _selectProjectLocation(context),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.zero,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
@@ -184,7 +184,6 @@ class _Hero extends StatelessWidget {
             subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
             icon: Icons.calendar_month_outlined,
             highlighted: true,
-            whiteSubtitle: true,
             onTap: () => context.go(context.read<AuthProvider>().isCustomer
                 ? AppRoutes.standaloneInspection
                 : AppRoutes.guestInspection),
@@ -222,7 +221,6 @@ class _HomeAction extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.highlighted = false,
-    this.whiteSubtitle = false,
     this.minimumHeight = 0,
   });
 
@@ -231,7 +229,6 @@ class _HomeAction extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final bool highlighted;
-  final bool whiteSubtitle;
   final double minimumHeight;
 
   @override
@@ -241,16 +238,12 @@ class _HomeAction extends StatelessWidget {
     final subtitleText = Text(
       subtitle,
       style: context.textStyles.bodySmall?.copyWith(
-        color: whiteSubtitle ? p.onInk : (highlighted ? foreground : p.onInkMuted),
-        fontWeight: whiteSubtitle ? FontWeight.w600 : null,
-        shadows: whiteSubtitle
-            ? const [Shadow(color: Color(0xFF443100), offset: Offset(0, 1), blurRadius: 2)]
-            : null,
+        color: highlighted ? foreground : p.onInkMuted,
       ),
     );
     return Material(
       color: highlighted ? p.accent : p.inkRaised,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -447,7 +440,7 @@ class _Steps extends StatelessWidget {
           foregroundColor: p.onInk,
           padding: const EdgeInsets.all(14),
           side: BorderSide(color: p.accent),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: const RoundedRectangleBorder(),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -526,7 +519,7 @@ class _TrustStrip extends StatelessWidget {
           backgroundColor: context.palette.accentSoft,
           foregroundColor: context.palette.onAccentSoft,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          shape: const StadiumBorder(),
+          shape: const RoundedRectangleBorder(),
         ),
         child: Wrap(
           alignment: WrapAlignment.center,
@@ -574,7 +567,7 @@ class _TrustSection extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.mdAll),
+              decoration: BoxDecoration(color: p.accentSoft, borderRadius: AppRadius.all),
               child: Icon(e.$1, color: p.onAccentSoft, size: 24),
             ),
             Gap.w16,
@@ -640,7 +633,7 @@ class _CtaBanner extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: p.ink,
-        borderRadius: AppRadius.xlAll,
+        borderRadius: AppRadius.all,
       ),
       child: ContentWidth(
         verticalPadding: wide ? AppSpacing.s24 : AppSpacing.s16,

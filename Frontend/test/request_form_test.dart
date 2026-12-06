@@ -168,7 +168,9 @@ void main() {
     testWidgets('multi choice collects several options', (tester) async {
       final answers = await pumpFields(tester, [byId(164)]);
       final option = find.ancestor(of: find.text('Elektro'), matching: find.byWidgetPredicate(
-        (widget) => widget is Material && widget.shape is StadiumBorder,
+        (widget) => widget is Material &&
+            widget.shape is RoundedRectangleBorder &&
+            (widget.shape as RoundedRectangleBorder).borderRadius == BorderRadius.zero,
       ));
       expect(option, findsOneWidget);
       expect(tester.getSize(option).height, greaterThanOrEqualTo(48));

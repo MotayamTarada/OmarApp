@@ -245,7 +245,7 @@ class _RequestMediaTileState extends State<RequestMediaTile> {
     const size = 132.0;
 
     Widget box(Widget child) => ClipRRect(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           child: SizedBox.square(
             dimension: size,
             child: ColoredBox(color: context.palette.surfaceMuted, child: child),
@@ -284,7 +284,7 @@ class _RequestMediaTileState extends State<RequestMediaTile> {
             button: true,
             label: l10n.mediaOpenImage(m.originalName),
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.zero,
               onTap: () => _openImage(context, bytes),
               child: box(Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 400, gaplessPlayback: true)),
             ),

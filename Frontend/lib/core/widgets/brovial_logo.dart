@@ -35,7 +35,7 @@ class BrovialLogo extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 color: onDark ? Colors.transparent : p.ink,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.zero,
               ),
               child: Padding(
                 padding: onDark ? EdgeInsets.zero : const EdgeInsets.all(4),

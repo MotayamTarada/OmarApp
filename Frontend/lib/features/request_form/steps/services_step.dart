@@ -92,7 +92,7 @@ class _SelectableServiceTile extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           side: BorderSide(
             color: errorText != null
                 ? context.palette.error

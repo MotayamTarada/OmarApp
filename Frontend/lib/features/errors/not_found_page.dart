@@ -27,7 +27,7 @@ class NotFoundPage extends StatelessWidget {
               Container(
                 width: 72,
                 height: 72,
-                decoration: const BoxDecoration(color: BrovialColors.highlight, borderRadius: AppRadius.lgAll),
+                decoration: const BoxDecoration(color: BrovialColors.highlight, borderRadius: AppRadius.all),
                 child: const Icon(Icons.explore_off_rounded, size: 36, color: BrovialColors.black),
               ),
               Gap.h24,
