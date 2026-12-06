@@ -48,7 +48,7 @@ class _HomePageState extends State<HomePage> {
           DecoratedBox(
             decoration: BoxDecoration(
               color: context.palette.ink,
-              borderRadius: Breakpoints.isCompact(context) ? null : AppRadius.xlAll,
+              borderRadius: AppRadius.xlAll,
             ),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -184,6 +184,7 @@ class _Hero extends StatelessWidget {
             subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
             icon: Icons.calendar_month_outlined,
             highlighted: true,
+            whiteSubtitle: true,
             onTap: () => context.go(context.read<AuthProvider>().isCustomer
                 ? AppRoutes.standaloneInspection
                 : AppRoutes.guestInspection),
@@ -221,6 +222,7 @@ class _HomeAction extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.highlighted = false,
+    this.whiteSubtitle = false,
     this.minimumHeight = 0,
   });
 
@@ -229,13 +231,13 @@ class _HomeAction extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final bool highlighted;
+  final bool whiteSubtitle;
   final double minimumHeight;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
     final foreground = highlighted ? BrovialColors.black : p.onInk;
-    final whiteSubtitle = highlighted && !Breakpoints.isExpanded(context);
     final subtitleText = Text(
       subtitle,
       style: context.textStyles.bodySmall?.copyWith(
@@ -462,13 +464,30 @@ class _Steps extends StatelessWidget {
                 for (final (index, label) in labels.indexed) ...[
                   if (index > 0)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.only(top: 9),
                       child: Icon(Icons.arrow_forward_rounded, size: 16, color: p.accent),
                     ),
                   Expanded(
                     child: Column(
                       children: [
-                        Text('${index + 1}', style: context.textStyles.titleSmall?.copyWith(color: p.accent)),
+                        Container(
+                          width: 34,
+                          height: 34,
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: p.accent),
+                          ),
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                '${index + 1}',
+                                style: context.textStyles.titleSmall?.copyWith(color: p.accent),
+                              ),
+                            ),
+                          ),
+                        ),
                         Gap.h8,
                         Text(label, textAlign: TextAlign.center,
                             style: context.textStyles.bodySmall?.copyWith(color: p.onInk)),
@@ -621,7 +640,7 @@ class _CtaBanner extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: p.ink,
-        borderRadius: width < Breakpoints.medium ? null : AppRadius.xlAll,
+        borderRadius: AppRadius.xlAll,
       ),
       child: ContentWidth(
         verticalPadding: wide ? AppSpacing.s24 : AppSpacing.s16,

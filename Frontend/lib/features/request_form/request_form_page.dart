@@ -225,7 +225,7 @@ class _FormHeader extends StatelessWidget {
       key: const ValueKey('request-form-header'),
       decoration: BoxDecoration(
         color: palette.ink,
-        borderRadius: compact ? null : AppRadius.xlAll,
+        borderRadius: AppRadius.xlAll,
       ),
       child: ContentWidth(
         maxWidth: 960,
