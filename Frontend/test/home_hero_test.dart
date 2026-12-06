@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:brovial/core/storage/language_storage.dart';
 import 'package:brovial/core/widgets/brovial_card.dart';
 import 'package:brovial/core/widgets/page_header.dart';
@@ -122,9 +124,9 @@ void main() {
     expect(find.ancestor(of: action, matching: blackPanel), findsOneWidget);
     expect(find.ancestor(of: steps, matching: blackPanel), findsOneWidget);
     expect(find.ancestor(of: banner, matching: blackPanel), findsOneWidget);
-    final stepsStyle = tester.widget<OutlinedButton>(steps).style!;
-    expect(stepsStyle.backgroundColor?.resolve({}), Colors.transparent);
-    expect(stepsStyle.side?.resolve({})?.color, actionGold);
+    final stepsStyle = tester.widget<FilledButton>(steps).style!;
+    expect(stepsStyle.backgroundColor?.resolve({}), cardColor(find.byKey(const ValueKey('hero-our-work'))));
+    expect(stepsStyle.side?.resolve({}), BorderSide.none);
     expect(find.descendant(of: steps, matching: find.byIcon(Icons.arrow_forward_rounded)), findsNWidgets(2));
     expect(find.text('Kostenlos & unverbindlich'), findsNothing);
     expect(find.descendant(of: steps, matching: find.text('In 3 Schritten zum Handwerker')), findsOneWidget);
@@ -142,6 +144,37 @@ void main() {
     await tester.tap(steps);
     await tester.pumpAndSettle();
     expect(find.text('Schritt 1 von 3 · Leistungen'), findsOneWidget);
+  });
+
+  testWidgets('pulling down at the top on iOS keeps the hero in place',
+      (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await pumpBrovialApp(tester, size: phoneSize);
+
+    final heroAction = find.text('Kostenloses Angebot erhalten');
+    final initialPosition = tester.getCenter(heroAction);
+    final gesture = await tester.startGesture(initialPosition);
+    await gesture.moveBy(const Offset(0, 130));
+    await tester.pump();
+    expect(tester.getCenter(heroAction), initialPosition);
+    await gesture.up();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('phone navigation stays visible on chat and profile',
+      (tester) async {
+    await pumpBrovialApp(tester, size: phoneSize, storedToken: 'token-customer');
+    final navigation = find.byKey(const ValueKey('mobile-navigation'));
+
+    for (final (label, path) in [('Chat', '/nachrichten'), ('Profil', '/konto'), ('Home', '/')]) {
+      await tester.tap(find.descendant(of: navigation, matching: find.text(label)));
+      await tester.pumpAndSettle();
+      expect(GoRouter.of(tester.element(navigation)).state.uri.path, path);
+      for (final tab in ['Home', 'Aufträge', 'Anfrage', 'Chat', 'Profil']) {
+        expect(find.descendant(of: navigation, matching: find.text(tab)), findsOneWidget);
+      }
+    }
   });
 
   testWidgets('phone services button opens the full catalog', (tester) async {

@@ -42,6 +42,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     if (Breakpoints.isExpanded(context)) return const _OriginalDesktopHome();
     return SingleChildScrollView(
+      physics: const ClampingScrollPhysics(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -429,14 +430,14 @@ class _Steps extends StatelessWidget {
     final p = context.palette;
     return ContentWidth(
       verticalPadding: 12,
-      child: OutlinedButton(
+      child: FilledButton(
         key: const ValueKey('home-steps-action'),
         onPressed: () => context.go(AppRoutes.newRequest),
-        style: OutlinedButton.styleFrom(
-          backgroundColor: Colors.transparent,
+        style: FilledButton.styleFrom(
+          backgroundColor: p.inkRaised,
           foregroundColor: p.onInk,
           padding: const EdgeInsets.all(14),
-          side: BorderSide(color: p.accent),
+          side: BorderSide.none,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         child: Column(

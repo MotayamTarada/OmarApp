@@ -79,8 +79,8 @@ class AppShell extends StatelessWidget {
       ),
       endDrawer: wide ? null : _NavDrawer(location: location),
       body: child,
-      bottomNavigationBar: home && Breakpoints.isCompact(context) && !auth.isAdmin
-          ? const _HomeNavigation()
+      bottomNavigationBar: Breakpoints.isCompact(context) && !auth.isAdmin
+          ? const _MobileNavigation(key: ValueKey('mobile-navigation'))
           : null,
     );
   }
@@ -130,8 +130,8 @@ double fullNavBarWidth(AuthProvider auth) => auth.isCustomer ? 1360 : 1200;
 
 bool _isActive(String location, String path) => path == AppRoutes.home ? location == AppRoutes.home : location == path || location.startsWith('$path/');
 
-class _HomeNavigation extends StatelessWidget {
-  const _HomeNavigation();
+class _MobileNavigation extends StatelessWidget {
+  const _MobileNavigation({super.key});
 
   @override
   Widget build(BuildContext context) {
