@@ -106,7 +106,7 @@ class _ServiceQuestions extends StatelessWidget {
           ),
           if (service.shortDescription case final description?) ...[
             const SizedBox(height: 10),
-            Text(description, style: TextStyle(color: context.palette.accent)),
+            Text(description, style: TextStyle(color: context.palette.textMuted)),
           ],
           const SizedBox(height: 12),
           const Divider(),

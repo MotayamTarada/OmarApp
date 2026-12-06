@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../company_info.dart';
 import '../theme/theme_context.dart';
 
-/// Ocean Blue BV mark with the product or company wordmark.
+/// Gold BV mark with the product or company wordmark.
 class BrovialLogo extends StatelessWidget {
   const BrovialLogo({
     super.key,
@@ -33,7 +33,7 @@ class BrovialLogo extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(oceanMark, width: size * 2.45, height: size * 1.4,
-                color: onDark ? p.onInk : null),
+                color: p.accent),
             const SizedBox(width: 8),
             Column(
               mainAxisSize: MainAxisSize.min,
@@ -43,7 +43,7 @@ class BrovialLogo extends StatelessWidget {
                     color: foreground, fontSize: size, height: 1.05, letterSpacing: 0)),
                 const SizedBox(height: 3),
                 Text(handwerk ? 'HANDWERK' : 'GMBH', style: TextStyle(
-                    color: onDark ? p.onInkMuted : p.accent, fontSize: 8, letterSpacing: 2)),
+                    color: onDark ? p.onInkMuted : p.textMuted, fontSize: 8, letterSpacing: 2)),
               ],
             ),
           ],

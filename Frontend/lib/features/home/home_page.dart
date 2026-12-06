@@ -97,14 +97,14 @@ class _Hero extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(german ? 'Dein Standort' : 'Your location',
-                            style: text.bodySmall?.copyWith(color: palette.accent)),
+                            style: text.bodySmall?.copyWith(color: palette.onInkMuted)),
                         Text(location?.city ?? (german ? 'Standort auswählen' : 'Choose location'),
-                            style: text.titleSmall),
+                            style: text.titleSmall?.copyWith(color: palette.onInk)),
                       ],
                     ),
                   ),
                   Gap.w8,
-                  const Icon(Icons.keyboard_arrow_down, size: 16),
+                  Icon(Icons.keyboard_arrow_down, size: 16, color: palette.onInk),
                 ],
               ),
             ),
@@ -120,12 +120,12 @@ class _Hero extends StatelessWidget {
           style: text.displaySmall?.copyWith(
             fontSize: compact ? 34 : 48,
             height: 1.16,
-            color: palette.text,
+            color: palette.onInk,
           ),
         ),
         Gap.h4,
         Text(german ? 'Alle Gewerke. Ein Ansprechpartner.' : 'Every trade. One point of contact.',
-            style: text.bodyMedium),
+            style: text.bodyMedium?.copyWith(color: palette.onInkMuted)),
       ],
     );
     final actions = Column(
@@ -181,11 +181,14 @@ class _Hero extends StatelessWidget {
         ),
       ],
     );
-    return ContentWidth(
-      verticalPadding: compact ? 12 : 28,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [introduction, Gap.h16, actions],
+    return ColoredBox(
+      color: palette.ink,
+      child: ContentWidth(
+        verticalPadding: compact ? 12 : 28,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [introduction, Gap.h16, actions],
+        ),
       ),
     );
   }
@@ -212,10 +215,13 @@ class _HomeAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final foreground = primary ? p.onInk : p.text;
+    final foreground = primary ? p.onAccent : p.onInk;
     return Material(
-      color: primary ? p.ink : p.surfaceRaised,
-      borderRadius: BorderRadius.circular(16),
+      color: primary ? p.accent : p.inkRaised,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: primary ? BorderSide.none : BorderSide(color: p.onInk.withValues(alpha: 0.18)),
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -236,7 +242,7 @@ class _HomeAction extends StatelessWidget {
                       color: foreground, fontSize: minimumHeight > 0 ? 17 : null)),
                       Gap.h4,
                       Text(subtitle, style: context.textStyles.bodySmall?.copyWith(
-                          color: primary ? p.onInkMuted : p.accent)),
+                          color: primary ? p.onAccent : p.onInkMuted)),
                     ],
                   ),
                 ),
@@ -384,8 +390,8 @@ class _Steps extends StatelessWidget {
                           children: [
                             CircleAvatar(
                               radius: 18,
-                              backgroundColor: index == 0 ? p.ink : p.accentSoft,
-                              foregroundColor: index == 0 ? p.onInk : p.onAccentSoft,
+                              backgroundColor: index == 0 ? p.accent : p.accentSoft,
+                              foregroundColor: index == 0 ? p.onAccent : p.onAccentSoft,
                               child: Text('0${index + 1}', style: const TextStyle(fontWeight: FontWeight.w700)),
                             ),
                             Gap.h8,

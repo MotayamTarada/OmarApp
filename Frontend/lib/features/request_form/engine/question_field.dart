@@ -64,7 +64,7 @@ class QuestionField extends StatelessWidget {
           const SizedBox(height: 4),
           Text(Localizations.localeOf(context).languageCode == 'de'
               ? 'Mehrfachauswahl möglich' : 'Select all that apply',
-              style: text.bodySmall?.copyWith(color: context.palette.accent)),
+              style: text.bodySmall?.copyWith(color: context.palette.textMuted)),
         ],
         const SizedBox(height: 12),
         _input(context),

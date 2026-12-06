@@ -30,63 +30,70 @@ class AppFooter extends StatelessWidget {
           TextButton(
             key: ValueKey('footer-$id'),
             onPressed: () => context.go(route),
-            child: Text(label, textAlign: TextAlign.center, style: TextStyle(color: p.text)),
+            child: Text(label, textAlign: TextAlign.center, style: TextStyle(color: p.onInk)),
           ),
       ],
     );
     if (!showCompanyDetails) {
-      return ContentWidth(verticalPadding: 16, child: legalLinks);
+      return ColoredBox(
+        color: p.ink,
+        child: ContentWidth(verticalPadding: 16, child: legalLinks),
+      );
     }
 
     final german = Localizations.localeOf(context).languageCode == 'de';
     final text = context.textStyles;
     return ColoredBox(
-      color: p.accentSoft,
+      color: p.ink,
       child: ContentWidth(
         verticalPadding: 28,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(CompanyInfo.name, style: text.titleLarge),
-                  const SizedBox(height: 8),
-                  const Text(CompanyInfo.street),
-                  const Text(CompanyInfo.zipCity),
-                  const SizedBox(height: 8),
-                  for (final (label, uri) in [
-                    (CompanyInfo.email, CompanyInfo.emailUri),
-                    (CompanyInfo.phone, CompanyInfo.phoneUri),
-                  ])
-                    TextButton(
-                      onPressed: () => openContactLink(context, uri, label),
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
-                        minimumSize: const Size(0, 40),
-                        alignment: AlignmentDirectional.centerStart,
+        child: DefaultTextStyle.merge(
+          style: TextStyle(color: p.onInk),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(CompanyInfo.name, style: text.titleLarge?.copyWith(color: p.onInk)),
+                    const SizedBox(height: 8),
+                    const Text(CompanyInfo.street),
+                    const Text(CompanyInfo.zipCity),
+                    const SizedBox(height: 8),
+                    for (final (label, uri) in [
+                      (CompanyInfo.email, CompanyInfo.emailUri),
+                      (CompanyInfo.phone, CompanyInfo.phoneUri),
+                    ])
+                      TextButton(
+                        onPressed: () => openContactLink(context, uri, label),
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
+                          minimumSize: const Size(0, 40),
+                          foregroundColor: p.onInk,
+                          alignment: AlignmentDirectional.centerStart,
+                        ),
+                        child: Text(label),
                       ),
-                      child: Text(label),
-                    ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 24),
-            Expanded(
-              flex: 2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(german ? 'Öffnungszeiten' : 'Opening hours', style: text.titleMedium),
-                  const SizedBox(height: 8),
-                  Text(german ? 'Montag bis Freitag · 08:00–19:00 Uhr' : 'Monday to Friday · 08:00–19:00'),
-                  const SizedBox(height: 8),
-                  legalLinks,
-                ],
+              const SizedBox(width: 24),
+              Expanded(
+                flex: 2,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(german ? 'Öffnungszeiten' : 'Opening hours', style: text.titleMedium?.copyWith(color: p.onInk)),
+                    const SizedBox(height: 8),
+                    Text(german ? 'Montag bis Freitag · 08:00–19:00 Uhr' : 'Monday to Friday · 08:00–19:00'),
+                    const SizedBox(height: 8),
+                    legalLinks,
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

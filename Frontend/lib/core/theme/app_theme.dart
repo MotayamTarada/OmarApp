@@ -6,7 +6,7 @@ import 'app_spacing.dart';
 import 'app_typography.dart';
 import 'page_transitions.dart';
 
-/// Material 3 themes for the Ocean Blue light palette and BROVIAL dark palette.
+/// Material 3 themes for the original Brovial light and dark palettes.
 ///
 /// Both are built from one [BrovialPalette], so every component follows the
 /// same rules: contrast-aware fills, page text from the palette,
@@ -26,7 +26,7 @@ abstract final class AppTheme {
     return ColorScheme(
       brightness: brightness,
       primary: dark ? p.accent : p.ink,
-      onPrimary: p.onAccent,
+      onPrimary: dark ? p.onAccent : p.onInk,
       primaryContainer: p.tone(StatusTone.accent).background,
       onPrimaryContainer: p.tone(StatusTone.accent).foreground,
       secondary: p.text,
@@ -135,10 +135,10 @@ abstract final class AppTheme {
           backgroundColor: WidgetStateProperty.resolveWith((s) {
             if (s.contains(WidgetState.disabled)) return p.surfaceMuted;
             if (s.contains(WidgetState.pressed)) {
-              return dark ? BrovialColors.highlightPressed : p.ink;
+              return BrovialColors.highlightPressed;
             }
             if (s.contains(WidgetState.hovered)) {
-              return dark ? BrovialColors.highlightHover : p.inkRaised;
+              return BrovialColors.highlightHover;
             }
             return p.accent;
           }),

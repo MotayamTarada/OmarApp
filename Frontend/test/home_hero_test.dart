@@ -47,8 +47,8 @@ void main() {
     expect(tester.getTopLeft(inspection).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(tester.getSize(action).height, greaterThanOrEqualTo(78));
     expect(find.byKey(const ValueKey('hero-our-work')), findsNothing);
-    expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFF153C65));
-    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, const Color(0xFFEDF4FC));
+    expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFF111111));
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, const Color(0xFF111111));
     expect(find.text('Öffnungszeiten'), findsOneWidget);
     final imprint = find.byKey(const ValueKey('footer-imprint'));
     final privacy = find.byKey(const ValueKey('footer-privacy'));
