@@ -223,7 +223,10 @@ class _FormHeader extends StatelessWidget {
 
     return DecoratedBox(
       key: const ValueKey('request-form-header'),
-      decoration: BoxDecoration(color: palette.ink, borderRadius: AppRadius.xlAll),
+      decoration: BoxDecoration(
+        color: palette.ink,
+        borderRadius: compact ? null : AppRadius.xlAll,
+      ),
       child: ContentWidth(
         maxWidth: 960,
         verticalPadding: compact ? 16 : 24,

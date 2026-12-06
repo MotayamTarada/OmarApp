@@ -32,23 +32,28 @@ void main() {
       });
     }
 
-    testWidgets('a project location opens the existing request flow', (tester) async {
-      final app = await pumpBrovialApp(tester, size: phoneSize);
-
-      final action = find.text('Standort auswählen');
-      await tester.ensureVisible(action);
-      await tester.tap(action);
+    testWidgets('a postal code fills the locality and opens the existing request flow', (tester) async {
+      final lookedUp = <String>[];
+      final app = await pumpBrovialApp(
+        tester,
+        size: phoneSize,
+        postalCodeLookup: (zip) async {
+          lookedUp.add(zip);
+          return ['Berlin'];
+        },
+      );
+      await tester.tap(find.text('Standort auswählen'));
       await tester.pumpAndSettle();
       final dialog = find.byType(AlertDialog);
       final fields = find.descendant(of: dialog, matching: find.byType(TextFormField));
-      await tester.enterText(fields.at(0), 'Musterstraße 7');
-      await tester.enterText(fields.at(1), '10115');
-      await tester.enterText(fields.at(2), 'Berlin');
-      final map = find.text('In Google Maps prüfen');
-      await tester.ensureVisible(map);
-      await tester.tap(map);
+      expect(fields, findsNWidgets(2));
+      await tester.enterText(fields.first, '1011');
+      expect(lookedUp, isEmpty);
+      await tester.enterText(fields.first, '10115');
       await tester.pumpAndSettle();
-      expect(app.links.opened.single.queryParameters['query'], 'Musterstraße 7, 10115 Berlin');
+      expect(lookedUp, ['10115']);
+      expect(tester.widget<TextFormField>(fields.last).controller!.text, 'Berlin');
+      expect(find.text('In Google Maps prüfen'), findsNothing);
       final apply = find.text('Übernehmen');
       await tester.ensureVisible(apply);
       await tester.tap(apply);
@@ -56,10 +61,34 @@ void main() {
 
       expect(dialog, findsNothing);
       expect(find.text('Berlin'), findsOneWidget);
+      expect(app.links.opened, isEmpty);
       await tester.tap(find.byKey(const ValueKey('home-start-request')));
       await tester.pumpAndSettle();
       expect(find.text('Welche Leistungen benötigen Sie?'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the postal-code dialog supports several places and manual entries', (tester) async {
+      await pumpBrovialApp(
+        tester,
+        size: phoneSize,
+        postalCodeLookup: (zip) async => zip == '21335' ? ['Lüneburg', 'Reppenstedt'] : [],
+      );
+      await tester.tap(find.text('Standort auswählen'));
+      await tester.pumpAndSettle();
+      final fields = find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextFormField));
+      await tester.enterText(fields.first, '21335');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ActionChip, 'Lüneburg'));
+      expect(tester.widget<TextFormField>(fields.last).controller!.text, 'Lüneburg');
+
+      await tester.enterText(fields.first, '00000');
+      await tester.pumpAndSettle();
+      expect(find.text('Ort bitte manuell eingeben.'), findsOneWidget);
+      await tester.enterText(fields.last, 'Projektort');
+      await tester.tap(find.text('Übernehmen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Projektort'), findsOneWidget);
     });
 
     testWidgets('never offers Malerarbeiten or Streichen', (tester) async {

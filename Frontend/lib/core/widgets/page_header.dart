@@ -30,7 +30,7 @@ class PageHeader extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: onDark ? p.ink : p.surface,
-        borderRadius: onDark ? AppRadius.xlAll : null,
+        borderRadius: onDark && !compact ? AppRadius.xlAll : null,
       ),
       child: ContentWidth(
         verticalPadding: compact ? AppSpacing.s24 : AppSpacing.s32,

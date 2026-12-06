@@ -12,6 +12,7 @@ import 'package:brovial/features/request_form/media/media_picker_service.dart';
 import 'package:brovial/providers/auth_provider.dart';
 import 'package:brovial/providers/locale_provider.dart';
 import 'package:brovial/providers/theme_provider.dart';
+import 'package:brovial/services/postal_code_lookup.dart';
 import 'package:brovial/services/auth_api.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1802,6 +1803,7 @@ Future<TestApp> pumpBrovialApp(
   RecordingLinks? links,
   LanguageStorage? languageStorage,
   ThemeModeProvider? themeProvider,
+  PostalCodeLookup? postalCodeLookup,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -1842,6 +1844,7 @@ Future<TestApp> pumpBrovialApp(
       initialLocation: initialLocation,
       localeProvider: locale,
       themeProvider: themeProvider,
+      postalCodeLookup: postalCodeLookup ?? (_) async => const <String>[],
     ),
   );
   await tester.pumpAndSettle();

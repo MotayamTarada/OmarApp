@@ -109,8 +109,11 @@ void main() {
     expect(steps, findsOneWidget);
     final phoneBar = tester.widget<AppBar>(find.byType(AppBar));
     expect(phoneBar.backgroundColor, introBlack);
-    expect(phoneBar.shape, desktopBar.shape);
-    final introBackground = roundedPanel(introBlack);
+    expect(phoneBar.shape, const RoundedRectangleBorder());
+    final introBackground = find.byWidgetPredicate(
+      (widget) => widget is DecoratedBox &&
+          widget.decoration == const BoxDecoration(color: introBlack),
+    );
     expect(find.ancestor(of: action, matching: introBackground), findsOneWidget);
     expect(find.ancestor(of: steps, matching: introBackground), findsOneWidget);
     final stepsStyle = tester.widget<OutlinedButton>(steps).style!;
@@ -145,7 +148,10 @@ void main() {
     expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, black);
     final titleBackground = find.descendant(
       of: find.byType(PageHeader),
-      matching: roundedPanel(black),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is DecoratedBox &&
+            widget.decoration == const BoxDecoration(color: black),
+      ),
     );
     expect(titleBackground, findsOneWidget);
   });

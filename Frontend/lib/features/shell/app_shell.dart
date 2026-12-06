@@ -40,7 +40,9 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 76,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
+        shape: Breakpoints.isCompact(context)
+            ? const RoundedRectangleBorder()
+            : const RoundedRectangleBorder(borderRadius: AppRadius.xlAll),
         clipBehavior: Clip.antiAlias,
         backgroundColor: palette.ink,
         foregroundColor: palette.onInk,
@@ -145,11 +147,11 @@ class _HomeNavigation extends StatelessWidget {
       (Icons.person_outline, german ? 'Profil' : 'Profile', AppRoutes.account),
     ];
     return ColoredBox(
-      color: p.surface,
+      color: p.ink,
       child: SafeArea(
         top: false,
         child: DecoratedBox(
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: p.accentSoft))),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: p.inkRaised))),
           child: Row(
             children: [
               for (final (icon, label, route) in entries)
@@ -158,20 +160,20 @@ class _HomeNavigation extends StatelessWidget {
                     onPressed: () => context.go(route),
                     style: TextButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 6),
-                      foregroundColor: p.text,
+                      foregroundColor: p.onInk,
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (route == AppRoutes.newRequest)
                           CircleAvatar(
-                            radius: 16, backgroundColor: p.ink, foregroundColor: p.onInk,
+                            radius: 16, backgroundColor: p.inkRaised, foregroundColor: p.onInk,
                             child: Icon(icon, size: 18),
                           )
                         else
-                          SizedBox(height: 32, child: Icon(icon, size: 20)),
+                          SizedBox(height: 32, child: Icon(icon, size: 20, color: p.onInk)),
                         Text(label, textAlign: TextAlign.center,
-                            style: context.textStyles.labelSmall?.copyWith(fontSize: 10)),
+                            style: context.textStyles.labelSmall?.copyWith(fontSize: 10, color: p.onInk)),
                       ],
                     ),
                   ),

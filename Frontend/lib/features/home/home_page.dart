@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/company_info.dart';
-import '../../core/external_links.dart';
 import '../../core/l10n/l10n.dart';
 import '../../core/layout/breakpoints.dart';
 import '../../core/router/app_routes.dart';
@@ -19,6 +18,7 @@ import '../../core/widgets/section_header.dart';
 import '../../models/project_location.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/catalog_provider.dart';
+import '../../services/postal_code_lookup.dart';
 import '../catalog/widgets/service_grid.dart';
 import '../catalog/widgets/service_icon.dart';
 import '../contact/contact_section.dart';
@@ -46,7 +46,10 @@ class _HomePageState extends State<HomePage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DecoratedBox(
-            decoration: BoxDecoration(color: context.palette.ink, borderRadius: AppRadius.xlAll),
+            decoration: BoxDecoration(
+              color: context.palette.ink,
+              borderRadius: Breakpoints.isCompact(context) ? null : AppRadius.xlAll,
+            ),
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [_Hero(), _Steps()],
@@ -237,6 +240,10 @@ class _HomeAction extends StatelessWidget {
       subtitle,
       style: context.textStyles.bodySmall?.copyWith(
         color: whiteSubtitle ? p.onInk : (highlighted ? foreground : p.onInkMuted),
+        fontWeight: whiteSubtitle ? FontWeight.w600 : null,
+        shadows: whiteSubtitle
+            ? const [Shadow(color: Color(0xFF443100), offset: Offset(0, 1), blurRadius: 2)]
+            : null,
       ),
     );
     return Material(
@@ -261,19 +268,7 @@ class _HomeAction extends StatelessWidget {
                       Text(title, style: context.textStyles.titleSmall?.copyWith(
                       color: foreground, fontSize: minimumHeight > 0 ? 17 : null)),
                       Gap.h4,
-                      if (whiteSubtitle)
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Color.alphaBlend(BrovialColors.black.withValues(alpha: 0.54), p.accent),
-                            borderRadius: AppRadius.smAll,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            child: subtitleText,
-                          ),
-                        )
-                      else
-                        subtitleText,
+                      subtitleText,
                     ],
                   ),
                 ),
@@ -299,13 +294,43 @@ class _ProjectLocationDialog extends StatefulWidget {
 
 class _ProjectLocationDialogState extends State<_ProjectLocationDialog> {
   final _form = GlobalKey<FormState>();
-  late final _street = TextEditingController(text: widget.initial.street);
   late final _zip = TextEditingController(text: widget.initial.zip);
   late final _city = TextEditingController(text: widget.initial.city);
+  List<String> _places = const [];
+  bool _lookingUp = false;
+  bool _lookupFinished = false;
+  int _revision = 0;
+
+  Future<void> _onPostalCodeChanged(String postalCode) async {
+    final revision = ++_revision;
+    _city.clear();
+    final valid = RegExp(r'^\d{5}$').hasMatch(postalCode);
+    setState(() {
+      _places = const [];
+      _lookingUp = valid;
+      _lookupFinished = false;
+    });
+    if (!valid) return;
+
+    List<String> places;
+    try {
+      places = await context.read<PostalCodeLookup>()(postalCode);
+    } on Exception {
+      places = const [];
+    }
+    if (!mounted || revision != _revision) return;
+    if (places.length == 1 && _city.text.trim().isEmpty) {
+      _city.text = places.single;
+    }
+    setState(() {
+      _places = places;
+      _lookingUp = false;
+      _lookupFinished = true;
+    });
+  }
 
   @override
   void dispose() {
-    _street.dispose();
     _zip.dispose();
     _city.dispose();
     super.dispose();
@@ -326,17 +351,12 @@ class _ProjectLocationDialogState extends State<_ProjectLocationDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               TextFormField(
-                controller: _street,
-                decoration: InputDecoration(labelText: l10n.formFieldStreet),
-                autofillHints: const [AutofillHints.streetAddressLine1],
-                maxLength: 180,
-                validator: (value) => (value ?? '').trim().isEmpty ? l10n.validationRequired : null,
-              ),
-              TextFormField(
                 controller: _zip,
                 decoration: InputDecoration(labelText: l10n.formFieldZip),
                 keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 autofillHints: const [AutofillHints.postalCode],
+                onChanged: _onPostalCodeChanged,
                 maxLength: 5,
                 validator: (value) => RegExp(r'^\d{5}$').hasMatch(value ?? '')
                     ? null
@@ -344,32 +364,42 @@ class _ProjectLocationDialogState extends State<_ProjectLocationDialog> {
               ),
               TextFormField(
                 controller: _city,
-                decoration: InputDecoration(labelText: l10n.formFieldCity),
+                decoration: InputDecoration(
+                  labelText: l10n.formFieldCity,
+                  helperText: !_lookupFinished
+                      ? null
+                      : (_places.isEmpty
+                          ? (german ? 'Ort bitte manuell eingeben.' : 'Enter the city manually.')
+                          : (german ? 'Ortsdaten: OpenPLZ' : 'Locality data: OpenPLZ')),
+                  suffixIcon: _lookingUp
+                      ? const Padding(
+                          padding: EdgeInsets.all(14),
+                          child: SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : null,
+                ),
                 autofillHints: const [AutofillHints.addressCity],
                 maxLength: 100,
                 validator: (value) => (value ?? '').trim().isEmpty
                     ? (german ? 'Bitte einen Ort eingeben.' : 'Enter a city.')
                     : null,
               ),
+              if (_places.length > 1)
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final place in _places)
+                      ActionChip(label: Text(place), onPressed: () => _city.text = place),
+                  ],
+                ),
             ],
           ),
         ),
       ),
       actions: [
-        TextButton.icon(
-          onPressed: () async {
-            if (!_form.currentState!.validate()) return;
-            final address = '${_street.text.trim()}, ${_zip.text} ${_city.text.trim()}';
-            final link = CompanyInfo.mapSearch(address);
-            if (!await context.read<ExternalLinks>().open(link) && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text(german ? 'Die Karte konnte nicht geöffnet werden.' : 'The map could not be opened.'),
-              ));
-            }
-          },
-          icon: const Icon(Icons.map_outlined),
-          label: Text(german ? 'In Google Maps prüfen' : 'Check in Google Maps'),
-        ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(material.cancelButtonLabel),
@@ -377,7 +407,15 @@ class _ProjectLocationDialogState extends State<_ProjectLocationDialog> {
         FilledButton(
           onPressed: () {
             if (_form.currentState!.validate()) {
-              Navigator.pop(context, (street: _street.text.trim(), zip: _zip.text, city: _city.text.trim()));
+              final zip = _zip.text;
+              final city = _city.text.trim();
+              final samePlace = zip == widget.initial.zip &&
+                  city.toLowerCase() == widget.initial.city.trim().toLowerCase();
+              Navigator.pop(context, (
+                street: samePlace ? widget.initial.street : '',
+                zip: zip,
+                city: city,
+              ));
             }
           },
           child: Text(german ? 'Übernehmen' : 'Apply'),
@@ -581,7 +619,10 @@ class _CtaBanner extends StatelessWidget {
     );
 
     return DecoratedBox(
-      decoration: BoxDecoration(color: p.ink, borderRadius: AppRadius.xlAll),
+      decoration: BoxDecoration(
+        color: p.ink,
+        borderRadius: width < Breakpoints.medium ? null : AppRadius.xlAll,
+      ),
       child: ContentWidth(
         verticalPadding: wide ? AppSpacing.s24 : AppSpacing.s16,
         child: wide
