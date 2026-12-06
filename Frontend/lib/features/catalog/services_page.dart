@@ -21,6 +21,7 @@ class ServicesPage extends StatelessWidget {
             title: l10n.servicesTitle,
             subtitle: l10n.servicesSubtitle,
             onDark: true,
+            squareCorners: true,
           ),
           const ContentWidth(verticalPadding: AppSpacing.s48, child: ServiceGrid()),
           const AppFooter(),

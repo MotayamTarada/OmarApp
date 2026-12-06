@@ -14,6 +14,7 @@ class PageHeader extends StatelessWidget {
     this.leading,
     this.trailing,
     this.onDark = false,
+    this.squareCorners = false,
   });
 
   final String title;
@@ -21,6 +22,7 @@ class PageHeader extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final bool onDark;
+  final bool squareCorners;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,7 @@ class PageHeader extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: onDark ? p.ink : p.surface,
-        borderRadius: onDark ? AppRadius.xlAll : null,
+        borderRadius: onDark && !squareCorners ? AppRadius.xlAll : null,
       ),
       child: ContentWidth(
         verticalPadding: compact ? AppSpacing.s24 : AppSpacing.s32,

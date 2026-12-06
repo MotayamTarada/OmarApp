@@ -202,7 +202,10 @@ void main() {
     expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, black);
     final titleBackground = find.descendant(
       of: find.byType(PageHeader),
-      matching: roundedPanel(black),
+      matching: find.byWidgetPredicate(
+        (widget) => widget is DecoratedBox &&
+            widget.decoration == const BoxDecoration(color: black),
+      ),
     );
     expect(titleBackground, findsOneWidget);
   });
