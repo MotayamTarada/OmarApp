@@ -133,6 +133,7 @@ class QuestionField extends StatelessWidget {
             for (final (option, label) in [(true, l10n.formYes), (false, l10n.formNo)])
               ChoiceChip(
                 label: Text(label),
+                shape: const StadiumBorder(),
                 selected: value == option,
                 onSelected: (on) => onChanged(on ? BoolAnswer(option) : null),
               ),
@@ -220,12 +221,16 @@ class _OptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final side = BorderSide(
+      color: selected ? p.text : p.borderStrong,
+      width: selected ? 2 : 1,
+    );
     final indicator = Icon(
       multiple
           ? (selected ? Icons.check_box_outlined : Icons.check_box_outline_blank)
           : (selected ? Icons.radio_button_checked : Icons.radio_button_off),
       size: 17,
-      color: p.info,
+      color: p.text,
     );
     final symbol = Icon(icon, size: 20, color: p.text);
     return Semantics(
@@ -233,23 +238,28 @@ class _OptionCard extends StatelessWidget {
       inMutuallyExclusiveGroup: !multiple,
       child: Material(
         color: selected ? p.accentSoft : p.surfaceRaised,
-        borderRadius: BorderRadius.circular(16),
+        shape: stacked
+            ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: side)
+            : StadiumBorder(side: side),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: stacked
-                ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    symbol, const SizedBox(height: 6),
-                    Text(label, textAlign: TextAlign.center),
-                    const SizedBox(height: 4), indicator,
-                  ])
-                : Row(children: [
-                    symbol, const SizedBox(width: 10),
-                    Expanded(child: Text(label)),
-                    const SizedBox(width: 6), indicator,
-                  ]),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: stacked
+                  ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      symbol, const SizedBox(height: 6),
+                      Text(label, textAlign: TextAlign.center),
+                      const SizedBox(height: 4), indicator,
+                    ])
+                  : Row(children: [
+                      symbol, const SizedBox(width: 10),
+                      Expanded(child: Text(label)),
+                      const SizedBox(width: 6), indicator,
+                    ]),
+            ),
           ),
         ),
       ),

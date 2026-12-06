@@ -37,7 +37,16 @@ class ServiceCard extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(serviceIcon(service.icon), color: p.text, size: 29),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: p.ink,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Icon(serviceIcon(service.icon), color: p.accent, size: 26),
+                      ),
+                    ),
                     Gap.h8,
                     if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
                       FittedBox(

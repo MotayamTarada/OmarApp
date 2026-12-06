@@ -27,8 +27,15 @@ part 'original_desktop_home.dart';
 
 /// Start page: hero, how it works, services, trust, references, call to
 /// action, footer.
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final _trustDetails = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +53,16 @@ class HomePage extends StatelessWidget {
           ),
           const ContentWidth(child: ServiceGrid(compact: true)),
           const HomeReferencesSection(),
-          const _TrustStrip(),
-          const _TrustSection(),
+          _TrustStrip(onTap: () {
+            final target = _trustDetails.currentContext;
+            if (target != null) {
+              Scrollable.ensureVisible(
+                target,
+                duration: AppMotion.of(context, AppMotion.medium),
+              );
+            }
+          }),
+          KeyedSubtree(key: _trustDetails, child: const _TrustSection()),
           const _CtaBanner(),
           const AppFooter(),
         ],
@@ -421,7 +436,9 @@ class _Steps extends StatelessWidget {
 }
 
 class _TrustStrip extends StatelessWidget {
-  const _TrustStrip();
+  const _TrustStrip({required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -433,32 +450,32 @@ class _TrustStrip extends StatelessWidget {
     ];
     return ContentWidth(
       verticalPadding: 16,
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final (icon, label) in items)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: context.palette.accentSoft,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: context.palette.border),
+      child: FilledButton(
+        key: const ValueKey('home-trust-action'),
+        onPressed: onTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: context.palette.accentSoft,
+          foregroundColor: context.palette.onAccentSoft,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          shape: const StadiumBorder(),
+        ),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 10,
+          runSpacing: 8,
+          children: [
+            for (final (icon, label) in items)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 15),
+                  const SizedBox(width: 4),
+                  Text(label, style: context.textStyles.bodySmall?.copyWith(
+                      color: context.palette.onAccentSoft)),
+                ],
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(icon, size: 15, color: context.palette.onAccentSoft),
-                    const SizedBox(width: 5),
-                    Text(label, style: context.textStyles.bodySmall?.copyWith(
-                        color: context.palette.onAccentSoft)),
-                  ],
-                ),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

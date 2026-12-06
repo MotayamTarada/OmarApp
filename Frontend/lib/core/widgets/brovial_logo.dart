@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../company_info.dart';
 import '../theme/theme_context.dart';
 
-/// The original Brovial GmbH logo, paired with the Handwerk label in the app.
+/// BV mark alongside the Brovial wordmark.
 class BrovialLogo extends StatelessWidget {
   const BrovialLogo({
     super.key,
@@ -12,8 +12,7 @@ class BrovialLogo extends StatelessWidget {
     this.handwerk = false,
   });
 
-  static const String assetOnDark = 'assets/images/brovial_logo_on_dark_2026.png';
-  static const String assetOnLight = 'assets/images/brovial_logo_2026.png';
+  static const String markAsset = 'assets/images/brovial_bv_ocean.png';
 
   final bool onDark;
   final double size;
@@ -34,26 +33,38 @@ class BrovialLogo extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(
-              onDark ? assetOnDark : assetOnLight,
-              height: size * 1.65,
+              markAsset,
+              width: size * 2.45,
+              height: size * 1.4,
+              color: p.accent,
               filterQuality: FilterQuality.medium,
-              errorBuilder: (_, _, _) => Text(
-                'Brovial',
-                style: TextStyle(color: foreground, fontSize: size, fontWeight: FontWeight.w800),
-              ),
             ),
-            if (handwerk) ...[
-              const SizedBox(width: 10),
-              Text(
-                'HANDWERK',
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: size * 0.39,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5,
+            const SizedBox(width: 8),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Brovial',
+                  style: context.textStyles.titleLarge?.copyWith(
+                    color: foreground,
+                    fontSize: size,
+                    height: 1.05,
+                    letterSpacing: 0,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 3),
+                Text(
+                  handwerk ? 'HANDWERK' : 'GMBH',
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: size * 0.34,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),

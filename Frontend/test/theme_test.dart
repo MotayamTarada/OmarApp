@@ -19,7 +19,7 @@ void main() {
   test('buttons have large touch targets', () {
     final filled = theme.filledButtonTheme.style!;
     expect(filled.minimumSize!.resolve({})!.height, greaterThanOrEqualTo(48));
-    expect(filled.backgroundColor!.resolve({}), const Color(0xFFFFC400));
+    expect(filled.backgroundColor!.resolve({}), const Color(0xFFE0A800));
     expect(filled.foregroundColor!.resolve({}), BrovialColors.black);
   });
 

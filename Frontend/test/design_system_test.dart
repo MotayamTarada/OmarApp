@@ -79,6 +79,25 @@ void main() {
       expect(find.byKey(const ValueKey('guest-inspection-submit')), findsOneWidget);
     });
 
+    testWidgets('trade icons are gold and the three trust labels share one action', (tester) async {
+      await pumpBrovialApp(tester, size: phoneSize);
+      final tradeIcon = find.descendant(
+        of: find.byKey(const ValueKey('service-card-1')),
+        matching: find.byType(Icon),
+      );
+      expect(tester.widget<Icon>(tradeIcon).color, const Color(0xFFE0A800));
+      final action = find.byKey(const ValueKey('home-trust-action'));
+      for (final label in ['Verlässlich', 'Professionell', 'Regional']) {
+        expect(find.descendant(of: action, matching: find.text(label)), findsOneWidget);
+      }
+      await tester.ensureVisible(action);
+      final details = find.byKey(const ValueKey('home-trust'));
+      final beforeTap = tester.getTopLeft(details).dy;
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(details).dy, lessThan(beforeTap));
+    });
+
     testWidgets('text scaled to 200 % still fits on a phone', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
