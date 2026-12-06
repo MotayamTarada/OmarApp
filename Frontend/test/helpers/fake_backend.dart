@@ -508,15 +508,15 @@ class FakeBackend {
     required DateTime start,
     required DateTime end,
     String status = 'bestaetigt',
-    int requestId = 1,
+    int? requestId = 1,
   }) {
     final a = <String, Object?>{
       'id': appointments.length + 1,
       'request_id': requestId,
-      'request_number': 'BR-2026-${requestId.toString().padLeft(6, '0')}',
-      'request_title': 'Spachtelarbeiten Q1–Q4',
+      'request_number': requestId == null ? null : 'BR-2026-${requestId.toString().padLeft(6, '0')}',
+      'request_title': requestId == null ? null : 'Spachtelarbeiten Q1–Q4',
       'employee_name': status == 'bestaetigt' ? 'Lukas B.' : null,
-      'title': 'Termin BR-2026-${requestId.toString().padLeft(6, '0')}',
+      'title': requestId == null ? 'Kostenlose Besichtigung vor Ort' : 'Termin BR-2026-${requestId.toString().padLeft(6, '0')}',
       'starts_at': _dbTime(start),
       'ends_at': _dbTime(end),
       'status': status,
@@ -637,7 +637,7 @@ class FakeBackend {
         start: DateTime.parse(data['starts_at'] as String),
         end: DateTime.parse(data['ends_at'] as String),
         status: 'angefragt',
-        requestId: data['request_id'] as int,
+        requestId: data['request_id'] as int?,
       );
       return _ok({'appointment': a}, status: 201);
     }

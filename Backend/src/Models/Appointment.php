@@ -41,7 +41,8 @@ final class Appointment
 
     /** Admin view: adds employee colour, customer contact and the job address. */
     private const ADMIN_SELECT = "SELECT a.id, a.request_id, r.request_number, r.title AS request_title, r.status AS request_status,
-            r.street, r.zip, r.city, a.customer_id, CONCAT(c.first_name, ' ', c.last_name) AS customer_name, c.phone AS customer_phone,
+            COALESCE(a.inspection_street, r.street) AS street, COALESCE(a.inspection_zip, r.zip) AS zip,
+            COALESCE(a.inspection_city, r.city) AS city, a.customer_id, CONCAT(c.first_name, ' ', c.last_name) AS customer_name, c.phone AS customer_phone,
             a.employee_id, CASE WHEN e.id IS NULL THEN NULL ELSE CONCAT(e.first_name, ' ', LEFT(e.last_name, 1), '.') END AS employee_name,
             e.calendar_color AS employee_color, a.title, a.starts_at, a.ends_at, a.status, a.notes, a.created_at, a.updated_at
         FROM appointments a
@@ -155,6 +156,55 @@ final class Appointment
         return self::toCustomer($this->find($id));
     }
 
+    /** Standalone inspection for an authenticated customer, without an offer request. */
+    public function requestStandaloneInspection(int $customerId, string $start, string $end, array $data): array
+    {
+        $title = 'Kostenlose Besichtigung vor Ort';
+        $this->db->beginTransaction();
+        try {
+            $customer = $this->db->prepare('SELECT id FROM users WHERE id = ? FOR UPDATE');
+            $customer->execute([$customerId]);
+            if ($customer->fetchColumn() === false) {
+                throw new HttpException('Kundenkonto nicht gefunden.', 404);
+            }
+            $duplicate = $this->db->prepare(
+                "SELECT id FROM appointments WHERE customer_id = ? AND request_id IS NULL
+                    AND inspection_street = ? AND inspection_zip = ? AND inspection_city = ?
+                    AND starts_at = ? AND ends_at = ? AND status IN ('angefragt', 'bestaetigt') LIMIT 1"
+            );
+            $duplicate->execute([$customerId, $data['street'], $data['zip'], $data['city'], $start, $end]);
+            $existingId = $duplicate->fetchColumn();
+            if ($existingId !== false) {
+                $this->db->commit();
+                return self::toCustomer($this->find((int) $existingId));
+            }
+            $open = $this->db->prepare(
+                "SELECT COUNT(*) FROM appointments WHERE customer_id = ? AND request_id IS NULL
+                    AND inspection_street IS NOT NULL AND status = 'angefragt'"
+            );
+            $open->execute([$customerId]);
+            if ((int) $open->fetchColumn() >= 3) {
+                throw new HttpException('Es sind bereits 3 Besichtigungswünsche offen.', 409);
+            }
+            $this->db->prepare(
+                "INSERT INTO appointments (customer_id, created_by, title, starts_at, ends_at, status, notes,
+                    inspection_street, inspection_zip, inspection_city)
+                 VALUES (?, ?, ?, ?, ?, 'angefragt', ?, ?, ?, ?)"
+            )->execute([$customerId, $customerId, $title, $start, $end, $data['notes'], $data['street'], $data['zip'], $data['city']]);
+            $id = (int) $this->db->lastInsertId();
+            (new Notification($this->db))->notifyAdmins(
+                'appointment_requested', $title, self::formatRange($start, $end), "/admin/termine/{$id}"
+            );
+            $this->db->commit();
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+        return self::toCustomer($this->find($id));
+    }
+
     /** Customer cancels their own appointment, at least 24 h ahead. */
     public function cancelByCustomer(int $id, int $customerId): array
     {
@@ -263,7 +313,7 @@ final class Appointment
     private function afterChange(int $id, ?string $from, string $to, ?array $old): void
     {
         $a = $this->find($id);
-        if ($to === 'bestaetigt' && $from !== 'bestaetigt' && !str_starts_with($a['title'], 'Kostenlose Besichtigung vor Ort · ')) {
+        if ($a['request_id'] !== null && $to === 'bestaetigt' && $from !== 'bestaetigt' && !str_starts_with($a['title'], 'Kostenlose Besichtigung vor Ort · ')) {
             $this->db->prepare("UPDATE requests SET status = 'geplant' WHERE id = ? AND status = 'angenommen'")->execute([$a['request_id']]);
         }
         if ($a['customer_id'] === null) {

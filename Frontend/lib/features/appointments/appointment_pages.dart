@@ -1,3 +1,5 @@
+import '../../models/project_location.dart';
+import '../../providers/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -137,7 +139,10 @@ class _AppointmentCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 6),
-              if (a.requestTitle != null) Text('${a.requestTitle} · ${a.requestNumber}', style: muted),
+              if (a.requestTitle != null)
+                Text('${a.requestTitle} · ${a.requestNumber}', style: muted)
+              else if (a.requestId == null)
+                Text(a.title, style: muted),
               if (a.employeeName != null) Text(l10n.appointmentEmployee(a.employeeName!), style: muted),
               if (a.notes != null) Text(a.notes!, style: muted),
               if (a.isOpen) ...[
@@ -172,16 +177,18 @@ enum BookingWindow {
 
 /// "Termin anfragen" for one request (`/termine/neu?anfrage=ID`).
 class BookAppointmentPage extends StatelessWidget {
-  const BookAppointmentPage({super.key, required this.requestId, this.inspection = false});
+  const BookAppointmentPage({super.key, this.requestId, this.inspection = false});
 
-  final int requestId;
+  final int? requestId;
   final bool inspection;
 
   @override
   Widget build(BuildContext context) {
+    final id = requestId;
+    if (id == null) return const _BookingForm(request: null, inspection: true);
     final api = context.read<RequestsApi>();
     return AsyncView<ServiceRequestDetail>(
-      load: () => api.detail(requestId),
+      load: () => api.detail(id),
       builder: (context, request, _) => _BookingForm(request: request, inspection: inspection),
     );
   }
@@ -190,7 +197,7 @@ class BookAppointmentPage extends StatelessWidget {
 class _BookingForm extends StatefulWidget {
   const _BookingForm({required this.request, required this.inspection});
 
-  final ServiceRequestDetail request;
+  final ServiceRequestDetail? request;
   final bool inspection;
 
   @override
@@ -201,6 +208,19 @@ class _BookingFormState extends State<_BookingForm> {
   DateTime? _day;
   BookingWindow? _window;
   final _notes = TextEditingController();
+  late final TextEditingController _street;
+  late final TextEditingController _zip;
+  late final TextEditingController _city;
+
+  @override
+  void initState() {
+    super.initState();
+    final selected = context.read<ProjectLocation>().value;
+    final profile = context.read<AuthProvider>().user;
+    _street = TextEditingController(text: selected?.street ?? profile?.street);
+    _zip = TextEditingController(text: selected?.zip ?? profile?.zip);
+    _city = TextEditingController(text: selected?.city ?? profile?.city);
+  }
   Map<String, String> _errors = const {};
   String? _banner;
   bool _busy = false;
@@ -209,13 +229,21 @@ class _BookingFormState extends State<_BookingForm> {
 
   @override
   void dispose() {
+    _street.dispose();
+    _zip.dispose();
+    _city.dispose();
     _notes.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     final l10n = context.l10n;
+    final standalone = widget.request == null;
+    final address = (street: _street.text.trim(), zip: _zip.text.trim(), city: _city.text.trim());
     final errors = <String, String>{
+      if (standalone && address.street.isEmpty) 'street': l10n.validationRequired,
+      if (standalone && !RegExp(r'^\d{5}$').hasMatch(address.zip)) 'zip': l10n.validationZip,
+      if (standalone && address.city.isEmpty) 'city': l10n.validationRequired,
       if (_day == null) 'starts_at': l10n.validationRequired,
       if (_window == null) 'window': l10n.bookChooseWindow,
     };
@@ -233,7 +261,8 @@ class _BookingFormState extends State<_BookingForm> {
     setState(() => _busy = true);
     try {
       await context.read<AppointmentsApi>().request(
-            requestId: widget.request.id,
+            requestId: widget.request?.id,
+            address: standalone ? address : null,
             start: start,
             end: end,
             notes: _notes.text,
@@ -263,9 +292,9 @@ class _BookingFormState extends State<_BookingForm> {
       BookingWindow.midday: l10n.bookMidday,
       BookingWindow.afternoon: l10n.bookAfternoon,
     };
-    final bookable = widget.inspection
+    final bookable = r == null || (widget.inspection
         ? const {RequestStatus.neu, RequestStatus.angebotErstellt}.contains(r.summary.status)
-        : _bookable.contains(r.summary.status);
+        : _bookable.contains(r.summary.status));
     final german = Localizations.localeOf(context).languageCode == 'de';
     final inspectionTitle = german
         ? 'Kostenlose Besichtigung vor Ort'
@@ -275,7 +304,7 @@ class _BookingFormState extends State<_BookingForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PageHeader(title: widget.inspection ? inspectionTitle : l10n.bookTitle, subtitle: l10n.bookFor(r.number)),
+          PageHeader(title: widget.inspection ? inspectionTitle : l10n.bookTitle, subtitle: r == null ? null : l10n.bookFor(r.number)),
           ContentWidth(
             verticalPadding: 32,
             maxWidth: 720,
@@ -295,6 +324,22 @@ class _BookingFormState extends State<_BookingForm> {
                           InfoBanner(message: _banner!, icon: Icons.error_outline, isError: true),
                         ],
                         const SizedBox(height: 16),
+                        if (r == null) ...[
+                          for (final (id, label, controller, maxLength) in [
+                            ('street', l10n.formFieldStreet, _street, 190),
+                            ('zip', l10n.formFieldZip, _zip, 5),
+                            ('city', l10n.formFieldCity, _city, 100),
+                          ]) ...[
+                            TextField(
+                              key: ValueKey('inspection-$id'),
+                              controller: controller,
+                              maxLength: maxLength,
+                              keyboardType: id == 'zip' ? TextInputType.number : TextInputType.streetAddress,
+                              decoration: InputDecoration(labelText: label, errorText: _errors[id], counterText: ''),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        ],
                         _SelectableDay(
                           label: l10n.bookDate,
                           value: _day,

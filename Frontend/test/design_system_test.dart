@@ -52,7 +52,7 @@ void main() {
           expect(find.byKey(const ValueKey('home-trust')), findsOneWidget);
           expect(find.text('Angebot vor Arbeitsbeginn'), findsOneWidget);
           expect(find.byKey(const ValueKey('service-card-1')), findsOneWidget);
-          await tester.scrollUntilVisible(find.byKey(const ValueKey('footer-check24')), 400, scrollable: find.byType(Scrollable).first);
+          await tester.scrollUntilVisible(find.byKey(const ValueKey('footer-legal')), 400, scrollable: find.byType(Scrollable).first);
           expect(tester.takeException(), isNull);
         });
       }
@@ -71,8 +71,7 @@ void main() {
       await tester.ensureVisible(inspection);
       await tester.tap(inspection);
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.text('Meine Anfragen'), findsOneWidget);
+      expect(find.text('Willkommen zurück bei BROVIAL.'), findsOneWidget);
     });
 
     testWidgets('text scaled to 200 % still fits on a phone', (tester) async {

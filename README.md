@@ -1151,6 +1151,7 @@ The live test checks the same API client against the running PHP backend. With `
   mysql -u USER -p DATABASE < Backend/DDL/migrations/004_portfolio.sql
   mysql -u USER -p DATABASE < Backend/DDL/migrations/005_fliesen_questions.sql   # catalog data: Fliesensockel yes/no, Fliesenformat „Sonstiges“
   mysql -u USER -p DATABASE < Backend/DDL/migrations/007_disable_garden_service.sql # hides garden work and retains historical orders
+  mysql -u USER -p DATABASE < Backend/DDL/migrations/008_standalone_inspections.sql # address for standalone inspection bookings
   ```
 
 **Demo accounts.** `DML.sql` also creates three demo logins with **published passwords** (see [Demo logins](#demo-logins)). Right after the import, delete the demo customer and employee login, and give the admin your own email and a new password:

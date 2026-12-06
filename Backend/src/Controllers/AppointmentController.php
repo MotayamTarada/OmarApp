@@ -42,6 +42,18 @@ final class AppointmentController
         $input = Request::json();
         $v = (new Validator($input))->text('notes', false, 1000);
         $requestId = $input['request_id'] ?? null;
+        $inspection = ($input['inspection'] ?? false) === true;
+        if ($inspection && !array_key_exists('request_id', $input)) {
+            $v->string('street', true, 190)
+                ->string('zip', true, 5, 5, '/^\d{5}$/D', 'Bitte eine fünfstellige Postleitzahl eingeben.')
+                ->string('city', true, 100);
+            [$start, $end] = self::times($input, $v);
+            $clean = $v->validate();
+            self::assertCustomerSlot($start, $end);
+            $appointment = (new Appointment())->requestStandaloneInspection((int) $user['id'], $start, $end, $clean);
+            jsonResponse(true, 'Terminwunsch gesendet. Wir bestätigen ihn so schnell wie möglich.', ['appointment' => $appointment], 201);
+            return;
+        }
         if (!is_int($requestId)) {
             $v->addError('request_id', 'Bitte eine Anfrage angeben.');
         }
@@ -52,7 +64,6 @@ final class AppointmentController
         if ($request === null || (int) $request['customer_id'] !== (int) $user['id']) {
             throw new HttpException('Anfrage nicht gefunden.', 404);
         }
-        $inspection = ($input['inspection'] ?? false) === true;
         if ($inspection && !in_array($request['status'], ['neu', 'angebot_erstellt'], true)) {
             throw new HttpException('Eine Besichtigung ist vor Annahme eines Angebots möglich.', 409);
         }

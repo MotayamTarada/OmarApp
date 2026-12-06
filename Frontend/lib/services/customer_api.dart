@@ -1,3 +1,4 @@
+import '../models/project_location.dart';
 import '../core/api/api_client.dart';
 import '../models/appointment.dart';
 import '../models/chat_message.dart';
@@ -36,15 +37,21 @@ class AppointmentsApi {
 
   /// Times are local (Europe/Berlin), sent as "YYYY-MM-DDTHH:MM".
   Future<Appointment> request({
-    required int requestId,
+    int? requestId,
     required DateTime start,
     required DateTime end,
     String? notes,
     bool inspection = false,
+    ProjectAddress? address,
   }) async {
     final data = await _api.post('/appointments', {
       if (inspection) 'inspection': true,
-      'request_id': requestId,
+      if (requestId != null) 'request_id': requestId,
+      if (address != null) ...{
+        'street': address.street,
+        'zip': address.zip,
+        'city': address.city,
+      },
       'starts_at': formatLocalDateTime(start),
       'ends_at': formatLocalDateTime(end),
       if (notes != null && notes.trim().isNotEmpty) 'notes': notes.trim(),

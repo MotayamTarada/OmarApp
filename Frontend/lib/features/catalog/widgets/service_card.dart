@@ -39,9 +39,15 @@ class ServiceCard extends StatelessWidget {
                   children: [
                     Icon(serviceIcon(service.icon), color: p.text, size: 29),
                     Gap.h8,
-                    Text(service.name,
-                        textAlign: TextAlign.center,
-                        style: text.bodySmall?.copyWith(color: p.text)),
+                    if (MediaQuery.textScalerOf(context).scale(1) <= 1.3)
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(service.name, maxLines: 1,
+                            style: text.bodySmall?.copyWith(color: p.text, fontSize: 12)),
+                      )
+                    else
+                      Text(service.name, textAlign: TextAlign.center,
+                          style: text.bodySmall?.copyWith(color: p.text)),
                   ],
                 ),
               ),

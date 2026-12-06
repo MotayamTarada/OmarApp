@@ -215,6 +215,31 @@ void main() {
       expect(find.text('Angefragt'), findsOneWidget);
     });
 
+    testWidgets('books a standalone inspection with the visit address', (tester) async {
+      final backend = FakeBackend();
+      await openAs(tester, '/', backend);
+      await tapVisible(tester, find.text('Besichtigung buchen'));
+      expect(find.text('Kostenlose Besichtigung vor Ort'), findsOneWidget);
+      for (final (id, value) in [('street', 'Musterweg 10'), ('zip', '38118'), ('city', 'Braunschweig')]) {
+        final field = find.byKey(ValueKey('inspection-$id'));
+        await tester.ensureVisible(field);
+        await tester.enterText(field, value);
+      }
+      await tapVisible(tester, find.byKey(const ValueKey('book-day')));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Vormittag (08–12 Uhr)'));
+      await tapVisible(tester, find.byKey(const ValueKey('book-submit')));
+
+      final body = backend.appointmentBodies.single;
+      expect(body.containsKey('request_id'), isFalse);
+      expect(body['inspection'], isTrue);
+      expect(body['street'], 'Musterweg 10');
+      expect(body['zip'], '38118');
+      expect(body['city'], 'Braunschweig');
+      expect(find.text('Kostenlose Besichtigung vor Ort'), findsOneWidget);
+    });
+
     test('local times are sent without time zone', () {
       expect(formatLocalDateTime(DateTime(2026, 12, 3, 8, 5)), '2026-12-03T08:05');
     });

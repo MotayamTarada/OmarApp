@@ -16,11 +16,10 @@ import '../../core/widgets/section_header.dart';
 import '../../models/project_location.dart';
 import '../../providers/auth_provider.dart';
 import '../catalog/widgets/service_grid.dart';
-import '../contact/contact_section.dart';
 import '../references/reference_pages.dart' show HomeReferencesSection;
 
 /// Start page: hero, how it works, services, trust, references, call to
-/// action, contact, footer.
+/// action, footer.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
@@ -37,7 +36,6 @@ class HomePage extends StatelessWidget {
           _TrustSection(),
           HomeReferencesSection(),
           _CtaBanner(),
-          ContactSection(),
           AppFooter(),
         ],
       ),
@@ -61,34 +59,6 @@ class _Hero extends StatelessWidget {
     );
     if (context.mounted && address != null) {
       selection.value = address;
-    }
-  }
-
-  Future<void> _startInspection(BuildContext context, bool german) async {
-    final destination = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(german ? 'Besichtigung buchen' : 'Book an inspection'),
-        content: Text(german
-            ? 'Wähle eine vorhandene Anfrage oder starte eine neue. Deinen kostenlosen Termin vor Ort kannst du anschließend anfragen.'
-            : 'Choose an existing request or start a new one. You can then request your free on-site appointment.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, AppRoutes.requests),
-            child: Text(context.l10n.navRequests),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, AppRoutes.newRequest),
-            child: Text(context.l10n.homeCtaStartRequest),
-          ),
-        ],
-      ),
-    );
-    if (!context.mounted || destination == null) return;
-    if (destination == AppRoutes.newRequest) {
-      _startRequest(context);
-    } else {
-      context.go(destination);
     }
   }
 
@@ -165,7 +135,7 @@ class _Hero extends StatelessWidget {
                 title: german ? 'Besichtigung buchen' : 'Book an inspection',
                 subtitle: german ? 'Kostenloser Termin vor Ort' : 'Free on-site appointment',
                 icon: Icons.calendar_month_outlined,
-                onTap: () => _startInspection(context, german),
+                onTap: () => context.go(AppRoutes.standaloneInspection),
               ),
               _HomeAction(
                 key: const ValueKey('hero-our-work'),
@@ -372,7 +342,9 @@ class _Steps extends StatelessWidget {
           Text(german ? 'In 3 Schritten zum Handwerker' : 'Find a tradesperson in 3 steps',
               textAlign: TextAlign.center, style: context.textStyles.titleLarge?.copyWith(fontSize: 20)),
           Gap.h16,
-          Row(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final steps = Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (var index = 0; index < labels.length; index++)
@@ -391,6 +363,18 @@ class _Steps extends StatelessWidget {
                   ),
                 ),
             ],
+          );
+              if (constraints.maxWidth < 560) return steps;
+              return Material(
+                color: p.surfaceRaised,
+                borderRadius: BorderRadius.circular(16),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => context.go(AppRoutes.newRequest),
+                  child: Padding(padding: const EdgeInsets.all(16), child: steps),
+                ),
+              );
+            },
           ),
           Gap.h16,
         ],
@@ -406,22 +390,34 @@ class _TrustStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final german = Localizations.localeOf(context).languageCode == 'de';
     final items = [
-      (Icons.verified_user_outlined, german ? 'Zuverlässig' : 'Reliable'),
+      (Icons.verified_user_outlined, german ? 'Verlässlich' : 'Reliable'),
       (Icons.verified_outlined, german ? 'Professionell' : 'Professional'),
       (Icons.location_on_outlined, german ? 'Regional' : 'Local'),
     ];
     return ContentWidth(
       verticalPadding: 16,
-      child: Row(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 8,
         children: [
           for (final (icon, label) in items)
-            Expanded(
-              child: Column(
-                children: [
-                  Icon(icon, size: 18, color: context.palette.text),
-                  Gap.h4,
-                  Text(label, textAlign: TextAlign.center, style: context.textStyles.bodySmall),
-                ],
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: context.palette.accentSoft,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 15, color: context.palette.onAccentSoft),
+                    const SizedBox(width: 5),
+                    Text(label, style: context.textStyles.bodySmall?.copyWith(
+                        color: context.palette.onAccentSoft)),
+                  ],
+                ),
               ),
             ),
         ],

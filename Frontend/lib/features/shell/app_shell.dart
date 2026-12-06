@@ -39,7 +39,7 @@ class AppShell extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: home ? 60 : 68,
+        toolbarHeight: home ? 70 : 72,
         backgroundColor: palette.surface,
         foregroundColor: palette.text,
         surfaceTintColor: Colors.transparent,
@@ -52,7 +52,7 @@ class AppShell extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: const BrovialLogo(onDark: false, size: 24, handwerk: true),
+              child: const BrovialLogo(onDark: false, size: 29, handwerk: true),
             ),
           ),
         ),
