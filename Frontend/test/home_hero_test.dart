@@ -47,8 +47,14 @@ void main() {
     expect(tester.getTopLeft(inspection).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(tester.getSize(action).height, greaterThanOrEqualTo(78));
     expect(find.byKey(const ValueKey('hero-our-work')), findsNothing);
-    expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFF111111));
-    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, const Color(0xFF111111));
+    expect(Theme.of(tester.element(action)).colorScheme.primary, const Color(0xFF153C65));
+    const introBlue = Color(0xFFC6DAF0);
+    const actionBlue = Color(0xFFDCE9F8);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, introBlue);
+    expect(
+      tester.widget<Material>(find.descendant(of: inspection, matching: find.byType(Material))).color,
+      actionBlue,
+    );
     expect(find.text('Öffnungszeiten'), findsOneWidget);
     final imprint = find.byKey(const ValueKey('footer-imprint'));
     final privacy = find.byKey(const ValueKey('footer-privacy'));
@@ -59,7 +65,15 @@ void main() {
     expect(heroTile, findsNothing);
     expect(tester.getTopLeft(catalogTile).dy, greaterThan(tester.getBottomRight(action).dy));
     expect(find.text('Öffnungszeiten'), findsNothing);
-    expect(find.byKey(const ValueKey('home-steps-action')), findsOneWidget);
+    final steps = find.byKey(const ValueKey('home-steps-action'));
+    expect(steps, findsOneWidget);
+    expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, introBlue);
+    expect(
+      find.ancestor(of: steps, matching: find.byWidgetPredicate(
+        (widget) => widget is ColoredBox && widget.color == introBlue,
+      )),
+      findsOneWidget,
+    );
   });
 
   for (final language in ['de', 'en']) {

@@ -40,8 +40,8 @@ class AppShell extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: home ? 70 : 72,
-        backgroundColor: palette.ink,
-        foregroundColor: palette.onInk,
+        backgroundColor: home ? context.homeIntroSurface : palette.surface,
+        foregroundColor: palette.text,
         surfaceTintColor: Colors.transparent,
         titleSpacing: wide ? 32 : 16,
         title: Semantics(
@@ -52,7 +52,7 @@ class AppShell extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: const BrovialLogo(size: 29, handwerk: true),
+              child: const BrovialLogo(onDark: false, size: 29, handwerk: true),
             ),
           ),
         ),
@@ -198,7 +198,7 @@ class _BarLink extends StatelessWidget {
       child: TextButton(
         onPressed: () => context.go(path),
         style: TextButton.styleFrom(
-          foregroundColor: active ? p.accent : p.onInk,
+          foregroundColor: active ? p.accent : p.text,
           padding: const EdgeInsets.symmetric(horizontal: 14),
         ),
         child: Column(
@@ -417,7 +417,7 @@ class LanguageSwitch extends StatelessWidget {
           children: [
             // Phones: no globe, so bell, switch and menu fit next to the logo.
             if (!compact) ...[const Icon(Icons.language_rounded, size: 20), const SizedBox(width: 4)],
-            Text(code.toUpperCase(), style: TextStyle(color: context.palette.onInk, fontWeight: FontWeight.w700)),
+            Text(code.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w700)),
           ],
         ),
       ),

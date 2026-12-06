@@ -8,25 +8,25 @@ void main() {
 
   test('uses Material 3 with the brand colors', () {
     expect(theme.useMaterial3, isTrue);
-    expect(theme.colorScheme.primary, const Color(0xFF111111));
+    expect(theme.colorScheme.primary, const Color(0xFF153C65));
     expect(theme.colorScheme.onPrimary, Colors.white);
-    expect(theme.colorScheme.surface, const Color(0xFFFFFFFF));
-    expect(theme.colorScheme.primaryContainer, const Color(0xFFFFF3C4));
+    expect(theme.colorScheme.surface, const Color(0xFFEDF4FC));
+    expect(theme.colorScheme.primaryContainer, const Color(0xFFDCE9F8));
     expect(theme.cardTheme.color, Colors.white);
-    expect(theme.appBarTheme.backgroundColor, const Color(0xFF111111));
+    expect(theme.appBarTheme.backgroundColor, const Color(0xFF153C65));
   });
 
   test('buttons have large touch targets', () {
     final filled = theme.filledButtonTheme.style!;
     expect(filled.minimumSize!.resolve({})!.height, greaterThanOrEqualTo(48));
-    expect(filled.backgroundColor!.resolve({}), const Color(0xFFFFC400));
-    expect(filled.foregroundColor!.resolve({}), BrovialColors.black);
+    expect(filled.backgroundColor!.resolve({}), const Color(0xFF2465A4));
+    expect(filled.foregroundColor!.resolve({}), Colors.white);
   });
 
-  test('text buttons use the original dark foreground', () {
+  test('text buttons use the Ocean Blue primary', () {
     expect(
       theme.textButtonTheme.style!.foregroundColor!.resolve({}),
-      BrovialColors.black,
+      BrovialColors.oceanPrimary,
     );
   });
 
@@ -70,7 +70,7 @@ void main() {
     });
   }
 
-  test('dark theme uses the original gold accent', () {
+  test('dark theme uses Ocean Blue', () {
     final dark = AppTheme.dark();
     expect(dark.brightness, Brightness.dark);
     expect(dark.colorScheme.primary, BrovialColors.highlight);
