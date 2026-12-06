@@ -37,13 +37,13 @@ class AppShell extends StatelessWidget {
     final l10n = context.l10n;
     final home = location == AppRoutes.home;
     final compact = Breakpoints.isCompact(context);
-    final compactRequest = compact && location == AppRoutes.newRequest;
+    final requestForm = location == AppRoutes.newRequest;
     final palette = context.palette;
 
     return Scaffold(
       backgroundColor: home && compact ? palette.ink : null,
       appBar: AppBar(
-        toolbarHeight: compactRequest ? 60 : 76,
+        toolbarHeight: requestForm ? 56 : 76,
         shape: const RoundedRectangleBorder(),
         clipBehavior: Clip.antiAlias,
         backgroundColor: palette.ink,
@@ -59,7 +59,7 @@ class AppShell extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-              child: BrovialLogo(size: compact ? 29 : 33, handwerk: true),
+              child: BrovialLogo(size: compact ? 26 : 30, handwerk: true),
             ),
           ),
         ),

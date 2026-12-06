@@ -28,7 +28,7 @@ void main() {
       expect(image.color, isNull, reason: 'the original white and gold are retained');
     }
     expect(find.text('Brovial'), findsOneWidget);
-    expect(tester.widget<BrovialLogo>(find.byType(BrovialLogo).first).size, 29);
+    expect(tester.widget<BrovialLogo>(find.byType(BrovialLogo).first).size, 26);
     final handwerk = find.descendant(of: find.byType(AppBar), matching: find.text('HANDWERK'));
     expect(tester.widget<Text>(handwerk).style?.fontSize, greaterThan(8));
     expect(tester.widget<Text>(handwerk).style?.color, const Color(0xFFE0A800));

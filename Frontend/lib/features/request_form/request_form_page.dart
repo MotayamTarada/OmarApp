@@ -169,7 +169,6 @@ class _RequestFormPageState extends State<RequestFormPage> {
 
         return Column(
           children: [
-            _FormHeader(step: _form.step),
             Expanded(
               child: SingleChildScrollView(
                 controller: _scroll,
@@ -203,97 +202,6 @@ class _RequestFormPageState extends State<RequestFormPage> {
           ],
         );
       },
-    );
-  }
-}
-
-class _FormHeader extends StatelessWidget {
-  const _FormHeader({required this.step});
-
-  final RequestFormStep step;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final l10n = context.l10n;
-    final text = Theme.of(context).textTheme;
-    final labels = [l10n.formStepServices, l10n.formStepQuestions, l10n.formStepDetails];
-    final compact = Breakpoints.isCompact(context);
-
-    return ColoredBox(
-      key: const ValueKey('request-form-header'),
-      color: palette.ink,
-      child: ContentWidth(
-        maxWidth: 960,
-        verticalPadding: compact ? 6 : 24,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (compact)
-              LinearProgressIndicator(
-                value: (step.index + 1) / labels.length,
-                semanticsLabel: labels[step.index],
-                color: palette.accent,
-                backgroundColor: palette.onInkMuted.withValues(alpha: 0.3),
-                minHeight: 4,
-                borderRadius: BorderRadius.circular(2),
-              )
-            else ...[
-              Text(l10n.requestFormTitle, style: text.headlineSmall?.copyWith(color: palette.onInk)),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  for (var i = 0; i < labels.length; i++) ...[
-                    if (i > 0)
-                      Expanded(
-                        child: Container(
-                          height: 2,
-                          margin: const EdgeInsets.symmetric(horizontal: 12),
-                          color: i <= step.index ? palette.accent : palette.onInkMuted.withValues(alpha: 0.3),
-                        ),
-                      ),
-                    _StepDot(index: i, current: step.index, label: labels[i]),
-                  ],
-                ],
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StepDot extends StatelessWidget {
-  const _StepDot({required this.index, required this.current, required this.label});
-
-  final int index;
-  final int current;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final done = index < current;
-    final active = index == current;
-    return Semantics(
-      selected: active,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CircleAvatar(
-            radius: 14,
-            backgroundColor: done || active ? palette.accent : palette.inkRaised,
-            foregroundColor: done || active ? palette.onAccent : palette.onInk,
-            child: done ? const Icon(Icons.check_rounded, size: 16) : Text('${index + 1}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(color: active ? palette.onInk : palette.onInkMuted, fontWeight: active ? FontWeight.w700 : FontWeight.w500),
-          ),
-        ],
-      ),
     );
   }
 }

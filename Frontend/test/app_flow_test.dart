@@ -164,8 +164,6 @@ void main() {
       await tester.tap(card);
       await tester.pumpAndSettle();
 
-      final header = find.byKey(const ValueKey('request-form-header'));
-      expect(tester.getSize(header).height, lessThan(24));
       expect(find.text('Neue Anfrage'), findsNothing);
       expect(find.textContaining('Schritt 2 von 3'), findsNothing);
       expect(find.byKey(const ValueKey('question-5-25')), findsOneWidget);
@@ -198,7 +196,7 @@ void main() {
       await pumpBrovialApp(tester);
       await tester.tap(find.byKey(const ValueKey('home-start-request')));
       await tester.pumpAndSettle();
-      expect(find.text('Neue Anfrage'), findsOneWidget);
+      expect(find.text('Neue Anfrage'), findsNothing);
       expect(find.text('Welche Leistungen benötigen Sie?'), findsOneWidget);
       expect(find.text('Willkommen zurück bei BROVIAL.'), findsNothing);
     });

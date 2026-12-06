@@ -257,10 +257,12 @@ void main() {
           storedToken: 'token-customer',
         );
         final next = find.byKey(const ValueKey('form-primary'));
-        final header = find.byKey(const ValueKey('request-form-header'));
         const black = Color(0xFF111111);
-        expect(tester.widget<AppBar>(find.byType(AppBar)).backgroundColor, black);
-        expect(tester.widget<ColoredBox>(header).color, black);
+        final toolbar = tester.widget<AppBar>(find.byType(AppBar));
+        expect(toolbar.backgroundColor, black);
+        expect(toolbar.toolbarHeight, 56);
+        expect(find.text('Neue Anfrage'), findsNothing);
+        expect(find.textContaining(RegExp(r'Schritt [1-3] von 3')), findsNothing);
 
         // Step 1: nothing selected → error
         await tester.tap(next);
@@ -275,7 +277,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Step 2: one section per service, required answers enforced
-        expect(tester.widget<ColoredBox>(header).color, black);
+        expect(find.text('Neue Anfrage'), findsNothing);
+        expect(find.textContaining(RegExp(r'Schritt [1-3] von 3')), findsNothing);
         expect(find.text('Angaben zu Ihren Leistungen'), findsOneWidget);
         expect(find.text('Spachtelarbeiten Q1–Q4'), findsWidgets);
         expect(find.text('Komplettsanierung'), findsWidgets);
@@ -307,7 +310,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Step 3: address prefilled from the profile
-        expect(tester.widget<ColoredBox>(header).color, black);
+        expect(find.text('Neue Anfrage'), findsNothing);
+        expect(find.textContaining(RegExp(r'Schritt [1-3] von 3')), findsNothing);
         expect(find.text('Ort, Termin und Beschreibung'), findsOneWidget);
         expect(find.text('Beispielweg 12'), findsOneWidget);
         noLayoutErrors(tester, 'step 3');
